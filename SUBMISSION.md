@@ -43,14 +43,16 @@ To use an AI Gateway model instead of MiniMax, run `npx eve login` and set
 The challenge says videos are prioritised, so this is the one part of the entry that cannot be
 automated.
 
-1. **Paste and run** — show the form filling in and the run timeline advancing.
-2. **The pipeline** — open the run page and show the four stages (job analysed → company
+1. **The home page** — the hero, the coverage tiles, the top points of contact, the saved companies.
+2. **Paste and run** — show the form filling in and the run timeline advancing.
+3. **The pipeline** — open the run page and show the four stages (job analysed → company
    researched → contacts discovered → POCs ranked).
-3. **The company profile** — the analysed role, the facts, the source links, the ranked POCs.
-4. **The directory** — filter by verification status and department, search a name, toggle
+4. **The company profile** — the analysed role, the facts, the source links, the ranked POCs.
+5. **The directory** — filter by verification status and department, search a name, toggle
    "Points of contact only".
-5. **The evidence** — open a contact's source link and the verification badge's tooltip.
-6. **The export** — download the CSV.
+6. **The evidence** — open a contact's source link and the verification badge's tooltip.
+7. **The export** — download the CSV.
+8. **The run history** — `/runs`, every run with its status and duration.
 
 **Start the run before you record.** A run takes 5–15 minutes because the agents read real pages.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
@@ -61,7 +63,7 @@ told to stop discovering and save what it has, and if it still has not saved fiv
 run is marked failed instead of spinning. A run always lands.
 
 Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
-counts. Keep the run page open in a second tab during step 2 so the pipeline is visible while you
+counts. Keep the run page open in a second tab during step 3 so the pipeline is visible while you
 talk.
 
 ---
