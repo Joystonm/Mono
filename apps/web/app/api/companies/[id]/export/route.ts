@@ -1,0 +1,27 @@
+import { readCompany } from "@/lib/mono/store";
+import { contactsToCsv } from "@/lib/mono/csv";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  const { id } = await params;
+  const record = readCompany(id);
+  if (!record) {
+    return new Response("Company not found", { status: 404 });
+  }
+
+  const csv = contactsToCsv(record.company, record.contacts);
+  const filename = `${record.company.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-contacts.csv`;
+
+  return new Response(`﻿${csv}`, {
+    headers: {
+      "content-type": "text/csv; charset=utf-8",
+      "content-disposition": `attachment; filename="${filename}"`,
+      "cache-control": "no-store",
+    },
+  });
+}

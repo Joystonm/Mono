@@ -1,0 +1,29 @@
+import { notFound } from "next/navigation";
+import { RunStatus } from "@/components/RunStatus";
+import { readRun } from "@/lib/mono/store";
+
+export const dynamic = "force-dynamic";
+
+export default async function RunPage({
+  params,
+}: {
+  params: Promise<{ runId: string }>;
+}) {
+  const { runId } = await params;
+  const run = readRun(runId);
+  if (!run) notFound();
+
+  return (
+    <div className="stack">
+      <div className="page-head">
+        <div className="eyebrow">Research run</div>
+        <h1 className="page-title">Live pipeline</h1>
+        <p className="page-sub">
+          Mono&apos;s agents work through the listing, the company, the contacts and the ranking in
+          parallel. This page updates as the run progresses.
+        </p>
+      </div>
+      <RunStatus initial={run} />
+    </div>
+  );
+}

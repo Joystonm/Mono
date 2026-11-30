@@ -1,0 +1,35 @@
+{
+  "name": "mono",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Mono — AI-powered company contact intelligence platform, orchestrated with the eve framework",
+  "license": "Apache-2.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "next dev apps/web",
+    "dev:agent": "eve dev",
+    "build": "eve build && next build apps/web",
+    "start": "next start apps/web",
+    "typecheck": "tsc --noEmit",
+    "eve:info": "eve info --json",
+    "smoke": "node --experimental-strip-types --import ./scripts/register.mjs scripts/research-smoke.ts"
+  },
+  "dependencies": {
+    "@ai-sdk/openai-compatible": "^3.0.97",
+    "ai": "^7.0.185",
+    "eve": "^1.6.0",
+    "next": "^16.4.6",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.0.0",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "typescript": "^5.9.0"
+  }
+}

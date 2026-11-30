@@ -1,0 +1,243 @@
+# Mono — company contact intelligence
+
+Mono turns **a job listing URL + a company website** into a **verified contact directory** and a
+**ranked list of the people most likely to hire for that role**.
+
+It is built on [eve](https://eve.dev) — the filesystem-first framework for durable AI agents — and
+the agents do the research for real: they fetch the listing, crawl the company site, search the
+public web, extract email addresses, verify them against independent signals, and write the result
+to disk. There is no mock data anywhere in the product.
+
+```
+job listing URL ─┐
+                 ├─► eve agent ─► job-analyst ─► company-researcher ─► contact-scout ─► poc-ranker ─► data/*.json ─► dashboard
+company website ─┘                └─────────────── one research run, four specialists ───────────────┘
+```
+
+---
+
+## Why this exists
+
+Outbound recruiting starts with a person you cannot name. The job post says "Senior Backend
+Engineer"; the company site says "we build payments infrastructure"; and the only address anyone
+publishes is `jobs@`. Mono closes that gap: it works out *what the role needs*, *what the company
+does*, *who works there*, *which of those people owns the hiring decision*, and *which of their
+publicly listed email addresses actually exist*.
+
+Every answer carries a source URL and a verification status, so a recruiter can check the work
+before they send the first email.
+
+---
+
+## What the agents actually do
+
+Mono runs **one research run** as a team of four eve subagents. The root agent owns the run; each
+specialist is a separate agent with its own instructions and its own tool set.
+
+### 1. `job-analyst`
+Fetches the listing URL and turns it into a structured `JobProfile` — title, seniority, department,
+location, employment type, responsibilities, requirements, skills, and **hiring signals** (the
+titles of people who would plausibly be the hiring manager for this role).
+
+### 2. `company-researcher`
+Fetches and crawls the company website (homepage → about, team, leadership, contact, careers, press
+pages, scored by keyword relevance), then supplements it with web search, Wikipedia and SEC EDGAR
+full-text search. Output: a `CompanyProfile` — description, industry, headcount, HQ, founded,
+funding, products, tech stack, hiring team, news — each fact paired with a source link.
+
+### 3. `contact-scout`
+Crawls the company site for addresses (including `name [at] domain [dot] com` obfuscation and
+Cloudflare `mailto` encoding), pairs them with people found on team/leadership pages, and asks the
+web for professionals at the company. Then it **verifies** every candidate address — see below.
+
+### 4. `poc-ranker`
+Scores each contact from 0–100 on how likely they are to be the hiring decision-maker for the
+*specific* analysed role, and explains each score in one sentence. The top matches become the
+company's **points of contact**.
+
+The run then calls `save_research`, which writes `data/companies/<id>.json` and marks the run
+complete. The dashboard reads those same files — there is no second source of truth.
+
+---
+
+## Verification semantics
+
+Mono never guesses silently. Every address carries a status, a confidence (0–1), and the list of
+signals that fired.
+
+| Status | Meaning |
+| --- | --- |
+| `verified` | The exact address was observed on a public page Mono fetched, **and** the domain has a mail exchanger. |
+| `likely` | Derived from a domain pattern that was confirmed elsewhere on the site, and the domain has MX/A records. |
+| `unverified` | Derived, but nothing corroborated it. |
+| `invalid` | Malformed, or the domain has no mail exchanger at all. |
+| `role` | A shared team mailbox (`info@`, `hiring@`, `careers@`…) rather than a person. |
+
+Signals are recorded verbatim — `public-page`, `mx`, `a-record`, `gravatar`, `github`, `pattern` —
+so you can see exactly why an address was trusted.
+
+Address derivation uses common corporate patterns (`first.last@`, `firstlast@`, `flast@`,
+`first_last@`, `last.first@`, plus numeric variants) and a shared mailbox list, but a derived
+address never scores as `verified` unless the domain is live **and** a pattern was corroborated.
+
+---
+
+## Features
+
+- **Research runs** — paste two URLs, watch the four-stage pipeline progress live.
+- **Company profiles** — description, industry, headcount, HQ, funding, tech stack, products,
+  analysed role, hiring team, news, and the full list of source pages.
+- **Contact directory** — name, title, department, email, location, verification status, signals,
+  POC-fit score and reason, and a source link for every person.
+- **Filter & search** — free-text search across every field, verification filter, department chips,
+  points-of-contact-only toggle, company filter, sortable columns.
+- **Saved companies** — every researched company persists; revisit and compare their directories.
+- **CSV export** — 17 columns including verification, confidence, signals, POC flag, relevance score
+  and source URL. Exports per company or for the whole directory.
+
+---
+
+## Tech
+
+- **[eve](https://eve.dev) v1.6** — agent orchestration, subagents, skills, tools.
+- **Next.js 16 + React 19** — the dashboard (`apps/web`).
+- **AI SDK v7** with an OpenAI-compatible provider — MiniMax by default, any gateway model via env.
+- **Zod v4** — tool argument schemas.
+- **TypeScript 5.9**, shared type-only contract in `packages/mono-core`.
+
+### Layout
+
+```
+mono/
+├─ agent/                    # the eve agent
+│  ├─ agent.ts               # root agent definition
+│  ├─ instructions.md        # Mono's operating rules
+│  ├─ skills/mono-pipeline.md
+│  ├─ tools/                 # fetch_page, search_web, company_facts, crawl_company,
+│  │                         # verify_email, save_research, record_progress, list_saved_companies
+│  ├─ subagents/             # job-analyst, company-researcher, contact-scout, poc-ranker
+│  └─ lib/                   # http, search, dns, verify, store, model
+├─ apps/web/                 # the dashboard
+│  ├─ app/                   # pages + API routes
+│  ├─ components/            # UI
+│  └─ lib/mono/              # store, filter, csv, agent client
+├─ packages/mono-core/src/   # shared types (type-only, no runtime coupling)
+└─ data/                     # research output (JSON, git-ignored except .gitkeep)
+```
+
+---
+
+## Quickstart
+
+**Requires Node ≥ 24** (eve's requirement).
+
+```bash
+npm install
+```
+
+### 1. Add a model key
+
+Mono uses any OpenAI-compatible model. MiniMax works out of the box:
+
+```bash
+# .env.local
+MINIMAX_API_KEY=your-minimax-key
+MINIMAX_MODEL=MiniMax-M3.1-Flash
+# optional: override the endpoint
+MINIMAX_BASE_URL=https://api.minimax.io/v1
+```
+
+Or point at an AI Gateway model instead:
+
+```bash
+MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6
+```
+
+### 2. Run it
+
+```bash
+npm run dev
+```
+
+`next dev apps/web` starts the dashboard **and** the eve agent together. Open
+<http://localhost:3000>, paste a job listing URL and a company website, and press **Run research**.
+
+The agent runs in the background; you can leave the page open and watch the pipeline timeline, or
+come back to the run later — it is persisted.
+
+```bash
+npm run build      # eve build + next build
+npm run typecheck  # tsc --noEmit
+npm run dev:agent  # the agent alone, on :4274
+npm run smoke      # exercise the live research primitives (no LLM needed)
+```
+
+### Optional search providers
+
+Mono always works with **zero search API keys** — it falls back to keyless web search (Bing, then
+DuckDuckGo), direct site crawling, Wikipedia and SEC EDGAR. If you have keys, set any of these and
+they are preferred automatically:
+
+```bash
+TAVILY_API_KEY=…
+EXA_API_KEY=…
+BRAVE_API_KEY=…
+```
+
+### Other environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `MONO_DATA_DIR` | Where research JSON is written (default `<root>/data`). |
+| `MONO_ROOT` | Explicit project root, if the layout is unusual. |
+| `MONO_AGENT_URL` | Base URL of the eve agent (default: same origin, then `http://127.0.0.1:4274`). |
+| `MONO_CONTEXT_WINDOW_TOKENS` | Tokens a conversation may use before eve compacts it (default `200000`). |
+| `MONO_CONTACT_EMAIL` | Address identifying Mono to APIs and reference sites (used in the user agent). |
+
+---
+
+## HTTP API
+
+| Method | Route | Purpose |
+| --- | --- | --- |
+| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }`. Returns `{ runId, sessionId }`. |
+| `GET` | `/api/runs/:runId` | Run status and pipeline timeline. |
+| `POST` | `/api/runs/:runId/continue` | Send a follow-up message to a running session. |
+| `GET` | `/api/companies` | All saved companies. |
+| `GET` | `/api/companies/:id` | One company with its contacts. |
+| `GET` | `/api/companies/:id/contacts` | One company's contacts. |
+| `GET` | `/api/companies/:id/export` | That company's contacts as CSV. |
+| `GET` | `/api/contacts` | Every contact. Supports `q`, `department`, `verification`, `poc`, `company`, and `format=csv`. |
+
+---
+
+## Research principles
+
+Mono is built to be *checkable*, not impressive:
+
+1. **Public sources only.** Listed team pages, press pages, filings, public profiles, search
+   results. Mono never guesses an address into existence.
+2. **Every fact carries its source.** Each contact and each company fact links back to the page it
+   came from.
+3. **Verify before saving.** An address is only saved with a status and the signals behind it.
+4. **No invented people.** If a company publishes no named staff, Mono reports no named staff.
+5. **Shared mailboxes are not people.** They are listed separately and marked `role`.
+
+---
+
+## Built for the eve challenge
+
+This project was built for the [eve builder challenge](https://eve.dev/challenge) — it uses eve
+for agent orchestration and research workflows end to end, the agents perform real research rather
+than replaying fixtures, and the dashboard is a functional end-to-end product rather than a mock.
+
+**Requirements**
+
+- Node ≥ 24 (eve requirement).
+- A model key (`MINIMAX_API_KEY` or a gateway model) for the LLM steps. The research primitives —
+  fetching, crawling, searching, DNS, verification — need no keys.
+- Internet access for live research.
+
+## License
+
+Apache-2.0

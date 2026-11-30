@@ -1,0 +1,27 @@
+import { NextResponse } from "next/server";
+import { listCompanies } from "@/lib/mono/store";
+
+export const runtime = "nodejs";
+export const dynamic = "force-dynamic";
+
+export async function GET() {
+  const records = listCompanies();
+  return NextResponse.json({
+    count: records.length,
+    companies: records.map((record) => ({
+      id: record.company.id,
+      name: record.company.name,
+      domain: record.company.domain,
+      website: record.company.website,
+      industry: record.company.industry,
+      employeeCount: record.company.employeeCount,
+      headquarters: record.company.headquarters,
+      description: record.company.description,
+      jobTitle: record.company.jobProfile?.title,
+      contactCount: record.contacts.length,
+      pocCount: record.contacts.filter((contact) => contact.pocRelevant).length,
+      verifiedCount: record.contacts.filter((contact) => contact.verification === "verified").length,
+      updatedAt: record.company.updatedAt,
+    })),
+  });
+}

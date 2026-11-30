@@ -1,0 +1,7 @@
+# Research output lives here.
+#
+# Mono's eve agent writes one JSON file per company to `data/companies/` and one
+# per research run to `data/runs/`. The dashboard reads exactly those files — it
+# is the same source of truth, not a copy.
+#
+# Files in this directory are intentionally not committed.
