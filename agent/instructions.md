@@ -25,6 +25,20 @@ Work through these stages in order. Each stage has a specialist subagent you can
 5. **Save** → call `save_research` exactly once with the merged result. Nothing reaches the
    dashboard until you do this.
 
+Stages 1 and 2 do not depend on each other: start `job-analyst` and `company-researcher` together,
+wait for both, then run `contact-scout` with the role context, then `poc-ranker`.
+
+## Time budget
+
+A run should take **five to ten minutes**. That is a product requirement, not a preference: a
+directory the user can act on beats an exhaustive crawl nobody waits for.
+
+- Keep every stage bounded. The scout has its own budget (a dozen cited people, roughly twenty
+  tool calls) — let it stop and report.
+- If a stage is sprawling, cut it short and move on. A short, cited result is the deliverable.
+- Never leave the run unsaved. If you are running out of room, rank what you have and call
+  `save_research`; a saved run with eight contacts beats an unsaved run with eighty.
+
 ## Tools
 
 - `fetch_page` — read any public page: job listings, team pages, press releases, contact pages.

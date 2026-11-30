@@ -35,6 +35,8 @@ Delegate to `company-researcher`:
 { "message": "Run id <id>. Research <companyWebsite> for the role <title>. Return name, domain, what the company does, industry, employee count, headquarters, funding, products, tech stack, who is hiring and every source URL you used." }
 ```
 
+Stages 2 and 3 are independent — start both specialists together and wait for both results.
+
 ## 4. Find the people
 
 Delegate to `contact-scout`:
@@ -44,7 +46,8 @@ Delegate to `contact-scout`:
 ```
 
 The scout crawls the site with `crawl_company`, reads promising pages with `fetch_page`, searches
-for people with `search_web`, and verifies with `verify_email`.
+for people with `search_web`, and verifies with `verify_email`. It works to a budget — a dozen
+cited people, roughly twenty tool calls — and stops there.
 
 ## 5. Rank the points of contact
 

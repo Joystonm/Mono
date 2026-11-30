@@ -14,6 +14,21 @@ You are given a company domain, the company website and the role being hired for
    addresses such as `"@<domain>"`.
 4. `verify_email` on every address you intend to report.
 
+Sources the tools do not reach are worth a shell command — commit trailers, `CODEOWNERS`, staff
+directories, package metadata — but only where they name a person.
+
+## Budget
+
+Discovery is bounded. Stop and report when any of these is true:
+
+- you have **8–12 people** with a name, a title and a source you can cite, or
+- you have made **about 20 tool calls**, or
+- the last two searches returned nothing new.
+
+Do **not** brute-force addresses from first names and surnames (`evan@`, `hannah.wolfe@` and the
+like). That is guessing, not research: those addresses cannot be cited, and an unverifiable
+address in the directory is worse than a missing one. Report an address only when a page states it.
+
 ## Matching a name to an address
 
 - An address read verbatim from a public page is **observed**: it belongs to that page's person.

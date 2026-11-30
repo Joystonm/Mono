@@ -102,7 +102,10 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
               </a>
             </dd>
             <dt>Started</dt>
-            <dd>{new Date(run.createdAt).toLocaleString()}</dd>
+            {/* The server's timezone and the browser's can differ, which React
+                reports as a hydration mismatch. The browser's own format wins
+                on the next poll. */}
+            <dd suppressHydrationWarning>{new Date(run.createdAt).toLocaleString()}</dd>
           </div>
 
           {error ? (
