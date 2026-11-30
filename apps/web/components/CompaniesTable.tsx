@@ -36,7 +36,7 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
 
   return (
     <div className="card">
-      <div className="card-body tight">
+      <div className="card-body tight row" style={{ gap: 10 }}>
         <div style={{ position: "relative", flex: "1 1 260px", maxWidth: 420 }}>
           <span
             style={{
@@ -83,9 +83,9 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                 <th>Company</th>
                 <th>Industry</th>
                 <th>Role analysed</th>
-                <th>Contacts</th>
-                <th>POCs</th>
-                <th>Verified</th>
+                <th className="num">Contacts</th>
+                <th className="num">POCs</th>
+                <th className="num">Verified</th>
                 <th>Updated</th>
                 <th />
               </tr>
@@ -146,6 +146,7 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                         className="btn btn-ghost btn-sm"
                         href={`/api/companies/${row.id}/export`}
                         title="Export contacts as CSV"
+                        aria-label={`Export ${row.name} contacts as CSV`}
                       >
                         <DownloadIcon size={13} />
                       </a>

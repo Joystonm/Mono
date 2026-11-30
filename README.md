@@ -100,6 +100,33 @@ address never scores as `verified` unless the domain is live **and** a pattern w
 
 ---
 
+## Design
+
+The dashboard is built as **editorial print**, not as a SaaS template: paper background, ink text,
+one oxblood accent, hairline rules instead of shadows, and mono type for anything numeric.
+
+| Token | Value | Used for |
+| --- | --- | --- |
+| `--paper` | `#f4f1ea` | The page. |
+| `--surface` | `#fbf9f4` | Cards and panels. |
+| `--ink` | `#17160f` | Text, and the filled brand mark. |
+| `--accent` | `#8a2b1c` | One accent: the primary action, a link on hover, a filled meter. |
+| `--rule` | `#ded7c9` | Hairlines. Every separation on the page is a 1px rule. |
+
+Three rules hold the system together:
+
+1. **No shadows, no gradients, no rounded cards.** A card is a surface and a 1px border. A corner
+   radius of 4px, never more. Elevation is expressed by the rule, not by a blur.
+2. **Type does the work.** Inter for text, Newsreader for the masthead and the long reads, JetBrains
+   Mono with tabular figures for every number — so the figures in a column line up like an index.
+3. **Marks, not pills.** A verification status is a 6px square and an uppercase word. A chip is a
+   hairline box. There are no tinted capsules and no pastel fills.
+
+The result reads like a research desk: a masthead, a ledger of figures, ruled tables, and the
+source of every claim one click away.
+
+---
+
 ## Tech
 
 - **[eve](https://eve.dev) v1.6** — agent orchestration, subagents, skills, tools.

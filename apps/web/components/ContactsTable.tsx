@@ -21,6 +21,16 @@ const VERIFICATIONS: { value: VerificationStatus | "all"; label: string }[] = [
   { value: "invalid", label: "Invalid" },
 ];
 
+/**
+ * The directory column is narrow, so it shows the trading name on its own:
+ * "Cursor (Anysphere, Inc.)" becomes "Cursor". The legal name stays in the
+ * tooltip.
+ */
+function shortCompany(name?: string) {
+  if (!name) return "—";
+  return name.replace(/\s*\([^)]*\)\s*$/, "").trim() || name;
+}
+
 export function ContactsTable({
   contacts,
   showCompany = false,
@@ -237,7 +247,7 @@ export function ContactsTable({
                   </td>
                   {showCompany ? (
                     <td className="col-company">
-                      <div>{contact.companyName}</div>
+                      <div title={contact.companyName}>{shortCompany(contact.companyName)}</div>
                       {contact.sample ? <SampleBadge /> : null}
                     </td>
                   ) : null}
@@ -260,17 +270,24 @@ export function ContactsTable({
                     </div>
                   </td>
                   <td className="col-verify">
-                    <VerificationBadge
-                      status={contact.verification}
-                      confidence={contact.confidence}
-                    />
-                    {contact.signals?.length ? (
+                    <VerificationBadge status={contact.verification} />
+                    {contact.signals?.length || typeof contact.confidence === "number" ? (
                       <div
                         className="hint clamp-1"
                         style={{ marginTop: 3 }}
-                        title={contact.signals.join(" · ")}
+                        title={[
+                          typeof contact.confidence === "number"
+                            ? `Confidence ${Math.round(contact.confidence * 100)}%`
+                            : null,
+                          contact.signals?.join(" · "),
+                        ]
+                          .filter(Boolean)
+                          .join(" — ")}
                       >
-                        {contact.signals.join(" · ")}
+                        {typeof contact.confidence === "number"
+                          ? `${Math.round(contact.confidence * 100)}% · `
+                          : ""}
+                        {contact.signals?.join(" · ")}
                       </div>
                     ) : null}
                   </td>

@@ -41,9 +41,9 @@ export default function RunsPage() {
                   <th>Status</th>
                   <th>Job listing</th>
                   <th>Company</th>
-                  <th>Stages</th>
+                  <th className="num">Stages</th>
                   <th>Started</th>
-                  <th>Duration</th>
+                  <th className="num">Duration</th>
                   <th />
                 </tr>
               </thead>
@@ -73,7 +73,9 @@ export default function RunsPage() {
                       )}
                     </td>
                     <td className="num hint">{run.steps.length}</td>
-                    <td className="hint">{formatDateTime(run.createdAt)}</td>
+                    <td className="hint" style={{ whiteSpace: "nowrap" }}>
+                      {formatDateTime(run.createdAt)}
+                    </td>
                     <td className="hint num">
                       {formatDuration(run.createdAt, run.steps.at(-1)?.at ?? run.updatedAt)}
                     </td>

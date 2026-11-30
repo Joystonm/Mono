@@ -64,7 +64,8 @@ run is marked failed instead of spinning. A run always lands.
 
 Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
 counts. Keep the run page open in a second tab during step 3 so the pipeline is visible while you
-talk.
+talk. The interface is editorial — paper background, hairline rules, one oxblood accent, mono
+figures — so it holds up in a recording without looking like a template.
 
 ---
 

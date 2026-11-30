@@ -1,16 +1,10 @@
 import Link from "next/link";
 import { ResearchForm } from "@/components/ResearchForm";
-import {
-  ArrowIcon,
-  GlobeIcon,
-  ShieldIcon,
-  TargetIcon,
-  UsersIcon,
-} from "@/components/Icons";
+import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { listCompanies, listRuns } from "@/lib/mono/store";
-import { formatDateTime, formatDuration } from "@/lib/mono/format";
+import { formatDate, formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
 
@@ -69,36 +63,25 @@ export default function Home() {
 
       <div className="stat-grid">
         <div className="stat-tile">
-          <div className="stat-tile-top">
-            <GlobeIcon size={14} />
-            Companies researched
-          </div>
+          <div className="stat-tile-top">Companies researched</div>
           <div className="stat-tile-value num">{companies.length}</div>
           <div className="stat-tile-note">
-            {liveCompanies} from live research{liveCompanies < companies.length ? ", the rest sample" : ""}
+            {liveCompanies} from live research
+            {liveCompanies < companies.length ? ", the rest sample" : ""}
           </div>
         </div>
         <div className="stat-tile">
-          <div className="stat-tile-top">
-            <UsersIcon size={14} />
-            Contacts on file
-          </div>
+          <div className="stat-tile-top">Contacts on file</div>
           <div className="stat-tile-value num">{contacts.length}</div>
           <div className="stat-tile-note">People and team inboxes</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-tile-top">
-            <TargetIcon size={14} />
-            Points of contact
-          </div>
+          <div className="stat-tile-top">Points of contact</div>
           <div className="stat-tile-value num">{points}</div>
           <div className="stat-tile-note">Ranked against the analysed role</div>
         </div>
         <div className="stat-tile">
-          <div className="stat-tile-top">
-            <ShieldIcon size={14} />
-            Verified addresses
-          </div>
+          <div className="stat-tile-top">Verified addresses</div>
           <div className="stat-tile-value num">{verified}</div>
           <div className="stat-tile-note">Seen on a public page, with mail routing</div>
         </div>
@@ -122,16 +105,9 @@ export default function Home() {
                 <div className="hint">Run a research scan to fill this in.</div>
               </div>
             ) : (
-              leaders.map(({ contact, company }) => (
+              leaders.map(({ contact, company }, index) => (
                 <div className="poc-line" key={contact.id}>
-                  <span className="avatar avatar-sm">
-                    {contact.name
-                      .split(/\s+/)
-                      .slice(0, 2)
-                      .map((part) => part[0])
-                      .join("")
-                      .toUpperCase()}
-                  </span>
+                  <span className="rank">{String(index + 1).padStart(2, "0")}</span>
                   <div className="poc-line-body">
                     <div className="poc-line-name">
                       <Link className="link" href={`/companies/${company.id}`}>
@@ -143,10 +119,7 @@ export default function Home() {
                     </div>
                   </div>
                   <div className="poc-line-score">
-                    <VerificationBadge
-                      status={contact.verification}
-                      confidence={contact.confidence}
-                    />
+                    <VerificationBadge status={contact.verification} />
                     <span className="num" style={{ fontWeight: 600, minWidth: 22 }}>
                       {contact.relevanceScore}
                     </span>
@@ -204,13 +177,13 @@ export default function Home() {
           <div className="section-title" style={{ margin: 0 }}>
             Saved companies
           </div>
-          <Link className="btn btn-sm" href="/companies">
+          <Link className="btn btn-ghost btn-sm" href="/companies">
             View all
             <ArrowIcon size={13} />
           </Link>
         </div>
-        <div className="card-body">
-          {companies.length === 0 ? (
+        {companies.length === 0 ? (
+          <div className="card-body">
             <div className="empty">
               <div className="empty-title">No research yet</div>
               <div className="hint">
@@ -218,65 +191,63 @@ export default function Home() {
                 build a contact directory you can filter, rank and export.
               </div>
             </div>
-          ) : (
-            <div className="company-grid">
-              {companies.map((record) => {
-                const company = record.company;
-                const pocCount = record.contacts.filter((contact) => contact.pocRelevant).length;
-                const verifiedCount = record.contacts.filter(
-                  (contact) => contact.verification === "verified",
-                ).length;
+          </div>
+        ) : (
+          <div className="table-wrap">
+            <table className="table table-auto">
+              <thead>
+                <tr>
+                  <th>Company</th>
+                  <th>Role</th>
+                  <th className="num">Contacts</th>
+                  <th className="num">POCs</th>
+                  <th className="num">Verified</th>
+                  <th>Updated</th>
+                  <th />
+                </tr>
+              </thead>
+              <tbody>
+                {companies.map((record) => {
+                  const company = record.company;
+                  const pocCount = record.contacts.filter((contact) => contact.pocRelevant).length;
+                  const verifiedCount = record.contacts.filter(
+                    (contact) => contact.verification === "verified",
+                  ).length;
 
-                return (
-                  <article className="company-card" key={company.id}>
-                    <div className="company-card-head">
-                      <span className="avatar avatar-lg">
-                        {company.name.slice(0, 2).toUpperCase()}
-                      </span>
-                      <div style={{ minWidth: 0 }}>
-                        <div className="company-card-title">
-                          <Link href={`/companies/${company.id}`}>{company.name}</Link>
+                  return (
+                    <tr key={company.id}>
+                      <td>
+                        <div className="row" style={{ gap: 8 }}>
+                          <Link className="link" href={`/companies/${company.id}`}>
+                            {company.name}
+                          </Link>
                           {record.sample ? <SampleBadge /> : null}
                         </div>
-                        <div className="company-card-meta">{company.domain}</div>
-                      </div>
-                    </div>
-
-                    <div className="company-card-role">
-                      <strong style={{ color: "var(--text)", fontWeight: 600 }}>
-                        {company.jobProfile?.title ?? "No role analysed"}
-                      </strong>
-                    </div>
-
-                    <div className="company-card-stats">
-                      <div className="company-card-stat">
-                        <span className="company-card-stat-value num">{record.contacts.length}</span>
-                        <span className="company-card-stat-label">Contacts</span>
-                      </div>
-                      <div className="company-card-stat">
-                        <span className="company-card-stat-value num">{pocCount}</span>
-                        <span className="company-card-stat-label">POCs</span>
-                      </div>
-                      <div className="company-card-stat">
-                        <span className="company-card-stat-value num">{verifiedCount}</span>
-                        <span className="company-card-stat-label">Verified</span>
-                      </div>
-                    </div>
-
-                    <div className="company-card-actions">
-                      <Link className="btn btn-sm" href={`/companies/${company.id}`}>
-                        Open profile
-                      </Link>
-                      <Link className="btn btn-ghost btn-sm" href={`/companies/${company.id}/contacts`}>
-                        Directory
-                      </Link>
-                    </div>
-                  </article>
-                );
-              })}
-            </div>
-          )}
-        </div>
+                        <div className="hint mono">{company.domain}</div>
+                      </td>
+                      <td className="hint">
+                        <span className="clamp-2">{company.jobProfile?.title ?? "—"}</span>
+                      </td>
+                      <td className="num">{record.contacts.length}</td>
+                      <td className="num">{pocCount}</td>
+                      <td className="num">{verifiedCount}</td>
+                      <td className="hint" style={{ whiteSpace: "nowrap" }}>
+                        {formatDate(company.updatedAt)}
+                      </td>
+                      <td>
+                        <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
+                          <Link className="btn btn-ghost btn-sm" href={`/companies/${company.id}/contacts`}>
+                            Directory
+                          </Link>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -125,11 +125,11 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
             <ul className="list-reset stack" style={{ gap: 12 }}>
               {(run.steps ?? []).map((step, index) => (
                 <li key={`${step.at}-${index}`} className="row" style={{ alignItems: "flex-start" }}>
-                  <span className="avatar avatar-sm" style={{ background: "#f2f4f7", color: "var(--text-muted)" }}>
+                  <span className="avatar avatar-sm" style={{ background: "var(--surface-2)", color: "var(--ink-2)" }}>
                     {index + 1}
                   </span>
                   <div>
-                    <div style={{ fontWeight: 550 }}>{step.label}</div>
+                    <div style={{ fontWeight: 500 }}>{step.label}</div>
                     {step.note ? <div className="hint">{step.note}</div> : null}
                   </div>
                 </li>
@@ -140,7 +140,7 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
                     <span className="spinner spinner-dark" />
                   </span>
                   <div>
-                    <div style={{ fontWeight: 550 }} className="pulse">
+                    <div style={{ fontWeight: 500 }} className="pulse">
                       Research in progress
                     </div>
                     <div className="hint">

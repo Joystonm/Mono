@@ -71,19 +71,15 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 <span className="hint">Updated {formatDate(company.updatedAt)}</span>
               </div>
               {company.description || company.summary ? (
-                <p style={{ marginTop: 12, maxWidth: 720, color: "var(--text-muted)" }}>
-                  {company.description || company.summary}
-                </p>
+                <p className="deck">{company.description || company.summary}</p>
               ) : null}
               {company.notes ? (
-                <div className="hint" style={{ marginTop: 10, maxWidth: 720 }}>
+                <div className="notes">
+                  <div className="section-title" style={{ marginBottom: 7 }}>
+                    Research notes
+                  </div>
                   {company.notes.split(/\n{2,}/).map((note, index) => (
-                    <p key={index} style={{ marginTop: index === 0 ? 0 : 6 }}>
-                      <strong style={{ color: "var(--text-muted)" }}>
-                        {index === 0 ? "Research note:" : ""}
-                      </strong>{" "}
-                      {note}
-                    </p>
+                    <p key={index}>{note}</p>
                   ))}
                 </div>
               ) : null}
@@ -259,39 +255,37 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                   <div className="poc-row" key={contact.id}>
                     <span className="avatar avatar-sm">{initials(contact.name)}</span>
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontWeight: 600 }}>{contact.name}</div>
+                      <div className="row wrap" style={{ gap: 9 }}>
+                        <span style={{ fontWeight: 600 }}>{contact.name}</span>
+                        <VerificationBadge status={contact.verification} />
+                      </div>
                       <div className="hint">
                         {contact.title ?? "—"}
                         {contact.department ? ` · ${contact.department}` : ""}
                       </div>
-                      {contact.relevanceReason ? (
-                        <div className="hint" style={{ marginTop: 2 }}>
-                          {contact.relevanceReason}
-                        </div>
-                      ) : null}
-                    </div>
-                    <div className="stack" style={{ gap: 5, alignItems: "flex-end", flexShrink: 0 }}>
-                      <VerificationBadge
-                        status={contact.verification}
-                        confidence={contact.confidence}
-                      />
-                      {typeof contact.relevanceScore === "number" ? (
-                        <div className="row" style={{ gap: 6 }}>
-                          <span className="num" style={{ fontWeight: 600 }}>
-                            {contact.relevanceScore}
-                          </span>
-                          <span className="meter" style={{ width: 54 }}>
-                            <span style={{ width: `${contact.relevanceScore}%` }} />
-                          </span>
-                        </div>
-                      ) : null}
-                      <div className="row" style={{ gap: 4, whiteSpace: "nowrap" }}>
+                      <div className="row" style={{ gap: 6, marginTop: 4 }}>
                         <span className="mono" style={{ fontSize: 12 }}>
                           {contact.email}
                         </span>
                         <CopyButton value={contact.email} label="email" iconOnly />
                       </div>
+                      {contact.relevanceReason ? (
+                        <div className="hint" style={{ marginTop: 4 }}>
+                          {contact.relevanceReason}
+                        </div>
+                      ) : null}
                     </div>
+                    {typeof contact.relevanceScore === "number" ? (
+                      <div
+                        className="stack"
+                        style={{ gap: 6, alignItems: "flex-end", flexShrink: 0 }}
+                      >
+                        <span className="score">{contact.relevanceScore}</span>
+                        <span className="meter" style={{ width: 54 }}>
+                          <span style={{ width: `${contact.relevanceScore}%` }} />
+                        </span>
+                      </div>
+                    ) : null}
                   </div>
                 ))
               )}

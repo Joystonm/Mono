@@ -55,3 +55,8 @@ Rules:
   ("2008"), `funding` is a one-line summary ("$217M raised across 6 rounds"). Never put a
   paragraph of justification in them — the dashboard prints them side by side, and a sentence
   breaks the layout. The reasoning goes in `notes`, labelled with the field it belongs to.
+- **A note qualifies a fact; it does not repeat it.** The dashboard already prints the fact
+  values in a ledger, so a note that restates the value ("Headcount: ~300 employees") is noise.
+  Write only what the value alone does not say: "Headcount — from a 2025 blog post, not a filing."
+  One short line per field, each on its own line, no blank lines between them. If nothing about
+  the research needs qualifying, omit `notes` entirely.

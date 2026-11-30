@@ -1,5 +1,4 @@
 import type { VerificationStatus } from "@mono/types";
-import { CheckIcon } from "./Icons";
 
 const LABELS: Record<VerificationStatus, string> = {
   verified: "Verified",
@@ -17,20 +16,16 @@ const TITLES: Record<VerificationStatus, string> = {
   role: "A shared team mailbox rather than an individual.",
 };
 
-export function VerificationBadge({
-  status,
-  confidence,
-}: {
-  status: VerificationStatus;
-  confidence?: number;
-}) {
+/**
+ * The status mark of an address: a coloured square and a word.
+ *
+ * The confidence is a number, so it sits with the other numbers — the
+ * signals line in the directory — rather than inside the mark.
+ */
+export function VerificationBadge({ status }: { status: VerificationStatus }) {
   return (
     <span className={`badge badge-${status}`} title={TITLES[status]}>
-      {status === "verified" ? <CheckIcon size={12} /> : null}
       {LABELS[status]}
-      {typeof confidence === "number" && confidence > 0 ? (
-        <span style={{ opacity: 0.72, fontWeight: 500 }}>{Math.round(confidence * 100)}%</span>
-      ) : null}
     </span>
   );
 }

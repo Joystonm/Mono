@@ -1,5 +1,4 @@
 import { CompaniesTable, type CompanyRow } from "@/components/CompaniesTable";
-import { BuildingIcon, ShieldIcon, TargetIcon, UsersIcon } from "@/components/Icons";
 import { listCompanies } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
@@ -58,36 +57,24 @@ export default function CompaniesPage() {
       {rows.length > 0 ? (
         <div className="stat-grid">
           <div className="stat-tile">
-            <div className="stat-tile-top">
-              <BuildingIcon size={14} />
-              Companies
-            </div>
+            <div className="stat-tile-top">Companies</div>
             <div className="stat-tile-value num">{rows.length}</div>
             <div className="stat-tile-note">
               {totals.live} from live research{totals.live < rows.length ? ", rest sample" : ""}
             </div>
           </div>
           <div className="stat-tile">
-            <div className="stat-tile-top">
-              <UsersIcon size={14} />
-              Contacts
-            </div>
+            <div className="stat-tile-top">Contacts</div>
             <div className="stat-tile-value num">{totals.contacts}</div>
             <div className="stat-tile-note">Across every saved directory</div>
           </div>
           <div className="stat-tile">
-            <div className="stat-tile-top">
-              <TargetIcon size={14} />
-              Points of contact
-            </div>
+            <div className="stat-tile-top">Points of contact</div>
             <div className="stat-tile-value num">{totals.pocs}</div>
             <div className="stat-tile-note">Ranked against the analysed role</div>
           </div>
           <div className="stat-tile">
-            <div className="stat-tile-top">
-              <ShieldIcon size={14} />
-              Verified
-            </div>
+            <div className="stat-tile-top">Verified</div>
             <div className="stat-tile-value num">{totals.verified}</div>
             <div className="stat-tile-note">Public page plus mail routing</div>
           </div>
