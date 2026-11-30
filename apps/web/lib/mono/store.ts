@@ -9,7 +9,7 @@ import type { CompanyRecord, ResearchRun } from "@mono/types";
  * reads exactly what the agent found — no second source of truth, no cache.
  */
 
-function findRoot(): string {
+export function findRoot(): string {
   const override = process.env.MONO_ROOT?.trim();
   const candidates = [
     override,
