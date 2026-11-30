@@ -10,7 +10,7 @@
   },
   "scripts": {
     "dev": "next dev apps/web",
-    "dev:agent": "eve dev",
+    "dev:agent": "node --env-file-if-exists=.env.local ./node_modules/eve/bin/eve.js dev",
     "build": "eve build && next build apps/web",
     "start": "next start apps/web",
     "typecheck": "tsc --noEmit",

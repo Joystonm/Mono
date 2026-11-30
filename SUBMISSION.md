@@ -1,0 +1,85 @@
+# Challenge submission — eve Builder Challenge
+
+Everything here is ready to copy. Two things have to come from you: the public repository URL and
+a model key for the live demo run.
+
+---
+
+## 1. Publish the repository
+
+There is no `gh` CLI on this machine and no remote is configured, so create the repo at
+<https://github.com/new> (public, no README — this repo already has one), then:
+
+```bash
+cd /f/Mono
+git remote add origin https://github.com/<you>/<repo>.git
+git branch -M main
+git push -u origin main
+```
+
+---
+
+## 2. Run it live (needs a model key)
+
+```bash
+cd /f/Mono
+cp .env.example .env.local
+# then put your key in .env.local:
+#   MINIMAX_API_KEY=<your minimax key>
+#   MINIMAX_MODEL=MiniMax-M3.1-Flash
+npm run dev
+```
+
+Open <http://localhost:3000>, paste a **real** job listing and company website, press
+**Run research**. The four agents work through it and the company appears under **Companies** with
+no `Sample` badge — that badge only ever appears on the bundled `seed/` dataset.
+
+To use an AI Gateway model instead of MiniMax, run `npx eve login` and set
+`MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6` in `.env.local`.
+
+### Checklist for the demo video
+
+The challenge says videos are prioritised, so this is the one part of the entry that cannot be
+automated.
+
+1. **Paste and run** — show the form filling in and the run timeline advancing.
+2. **The pipeline** — open the run page and show the four stages (job analysed → company
+   researched → contacts discovered → POCs ranked).
+3. **The company profile** — the analysed role, the facts, the source links, the ranked POCs.
+4. **The directory** — filter by verification status and department, search a name, toggle
+   "Points of contact only".
+5. **The evidence** — open a contact's source link and the verification badge's tooltip.
+6. **The export** — download the CSV.
+
+Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
+counts. Keep the run page open in a second tab during step 2 so the pipeline is visible while you
+talk.
+
+---
+
+## 3. Short description (form limit: 100 characters)
+
+> Paste a job link, get the verified contacts who hire for that role. Built with eve.
+
+(83 characters)
+
+## 4. X post
+
+> Built with [@eve](https://x.com/eve) for the eve Builder Challenge 🏆
+>
+> **Mono** — company contact intelligence.
+>
+> Paste a job listing + the company website. Four eve agents read the listing, research the
+> company, find publicly listed professional emails, verify each one against real signals (MX
+> records, pages they actually appeared on), and rank the people most likely to hire for that
+> specific role.
+>
+> Every contact ships with a source URL, a verification status and a confidence score — so you can
+> check the work before you send the first email. Filter, search, rank, export to CSV.
+>
+> Code: <REPO_URL>
+>
+> #eveBuilderChallenge
+
+Paste it yourself so the post comes from your account, and make sure the account follows `@eve` and
+the post tags it.
