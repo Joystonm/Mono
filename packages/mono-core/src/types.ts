@@ -77,6 +77,8 @@ export interface CompanyProfile {
   news?: NewsItem[];
   jobProfile?: JobProfile;
   summary?: string;
+  /** Qualifications on the research itself — gaps in the sources, caveats. */
+  notes?: string;
   sources: SourceLink[];
   createdAt: string;
   updatedAt: string;

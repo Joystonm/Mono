@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { SparkIcon } from "./Icons";
 
-export function ResearchForm() {
+export function ResearchForm({ stacked = false }: { stacked?: boolean }) {
   const router = useRouter();
   const [jobUrl, setJobUrl] = useState("");
   const [companyUrl, setCompanyUrl] = useState("");
@@ -37,7 +37,7 @@ export function ResearchForm() {
   }
 
   return (
-    <form className="card" onSubmit={submit}>
+    <form className="card form-card" onSubmit={submit}>
       <div className="card-head">
         <div>
           <div className="section-title" style={{ margin: 0 }}>
@@ -50,8 +50,8 @@ export function ResearchForm() {
         </div>
       </div>
 
-      <div className="card-body stack">
-        <div className="grid-2">
+      <div className={stacked ? "card-body form-stack" : "card-body stack"}>
+        <div className={stacked ? "form-stack" : "grid-2"}>
           <div className="field">
             <label className="label" htmlFor="jobUrl">
               Job listing URL
@@ -88,7 +88,7 @@ export function ResearchForm() {
           </div>
         ) : null}
 
-        <div className="row">
+        <div className="row wrap" style={{ gap: 12 }}>
           <button className="btn btn-primary" type="submit" disabled={busy}>
             {busy ? <span className="spinner" /> : <SparkIcon size={15} />}
             {busy ? "Starting the pipeline…" : "Run research"}

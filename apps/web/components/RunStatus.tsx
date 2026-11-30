@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import type { ResearchRun } from "@mono/types";
 import { CheckIcon, ExternalIcon } from "./Icons";
+import { formatDateTime } from "@/lib/mono/format";
 
 interface CompanySummary {
   id: string;
@@ -102,10 +103,7 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
               </a>
             </dd>
             <dt>Started</dt>
-            {/* The server's timezone and the browser's can differ, which React
-                reports as a hydration mismatch. The browser's own format wins
-                on the next poll. */}
-            <dd suppressHydrationWarning>{new Date(run.createdAt).toLocaleString()}</dd>
+            <dd>{formatDateTime(run.createdAt)}</dd>
           </div>
 
           {error ? (

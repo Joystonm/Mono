@@ -90,9 +90,10 @@ address never scores as `verified` unless the domain is live **and** a pattern w
   analysed role, hiring team, news, and the full list of source pages.
 - **Contact directory** — name, title, department, email, location, verification status, signals,
   POC-fit score and reason, and a source link for every person.
-- **Filter & search** — free-text search across every field, verification filter, department chips,
+- **Filter & search** — free-text search across every field, verification filter, department filter,
   points-of-contact-only toggle, company filter, sortable columns.
 - **Saved companies** — every researched company persists; revisit and compare their directories.
+- **Run history** — every run with its status, pipeline stage count, start time and duration.
 - **CSV export** — 18 columns including verification, confidence, signals, POC flag, relevance score,
   source URL and a `Data source` column that separates live research from sample rows. Exports per
   company or for the whole directory.
@@ -204,6 +205,16 @@ npm run dev
 
 The agent runs in the background; you can leave the page open and watch the pipeline timeline, or
 come back to the run later — it is persisted.
+
+The dashboard has five pages:
+
+| Page | What it is for |
+| --- | --- |
+| `/` | Start a run, see the coverage totals, the highest-fit contacts and the saved companies. |
+| `/companies` | Every researched company, searchable, with contacts / POCs / verified counts. |
+| `/companies/:id` | The full company profile: facts, analysed role, ranked POCs, sources. |
+| `/contacts` | The whole directory — search, filter, sort, export. |
+| `/runs` | Every research run with its status, stages and duration. |
 
 ```bash
 npm run build      # eve build + next build

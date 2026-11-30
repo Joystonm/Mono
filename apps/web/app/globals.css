@@ -185,6 +185,14 @@ textarea {
   padding-inline: 10px;
 }
 
+/** The coverage figures, stacked as a small ledger down the sidebar. */
+.sidebar-stats {
+  padding: 2px 10px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .dot {
   width: 7px;
   height: 7px;
@@ -202,6 +210,371 @@ textarea {
 .container {
   max-width: 1180px;
   margin: 0 auto;
+}
+
+/* ── hero ───────────────────────────────────────────────────── */
+
+/**
+ * The landing panel: the pitch on one side, the research form on the other.
+ *
+ * The panel is a hair lighter than the page and carries a soft accent wash
+ * in the corner, so the eye lands on the form without a loud banner.
+ */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  gap: 28px;
+  align-items: start;
+  padding: 28px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: var(--shadow-sm);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  top: -120px;
+  left: -80px;
+  width: 340px;
+  height: 340px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(79, 70, 229, 0.09), transparent 68%);
+  pointer-events: none;
+}
+
+.hero-copy {
+  position: relative;
+  z-index: 1;
+}
+
+.hero-title {
+  font-size: 27px;
+  font-weight: 680;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  margin: 8px 0 0;
+}
+
+.hero-sub {
+  color: var(--text-muted);
+  margin: 10px 0 0;
+  font-size: 13.5px;
+  max-width: 54ch;
+}
+
+.hero-points {
+  list-style: none;
+  margin: 18px 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.hero-points li {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  color: var(--text-muted);
+}
+
+.hero-points svg {
+  color: var(--accent);
+  flex: 0 0 auto;
+}
+
+/* ── stat tiles ─────────────────────────────────────────────── */
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.stat-tile {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.stat-tile-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-faint);
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.stat-tile-top svg {
+  color: var(--accent);
+}
+
+.stat-tile-value {
+  font-size: 26px;
+  font-weight: 660;
+  letter-spacing: -0.025em;
+  line-height: 1;
+}
+
+.stat-tile-note {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+/* ── company cards ──────────────────────────────────────────── */
+
+.company-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  gap: 16px;
+}
+
+.company-card {
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--panel);
+  padding: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: border-color 0.14s ease, box-shadow 0.14s ease, transform 0.14s ease;
+}
+
+.company-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-1px);
+}
+
+.company-card-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.company-card-title {
+  font-weight: 620;
+  font-size: 15px;
+  letter-spacing: -0.01em;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.company-card-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  margin-top: 1px;
+}
+
+.company-card-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  padding: 12px 0;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+}
+
+.company-card-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.company-card-stat-value {
+  font-size: 17px;
+  font-weight: 640;
+  letter-spacing: -0.02em;
+}
+
+.company-card-stat-label {
+  font-size: 11px;
+  color: var(--text-faint);
+}
+
+.company-card-role {
+  font-size: 12.5px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.company-card-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  margin-top: auto;
+}
+
+/* ── run list ───────────────────────────────────────────────── */
+
+.run-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.run-item + .run-item {
+  border-top: 1px solid var(--border);
+}
+
+.run-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: 0 0 auto;
+}
+
+.run-dot-completed {
+  background: var(--success);
+  box-shadow: 0 0 0 3px var(--success-soft);
+}
+
+.run-dot-running {
+  background: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.run-dot-failed {
+  background: var(--danger);
+  box-shadow: 0 0 0 3px var(--danger-soft);
+}
+
+.run-dot-queued {
+  background: var(--text-faint);
+  box-shadow: 0 0 0 3px #f2f4f7;
+}
+
+.run-item-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.run-item-title {
+  font-size: 13.5px;
+  font-weight: 550;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.run-item-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ── top POCs ───────────────────────────────────────────────── */
+
+.poc-line {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 11px 0;
+}
+
+.poc-line + .poc-line {
+  border-top: 1px solid var(--border);
+}
+
+.poc-line-body {
+  min-width: 0;
+  flex: 1;
+}
+
+.poc-line-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poc-line-meta {
+  font-size: 12px;
+  color: var(--text-faint);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.poc-line-score {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 0 0 auto;
+}
+
+/* ── form variants ──────────────────────────────────────────── */
+
+.form-card {
+  position: relative;
+  z-index: 1;
+}
+
+.form-card .card-head {
+  border-bottom: 1px solid var(--border);
+}
+
+/* A form that lives in a narrow column stacks its fields. */
+.form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* ── table polish ───────────────────────────────────────────── */
+
+/**
+ * Long tables scroll under a header that stays put, so a reader never loses
+ * the column names half way down a directory.
+ */
+.table thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--panel-subtle);
+}
+
+.table-scroll-page {
+  position: relative;
+}
+
+/* ── focus ──────────────────────────────────────────────────── */
+
+:where(a, button, input, select, textarea):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+@media (max-width: 1000px) {
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 22px;
+  }
+  .hero-title {
+    font-size: 23px;
+  }
 }
 
 /* ── typography ───────────────────────────────────────────── */
@@ -506,7 +879,7 @@ textarea.input {
    * line as soon as the reason text is long.
    */
   table-layout: fixed;
-  min-width: 1091px;
+  min-width: 1075px;
 }
 
 /**
@@ -520,15 +893,15 @@ textarea.input {
 }
 
 .table.table-narrow {
-  min-width: 1003px;
+  min-width: 963px;
 }
 
 /** Column widths — they add up to the table's min-width. */
-.table .col-name { width: 168px; }
-.table .col-title { width: 168px; }
-.table .col-company { width: 88px; }
-.table .col-dept { width: 125px; }
-.table .col-email { width: 160px; }
+.table .col-name { width: 160px; }
+.table .col-title { width: 140px; }
+.table .col-company { width: 96px; }
+.table .col-dept { width: 112px; }
+.table .col-email { width: 145px; }
 
 /**
  * `break-word` rather than `anywhere`: the address only breaks when it has
@@ -544,10 +917,18 @@ textarea.input {
   padding: 4px;
 }
 
-.table .col-verify { width: 114px; }
-.table .col-fit { width: 88px; }
-.table .col-why { width: 96px; }
-.table .col-source { width: 74px; }
+.table .col-verify { width: 104px; }
+.table .col-fit { width: 92px; }
+.table .col-why { width: 160px; }
+.table .col-source { width: 66px; }
+
+/** One-line truncation — for values that only need to be scannable. */
+.clamp-1 {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 
 /**
  * The "Why" column carries the ranking reason. It is clamped so a long
@@ -570,6 +951,13 @@ textarea.input {
 .clamp-3 {
   display: -webkit-box;
   -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.clamp-4 {
+  display: -webkit-box;
+  -webkit-line-clamp: 4;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }

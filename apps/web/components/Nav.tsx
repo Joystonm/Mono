@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { BuildingIcon, RadarIcon, UsersIcon } from "./Icons";
+import { BuildingIcon, ClockIcon, RadarIcon, UsersIcon } from "./Icons";
 
-export function Nav({ companyCount }: { companyCount: number }) {
+export function Nav({ companyCount, runCount }: { companyCount: number; runCount?: number }) {
   const pathname = usePathname();
 
   const isActive = (href: string) =>
@@ -14,6 +14,7 @@ export function Nav({ companyCount }: { companyCount: number }) {
     { href: "/", label: "Research", icon: RadarIcon },
     { href: "/companies", label: "Companies", icon: BuildingIcon, count: companyCount },
     { href: "/contacts", label: "Contacts", icon: UsersIcon },
+    { href: "/runs", label: "Runs", icon: ClockIcon, count: runCount },
   ];
 
   return (

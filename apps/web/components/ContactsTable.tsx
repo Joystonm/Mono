@@ -86,7 +86,7 @@ export function ContactsTable({
       <div className="card">
         <div className="card-body stack" style={{ gap: 14 }}>
           <div className="row wrap" style={{ gap: 10 }}>
-            <div style={{ position: "relative", flex: "1 1 260px", minWidth: 220 }}>
+            <div style={{ position: "relative", flex: "1 1 210px", minWidth: 200 }}>
               <span
                 style={{
                   position: "absolute",
@@ -110,7 +110,7 @@ export function ContactsTable({
 
             <select
               className="input"
-              style={{ width: "auto" }}
+              style={{ width: "auto", maxWidth: 150 }}
               value={verification}
               onChange={(event) => setVerification(event.target.value as VerificationStatus | "all")}
             >
@@ -121,10 +121,26 @@ export function ContactsTable({
               ))}
             </select>
 
+            {departments.length > 1 ? (
+              <select
+                className="input"
+                style={{ width: "auto", maxWidth: 185 }}
+                value={department}
+                onChange={(event) => setDepartment(event.target.value)}
+              >
+                <option value="all">All departments</option>
+                {departments.map((name) => (
+                  <option key={name} value={name}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            ) : null}
+
             {companyOptions.length > 1 ? (
               <select
                 className="input"
-                style={{ width: "auto" }}
+                style={{ width: "auto", maxWidth: 175 }}
                 value={companyId}
                 onChange={(event) => setCompanyId(event.target.value)}
               >
@@ -152,25 +168,6 @@ export function ContactsTable({
             ) : null}
           </div>
 
-          {departments.length > 1 ? (
-            <div className="row wrap" style={{ gap: 6 }}>
-              <button
-                className={`chip chip-button${department === "all" ? " active" : ""}`}
-                onClick={() => setDepartment("all")}
-              >
-                All departments
-              </button>
-              {departments.map((name) => (
-                <button
-                  key={name}
-                  className={`chip chip-button${department === name ? " active" : ""}`}
-                  onClick={() => setDepartment(name)}
-                >
-                  {name}
-                </button>
-              ))}
-            </div>
-          ) : null}
         </div>
       </div>
 
@@ -222,7 +219,9 @@ export function ContactsTable({
                       <div>
                         <div style={{ fontWeight: 600 }}>{contact.name}</div>
                         {contact.location ? (
-                          <div className="hint">{contact.location}</div>
+                          <div className="hint clamp-2" title={contact.location}>
+                            {contact.location}
+                          </div>
                         ) : null}
                       </div>
                     </div>
@@ -266,7 +265,11 @@ export function ContactsTable({
                       confidence={contact.confidence}
                     />
                     {contact.signals?.length ? (
-                      <div className="hint" style={{ marginTop: 3 }}>
+                      <div
+                        className="hint clamp-1"
+                        style={{ marginTop: 3 }}
+                        title={contact.signals.join(" · ")}
+                      >
                         {contact.signals.join(" · ")}
                       </div>
                     ) : null}
@@ -275,10 +278,10 @@ export function ContactsTable({
                     {typeof contact.relevanceScore === "number" ? (
                       <div className="stack" style={{ gap: 4, alignItems: "flex-start" }}>
                         <div className="row" style={{ gap: 8 }}>
-                          <span className="num" style={{ fontWeight: 600, minWidth: 26 }}>
+                          <span className="num" style={{ fontWeight: 600, minWidth: 24 }}>
                             {contact.relevanceScore}
                           </span>
-                          <span className="meter" style={{ width: 54 }}>
+                          <span className="meter" style={{ width: 44 }}>
                             <span style={{ width: `${contact.relevanceScore}%` }} />
                           </span>
                         </div>
@@ -290,7 +293,9 @@ export function ContactsTable({
                   </td>
                   <td className="col-why">
                     {contact.relevanceReason ? (
-                      <span className="clamp-3">{contact.relevanceReason}</span>
+                      <span className="clamp-3" title={contact.relevanceReason}>
+                        {contact.relevanceReason}
+                      </span>
                     ) : (
                       <span className="hint">—</span>
                     )}

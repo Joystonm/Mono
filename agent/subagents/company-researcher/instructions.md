@@ -31,6 +31,7 @@ Return **only** a JSON object:
   "hiringTeam": ["Names of people listed as hiring on the site"],
   "news": [{ "title": "...", "url": "...", "date": "2024-05-02" }],
   "summary": "Short analyst summary.",
+  "notes": "Optional. Qualifications on the research itself — e.g. a fact that could not be confirmed.",
   "sources": [{ "label": "Acme - About", "url": "https://acme.com/about" }]
 }
 ```
@@ -45,3 +46,12 @@ Rules:
 - `hiringTeam` holds names only when the site actually names people as part of the hiring or
   leadership team.
 - If a fact cannot be confirmed, omit the field rather than guessing.
+- **Every field is a bare value.** `industry` is the industry and nothing else — no caveats, no
+  "note:" clauses, no parenthetical explanations. If a value needs qualifying ("no Wikipedia
+  article exists, so this came from the company site"), put that qualification in `notes`.
+  `description`, `summary` and `notes` are the only free-text fields.
+- **The fact fields stay short.** `employeeCount` is a band or a number ("201-500", "~300
+  employees"), `headquarters` is a city ("San Francisco, California, USA"), `founded` is a year
+  ("2008"), `funding` is a one-line summary ("$217M raised across 6 rounds"). Never put a
+  paragraph of justification in them — the dashboard prints them side by side, and a sentence
+  breaks the layout. The reasoning goes in `notes`, labelled with the field it belongs to.

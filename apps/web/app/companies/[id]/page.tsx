@@ -5,6 +5,7 @@ import { DownloadIcon, ExternalIcon } from "@/components/Icons";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { SampleBadge } from "@/components/SampleBadge";
 import { readCompany } from "@/lib/mono/store";
+import { formatDate } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
 
@@ -67,12 +68,24 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                   <span className="badge badge-role">Hiring: {company.jobProfile.title}</span>
                 ) : null}
                 {record.sample ? <SampleBadge /> : null}
-                <span className="hint">Updated {new Date(company.updatedAt).toLocaleDateString()}</span>
+                <span className="hint">Updated {formatDate(company.updatedAt)}</span>
               </div>
               {company.description || company.summary ? (
                 <p style={{ marginTop: 12, maxWidth: 720, color: "var(--text-muted)" }}>
                   {company.description || company.summary}
                 </p>
+              ) : null}
+              {company.notes ? (
+                <div className="hint" style={{ marginTop: 10, maxWidth: 720 }}>
+                  {company.notes.split(/\n{2,}/).map((note, index) => (
+                    <p key={index} style={{ marginTop: index === 0 ? 0 : 6 }}>
+                      <strong style={{ color: "var(--text-muted)" }}>
+                        {index === 0 ? "Research note:" : ""}
+                      </strong>{" "}
+                      {note}
+                    </p>
+                  ))}
+                </div>
               ) : null}
             </div>
             <div className="row" style={{ gap: 8 }}>
@@ -93,7 +106,9 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 .map(([label, value]) => (
                   <div className="stat" key={label}>
                     <div className="stat-label">{label}</div>
-                    <div className="stat-value">{value}</div>
+                    <div className="stat-value clamp-4" title={value}>
+                      {value}
+                    </div>
                   </div>
                 ))}
             </div>

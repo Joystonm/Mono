@@ -1,13 +1,39 @@
-import Link from "next/link";
-import { DownloadIcon, ExternalIcon } from "@/components/Icons";
-import { SampleBadge } from "@/components/SampleBadge";
+import { CompaniesTable, type CompanyRow } from "@/components/CompaniesTable";
+import { BuildingIcon, ShieldIcon, TargetIcon, UsersIcon } from "@/components/Icons";
 import { listCompanies } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
 
 export default function CompaniesPage() {
-  const companies = listCompanies();
-  const hasSamples = companies.some((record) => record.sample);
+  const records = listCompanies();
+  const hasSamples = records.some((record) => record.sample);
+
+  const rows: CompanyRow[] = records.map((record) => {
+    const company = record.company;
+    return {
+      id: company.id,
+      name: company.name,
+      domain: company.domain,
+      website: company.website,
+      industry: company.industry ?? "",
+      role: company.jobProfile?.title ?? "",
+      contacts: record.contacts.length,
+      pocs: record.contacts.filter((contact) => contact.pocRelevant).length,
+      verified: record.contacts.filter((contact) => contact.verification === "verified").length,
+      updatedAt: company.updatedAt,
+      sample: Boolean(record.sample),
+    };
+  });
+
+  const totals = rows.reduce(
+    (acc, row) => ({
+      contacts: acc.contacts + row.contacts,
+      pocs: acc.pocs + row.pocs,
+      verified: acc.verified + row.verified,
+      live: acc.live + (row.sample ? 0 : 1),
+    }),
+    { contacts: 0, pocs: 0, verified: 0, live: 0 },
+  );
 
   return (
     <div className="stack">
@@ -29,87 +55,46 @@ export default function CompaniesPage() {
         </div>
       ) : null}
 
-      <div className="card">
-        {companies.length === 0 ? (
-          <div className="empty">
-            <div className="empty-title">No saved companies yet</div>
-            <div className="hint">Run a research scan to build your first contact directory.</div>
+      {rows.length > 0 ? (
+        <div className="stat-grid">
+          <div className="stat-tile">
+            <div className="stat-tile-top">
+              <BuildingIcon size={14} />
+              Companies
+            </div>
+            <div className="stat-tile-value num">{rows.length}</div>
+            <div className="stat-tile-note">
+              {totals.live} from live research{totals.live < rows.length ? ", rest sample" : ""}
+            </div>
           </div>
-        ) : (
-          <div className="table-wrap">
-            <table className="table table-auto">
-              <thead>
-                <tr>
-                  <th>Company</th>
-                  <th>Industry</th>
-                  <th>Role analysed</th>
-                  <th>Contacts</th>
-                  <th>POCs</th>
-                  <th>Verified</th>
-                  <th>Updated</th>
-                  <th />
-                </tr>
-              </thead>
-              <tbody>
-                {companies.map((record) => {
-                  const company = record.company;
-                  return (
-                    <tr key={company.id}>
-                      <td>
-                        <div className="row" style={{ gap: 10 }}>
-                          <span className="avatar avatar-sm">{company.name.slice(0, 2).toUpperCase()}</span>
-                          <div>
-                            <div className="row" style={{ gap: 6 }}>
-                              <Link className="link" href={`/companies/${company.id}`}>
-                                {company.name}
-                              </Link>
-                              {record.sample ? <SampleBadge /> : null}
-                            </div>
-                            <a
-                              className="hint row"
-                              style={{ gap: 4 }}
-                              href={company.website}
-                              target="_blank"
-                              rel="noreferrer"
-                            >
-                              {company.domain}
-                              <ExternalIcon size={11} />
-                            </a>
-                          </div>
-                        </div>
-                      </td>
-                      <td className="hint">{company.industry ?? "—"}</td>
-                      <td className="hint">{company.jobProfile?.title ?? "—"}</td>
-                      <td className="num">{record.contacts.length}</td>
-                      <td className="num">
-                        {record.contacts.filter((contact) => contact.pocRelevant).length}
-                      </td>
-                      <td className="num">
-                        {record.contacts.filter((contact) => contact.verification === "verified").length}
-                      </td>
-                      <td className="hint">{new Date(company.updatedAt).toLocaleDateString()}</td>
-                      <td>
-                        <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
-                          <a
-                            className="btn btn-ghost btn-sm"
-                            href={`/api/companies/${company.id}/export`}
-                            title="Export contacts as CSV"
-                          >
-                            <DownloadIcon size={13} />
-                          </a>
-                          <Link className="btn btn-sm" href={`/companies/${company.id}/contacts`}>
-                            Contacts
-                          </Link>
-                        </div>
-                      </td>
-                    </tr>
-                  );
-                })}
-              </tbody>
-            </table>
+          <div className="stat-tile">
+            <div className="stat-tile-top">
+              <UsersIcon size={14} />
+              Contacts
+            </div>
+            <div className="stat-tile-value num">{totals.contacts}</div>
+            <div className="stat-tile-note">Across every saved directory</div>
           </div>
-        )}
-      </div>
+          <div className="stat-tile">
+            <div className="stat-tile-top">
+              <TargetIcon size={14} />
+              Points of contact
+            </div>
+            <div className="stat-tile-value num">{totals.pocs}</div>
+            <div className="stat-tile-note">Ranked against the analysed role</div>
+          </div>
+          <div className="stat-tile">
+            <div className="stat-tile-top">
+              <ShieldIcon size={14} />
+              Verified
+            </div>
+            <div className="stat-tile-value num">{totals.verified}</div>
+            <div className="stat-tile-note">Public page plus mail routing</div>
+          </div>
+        </div>
+      ) : null}
+
+      <CompaniesTable rows={rows} />
     </div>
   );
 }
