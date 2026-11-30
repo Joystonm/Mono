@@ -27,6 +27,7 @@ cp .env.example .env.local
 # then put your key in .env.local:
 #   MINIMAX_API_KEY=<your minimax key>
 #   MINIMAX_MODEL=MiniMax-M3.1-Flash
+# leave MONO_GATEWAY_MODEL empty — a gateway id wins over the key
 npm run dev
 ```
 

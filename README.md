@@ -163,6 +163,9 @@ Or point at an AI Gateway model instead:
 MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6
 ```
 
+A gateway id wins over a MiniMax key when both are set, so leave `MONO_GATEWAY_MODEL` empty
+while you are using a MiniMax key.
+
 ### 2. Run it
 
 ```bash
