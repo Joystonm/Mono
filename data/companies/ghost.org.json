@@ -1,0 +1,361 @@
+{
+  "company": {
+    "id": "ghost.org",
+    "name": "Ghost (Ghost Foundation)",
+    "website": "https://ghost.org",
+    "domain": "ghost.org",
+    "description": "Ghost is an open-source publishing platform (CMS) built by the non-profit Ghost Foundation for independent journalists, creators, publishers and local newsrooms. The core application is free and MIT-licensed (self-hosted); revenue comes from the paid managed hosting service Ghost(Pro), and 100% of revenue is reinvested into the product. Ghost has no shareholders, no VCs and can never be bought or sold.",
+    "industry": "Publishing software / content management systems (CMS)",
+    "employeeCount": "41 team members",
+    "headquarters": "Singapore (registered office) — fully remote, no physical office since 2013",
+    "founded": "2013",
+    "funding": "No external funding — completely self-funded",
+    "products": [
+      "Ghost core CMS (open source, MIT licence, v6.x; monorepo at github.com/TryGhost/Ghost)",
+      "Ghost(Pro) managed hosting — Starter $18/mo, Publisher $29/mo, Business $199/mo, Custom",
+      "Ghost Marketplace (themes, integrations, certified experts)",
+      "Ghost for news — newsroom platform, 300+ newsrooms in 40+ countries, $3M+ subscription revenue",
+      "Portal — memberships, paid subscriptions and Stripe payments (0% transaction fees)",
+      "Email newsletter platform (send, analytics, automations)",
+      "Ghost Admin app, Content API, Admin API, webhooks",
+      "ActivityPub / open social web federation; Ghost Explore publication directory"
+    ],
+    "techStack": [
+      "Node.js (engines ^22.23.5 || ^24.22.3)",
+      "TypeScript / JavaScript",
+      "Express",
+      "Knex.js + Bookshelf ORM, MySQL 8 (SQLite for tests)",
+      "Redis (ioredis / cache-manager)",
+      "Stripe (payments)",
+      "Nodemailer, Handlebars, Ember.js (Ghost Admin client)",
+      "pnpm monorepo + workspaces, Docker",
+      "Lexical rich-text editor (@tryghost/kg-lexical-*)",
+      "Sentry, AWS S3 SDK, better-auth, DOMPurify / sanitize-html, jose / jsonwebtoken",
+      "Vitest, ESLint, Prettier, oxlint, GitHub Actions"
+    ],
+    "hiringTeam": [
+      "Hannah Wolfe — Founder & CTO (top POC, relevance 93) — named on the job posting as the teammate the new hire works with and a Leadership Team interviewer; NO email published. Source: https://ghost.org/about/ and https://careers.ghost.org/senior-security-engineer/en",
+      "Steve — Developer, Engineering (US) (relevance 82) — named on the job posting as a Platform-team teammate and most likely 'the hiring manager' in step 3; NO email published. Source: https://ghost.org/about/ and https://careers.ghost.org/senior-security-engineer/en",
+      "Austin — Platform, Engineering (US) (relevance 78) — the only teammate carrying the 'Platform' title, named on the job posting; NO email published. Source: https://ghost.org/about/ and https://careers.ghost.org/senior-security-engineer/en",
+      "Beccy Kedward — Operations (relevance 74) — the only publicly named Operations person, author of the Ghost careers post and the step-2 'member of the operations team' screener; NO email published. Source: https://ghost.org/about/ and https://careers.ghost.io/come-work-with-us/",
+      "Evan Hahn — Developer, Engineering (US) (relevance 60) — CODEOWNER for Automations and Inbox Links in TryGhost/Ghost; the only individual with a published work address (evan@ghost.org). Source: https://github.com/TryGhost/Ghost/commit/c901570d9e6574e1715ced245d651e83bb46af87 and https://github.com/TryGhost/Ghost/blob/main/.github/CODEOWNERS",
+      "John O'Nolan — Founder & CEO (relevance 55) — Leadership Team interviewer (steps 4 and 7) but not a day-to-day route; NO email published. Source: https://ghost.org/about/",
+      "David — Infrastructure (UK) (relevance 45) — adjacent stakeholder for infrastructure hardening, secrets and supply-chain security; NO email published. Source: https://ghost.org/about/",
+      "Erik — Engineering (US), Leif — Engineering (DE), Canaan — Engineering (US), Nick — Product (UK) — general team members, no published email, not indicated to gate this hire. Source: https://ghost.org/about/",
+      "Ghost Security Team — security@ghost.org — shared disclosure inbox, the address this role would take over. Source: https://github.com/TryGhost/Ghost/blob/main/SECURITY.md"
+    ],
+    "news": [
+      {
+        "title": "More visibility controls for editor cards",
+        "url": "https://ghost.org/changelog/more-visibility-controls-for-editor-cards/",
+        "date": "2026-11-24"
+      },
+      {
+        "title": "Shipping addresses (collect delivery details at checkout)",
+        "url": "https://ghost.org/changelog/shipping-addresses/",
+        "date": "2026-11-17"
+      },
+      {
+        "title": "Custom fields (member data in Ghost)",
+        "url": "https://ghost.org/changelog/custom-fields/",
+        "date": "2026-11-10"
+      },
+      {
+        "title": "Lifecycle triggers for automations",
+        "url": "https://ghost.org/changelog/lifecycle-triggers-for-automations/",
+        "date": "2026-11-04"
+      },
+      {
+        "title": "Stripe Checkout customization",
+        "url": "https://ghost.org/changelog/stripe-checkout-customization/",
+        "date": "2026-10-21"
+      },
+      {
+        "title": "Ghost for news — 300+ newsrooms, 40+ countries, 500k+ engaged readers, $3M+ subscription revenue; partners Google News Initiative, Lion Publishers, Tiny News Collective",
+        "url": "https://ghost.org/news/",
+        "date": "2026-01-01"
+      },
+      {
+        "title": "Come work with us (Ghost Careers newsletter post, by Beccy Kedward)",
+        "url": "https://careers.ghost.io/come-work-with-us/",
+        "date": "2026-09-29"
+      },
+      {
+        "title": "Substack rival Ghost connects to the open social web with its latest public release (Ghost 6)",
+        "url": "https://techcrunch.com/2025/08/05/substack-rival-ghost-connects-to-the-open-social-web-with-its-latest-public-release/",
+        "date": "2025-08-05"
+      },
+      {
+        "title": "Substack rival Ghost is now connected to the fediverse",
+        "url": "https://techcrunch.com/2025/03/19/substack-rival-ghost-is-now-connected-to-the-fediverse/",
+        "date": "2025-03-19"
+      }
+    ],
+    "jobProfile": {
+      "title": "Senior Security Engineer",
+      "seniority": "Senior",
+      "department": "Engineering (joins the Platform team)",
+      "location": "Remote — restricted to UTC-6 to UTC+2 time zones (fully distributed, no office)",
+      "remote": true,
+      "employmentType": "Full-time",
+      "responsibilities": [
+        "Own the disclosure lifecycle end to end: every security report lands with you — triage it, reproduce it, decide whether it is real, and talk to the researcher who sent it",
+        "Write and publish security advisories, and maintain the security policy and the pages that tell researchers how to work with Ghost",
+        "Write the patch yourself in Ghost's Node.js/TypeScript codebase, get it reviewed, and shepherd it through to a release",
+        "Shift security left: design security scanning that runs on every pull request, review steps that catch the bug classes Ghost actually sees, and threat modelling for large architectural bets",
+        "Use AI in the security process: build tooling for triage, reproduction, first-pass classification and advisory drafting, leaving only the judgement calls to humans",
+        "Teach the team: turn what you learn from the report queue into guidance and short sessions for engineers, and review the security side of new features before they ship",
+        "Harden the platform with the Platform team: dependencies, supply chain, secrets and access for the infrastructure running Ghost(Pro)",
+        "Take part in the on-call rotation",
+        "Be the person the researcher community talks to and the person the team asks when they are not sure whether something is safe"
+      ],
+      "requirements": [
+        "Senior individual contributor who has owned application security for a real product, comfortable writing a patch as well as a disclosure email, able to set direction and bring the team along",
+        "Deep web application security knowledge in a large Node.js application: XSS, SSRF, authentication and session flaws, path traversal, injection, rate limiting, access-control bypasses — and a track record of finding, fixing and explaining them",
+        "Strong engineer in Ghost's stack: shipped production Node.js/TypeScript, able to land a merge-ready fix in a large unfamiliar codebase within the first few weeks",
+        "Systems thinker: treats the report queue as data about how code gets written, looks for the root cause behind the third instance of the same bug, and prefers changing the process that produced it",
+        "Good with researchers: experience on one side or the other of coordinated disclosure — collaborative, quick to acknowledge, honest about severity, credits people properly, says no without being dismissive",
+        "Practical about AI: has used AI tools in real security work and has opinions on where they help, where they produce convincing nonsense, and what it takes to review machine-written code",
+        "A clear writer: clear, honest and short writing for advisories, incident write-ups, PR descriptions, reviews and messages to researchers",
+        "High ownership, low ego: comfortable being the only person who owns a thing, closes loops, lets bad news travel faster than good news",
+        "Bonus: prior open source contributions, or public advisories with your name on them",
+        "Bonus: experience securing a hosting or multi-tenant SaaS product",
+        "Bonus: practical corporate security (device management, SSO, access reviews) for a small remote team",
+        "Bonus: interest in digital publishing and journalism"
+      ],
+      "skills": [
+        "Application security (AppSec)",
+        "Web security / OWASP vulnerability classes",
+        "Node.js, TypeScript, JavaScript",
+        "Vulnerability management and coordinated disclosure",
+        "Security advisory writing",
+        "Threat modelling",
+        "Security scanning / static analysis in CI",
+        "Supply chain and dependency security",
+        "Secrets management and access control",
+        "Infrastructure hardening",
+        "On-call / SRE",
+        "AI-assisted tooling and AI-generated code review",
+        "Secure code review",
+        "Technical writing and security enablement / mentoring",
+        "Multi-tenant SaaS security",
+        "Open source security"
+      ],
+      "keywords": [
+        "application security",
+        "appsec",
+        "vulnerability management",
+        "coordinated disclosure",
+        "security triage",
+        "threat modelling",
+        "shift-left security",
+        "secure development lifecycle",
+        "security code review",
+        "security automation",
+        "CI/CD pipeline security",
+        "supply chain and dependency security",
+        "infrastructure hardening",
+        "secrets and access management",
+        "incident response",
+        "security education and enablement",
+        "AI-assisted security tooling",
+        "open source security",
+        "Node.js and TypeScript engineering",
+        "remote-first async collaboration"
+      ],
+      "hiringSignals": [
+        "This is the only open role on Ghost's board — a single vacancy in the Engineering department against a board whose departments are Product, Infrastructure, Marketing, Support, Community, Business, Design and Engineering",
+        "Security at Ghost currently has no owner: the listing says 'security deserves an owner' and that the work 'has been shared across our team' until now",
+        "Ghost will not build a security department — it is 'committed to staying small, never growing our team to more than around 50 people' — so this is a single-person, no-management security IC role",
+        "Reports into / works with the Platform team; teammates named on the posting are Hannah (Founder, CTO), Steve (Engineering, US) and Austin (Engineering, US)",
+        "Six-month success criteria stated in the listing: every report gets a real first response within a week, nothing sits unresolved, and at least one automated security check runs on every pull request",
+        "Eight-step hiring process: (1) application reviewed against the team's needs, (2) informal call with a member of the operations team, (3) second call with the hiring manager, (4) third call with a member of the Leadership Team including screen-share pair programming, (5) a paid 15-hour trial project, (6) fourth call reviewing the trial project, (7) final Leadership Team interview, (8) offer",
+        "Non-profit, self-funded with no shareholders or VCs; revenue $10,000,000+ and company metrics published publicly",
+        "Fully remote since 2013 with no office; role restricted to UTC-6 to UTC+2 time zones",
+        "Salary band stated as $140,000-$190,000 USD, most offers in the middle of the range",
+        "Team perks: 4-day work week (office closed Fridays), two-week December shutdown, work-from-anywhere, MacBook Pro plus office setup budget, co-working covered, personal development budget, twice-yearly team retreats, paid parental leave, annual pay reviews",
+        "Process expectation stated on the listing: 'a real human member of the Ghost team will review every one' of the applications, with explicit encouragement for women and people from underrepresented groups",
+        "No recruiter is named anywhere on the site — Beccy Kedward (Operations) is the only publicly named operations person and runs the step-2 screen, so the application form is the real channel into the hiring loop"
+      ],
+      "summary": "Ghost is hiring its first dedicated Senior Security Engineer: a remote (UTC-6 to UTC+2), full-time role in the Engineering department that owns vulnerability disclosure end to end — triaging researcher reports, writing the patches in Ghost's Node.js/TypeScript codebase, publishing advisories, and building the automated checks, threat modelling and team education that stop the bug classes Ghost keeps seeing. The role joins the Platform team alongside Founder & CTO Hannah Wolfe as the sole security hire in a ~41-person, fully remote, non-profit foundation that has never had an office. Salary band $140,000-$190,000 USD.",
+      "sourceUrl": "https://careers.ghost.org/senior-security-engineer"
+    },
+    "summary": "Ghost is a rare case of an open-source CMS that is also a non-profit: the Ghost Foundation, founded in April 2013 by John O'Nolan (CEO) and Hannah Wolfe (CTO), publishes the MIT-licensed Ghost CMS and funds it entirely from Ghost(Pro) managed hosting, with published ARR of ~$11.1M, MRR ~$928K and ~30,144 paying customers. Headcount is deliberately small (41 people named on the About page against a self-imposed ceiling of ~50), the team is fully distributed across 5 continents, and the organisation is legally registered in Singapore rather than London. The stack is a TypeScript/JavaScript Node.js monorepo (pnpm, Express, Knex/Bookshelf, MySQL, Redis, Stripe, Ember.js admin client, Docker). Ghost currently has ONE open role — Senior Security Engineer, the company's first dedicated security hire, joining the Platform team — and no recruiter. CONTACT FINDINGS ARE DELIBERATELY THIN AND THAT IS THE HONEST RESULT: contact discovery was stopped on request, and Ghost publishes almost no individual email addresses. Only three Ghost-domain addresses are published publicly, all read verbatim off public pages: support@ghost.org (ghost.org/contact and ghost.org/changelog), security@ghost.org (the SECURITY.md disclosure inbox — the shared inbox this role would take over), and evan@ghost.org (Evan Hahn, Developer and CODEOWNER for Automations and Inbox Links, observed in the 'Co-authored-by' trailer of a public TryGhost/Ghost commit). Every actual decision-maker — Hannah Wolfe (Founder & CTO, top POC at 93), Steve (82), Austin (78), Beccy Kedward (74) and John O'Nolan (55) — is named on ghost.org/about and the job posting but has NO email published anywhere, so they are recorded in the hiring team rather than the contact list and were NOT given derived or guessed addresses. Practical routing: apply through the ATS form at careers.ghost.org/senior-security-engineer/en/apply, which reaches the operations screener and the hiring manager; use evan@ghost.org only as a courtesy introduction; security@ghost.org is a legitimate backstop but its documented purpose is coordinated disclosure, so do not send a CV there.",
+    "sources": [
+      {
+        "label": "Ghost — Homepage",
+        "url": "https://ghost.org/"
+      },
+      {
+        "label": "Ghost — About page (founders, funding model, live metrics, 41-person team list with roles and locations)",
+        "url": "https://ghost.org/about/"
+      },
+      {
+        "label": "Ghost — Contact page (registered in Singapore, postal address, support@ghost.org)",
+        "url": "https://ghost.org/contact/"
+      },
+      {
+        "label": "Ghost — Changelog (support@ghost.org published here too)",
+        "url": "https://ghost.org/changelog/"
+      },
+      {
+        "label": "Ghost — Security page",
+        "url": "https://ghost.org/security/"
+      },
+      {
+        "label": "Ghost — Terms of Service (Ghost Foundation as owner)",
+        "url": "https://ghost.org/terms/"
+      },
+      {
+        "label": "Ghost — Pricing (Ghost(Pro) plans)",
+        "url": "https://ghost.org/pricing/"
+      },
+      {
+        "label": "Ghost for news (newsroom numbers and partners)",
+        "url": "https://ghost.org/news/"
+      },
+      {
+        "label": "Ghost — Resources hub",
+        "url": "https://ghost.org/resources/"
+      },
+      {
+        "label": "Ghost Careers — company/values page and open roles board",
+        "url": "https://careers.ghost.org/"
+      },
+      {
+        "label": "Ghost Careers — Senior Security Engineer job posting (stack, salary, 8-step hiring process, named teammates Hannah/Steve/Austin)",
+        "url": "https://careers.ghost.org/senior-security-engineer/en"
+      },
+      {
+        "label": "Ghost Careers — application form (the real channel to the hiring team)",
+        "url": "https://careers.ghost.org/senior-security-engineer/en/apply"
+      },
+      {
+        "label": "Ghost Careers newsletter — 'Come work with us' (29 Sep 2026, by Beccy Kedward, Operations)",
+        "url": "https://careers.ghost.io/come-work-with-us/"
+      },
+      {
+        "label": "TryGhost/Ghost — SECURITY.md (security@ghost.org disclosure inbox)",
+        "url": "https://github.com/TryGhost/Ghost/blob/main/SECURITY.md"
+      },
+      {
+        "label": "TryGhost/Ghost — .github/CODEOWNERS (code ownership: @EvanHahn, @ErisDS, @9larsons, @cmraible, @troyciesco)",
+        "url": "https://github.com/TryGhost/Ghost/blob/main/.github/CODEOWNERS"
+      },
+      {
+        "label": "TryGhost/Ghost — commit c901570 (Co-authored-by: Evan Hahn <evan@ghost.org>)",
+        "url": "https://github.com/TryGhost/Ghost/commit/c901570d9e6574e1715ced245d651e83bb46af87"
+      },
+      {
+        "label": "TryGhost/Ghost — commits atom feed (source of the evan@ghost.org co-author trailer)",
+        "url": "https://github.com/TryGhost/Ghost/commits/main.atom"
+      },
+      {
+        "label": "TryGhost/Ghost — GitHub repository",
+        "url": "https://github.com/TryGhost/Ghost"
+      },
+      {
+        "label": "TryGhost/Ghost — root package.json (Node engines, pnpm, MIT licence)",
+        "url": "https://raw.githubusercontent.com/TryGhost/Ghost/main/package.json"
+      },
+      {
+        "label": "TryGhost/Ghost — ghost/package.json (v6, Express, Knex, Bookshelf, mysql2, Stripe, Nodemailer, Sentry)",
+        "url": "https://raw.githubusercontent.com/TryGhost/Ghost/main/ghost/package.json"
+      },
+      {
+        "label": "GitHub API — TryGhost/Ghost repo metadata (stars, forks, MIT)",
+        "url": "https://api.github.com/repos/TryGhost/Ghost"
+      },
+      {
+        "label": "Ghost Docs — How To Install (Docker, Ubuntu, Ghost(Pro))",
+        "url": "https://docs.ghost.org/install/"
+      },
+      {
+        "label": "Ghost Docs — Install From Source (Node.js, MySQL, pnpm, knex-migrator)",
+        "url": "https://docs.ghost.org/install/source/"
+      },
+      {
+        "label": "Wikipedia — Ghost (blogging platform) (Kickstarter £196,362, MIT, Ghost Foundation HQ Singapore, 34 staff as of Oct 2025)",
+        "url": "https://en.wikipedia.org/wiki/Ghost_(blogging_platform)"
+      },
+      {
+        "label": "TechCrunch — Ghost tag page (external coverage)",
+        "url": "https://techcrunch.com/tag/ghost/"
+      }
+    ],
+    "createdAt": "2026-11-30T13:08:34.209Z",
+    "updatedAt": "2026-11-30T13:08:34.209Z",
+    "notes": "Industry: an open-source non-profit software organisation serving the creator economy and local news.\n\nHeadcount: 41 team members are listed on the About page; Wikipedia reports 34 full-time staff as of Oct 2025. The company states it is committed to never exceeding ~50 people, and is fully distributed across 5 continents and 16 nationalities with no office.\n\nHeadquarters: the registered address is Ghost Foundation, 160 Robinson Road, #14-04 SBF Center, Singapore 068914. The company is not headquartered in London — ghost.org/contact/ states it is registered in Singapore and Wikipedia agrees; the Terms of Service still reference England & Wales law as a leftover.\n\nFounded: April 2013 by John O'Nolan and Hannah Wolfe; first public release October 2013.\n\nFunding: no shareholders or VCs, and all Ghost(Pro) revenue is reinvested into the product with no donations or grant funding. The only documented historical funding is a 2013 Kickstarter campaign that raised £196,362 (Wikipedia). No confirmed VC round figures were found."
+  },
+  "contacts": [
+    {
+      "id": "ghost.org:evan",
+      "companyId": "ghost.org",
+      "name": "Evan Hahn",
+      "title": "Developer",
+      "email": "evan@ghost.org",
+      "department": "Engineering — Developer, US",
+      "location": "United States",
+      "sourceUrl": "https://github.com/TryGhost/Ghost/commit/c901570d9e6574e1715ced245d651e83bb46af87",
+      "sourceNote": "Read verbatim from the public commit trailer 'Co-authored-by: Evan Hahn <evan@ghost.org>' on a commit in TryGhost/Ghost. Corroborated by .github/CODEOWNERS (EvanHahn owns Automations and Inbox Links) and by the Ghost About page team list ('Evan - Developer', US). The only individual staff address published by Ghost. — Title caveat: Engineering",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 60,
+      "relevanceReason": "Not on the hiring panel, but a CODEOWNER for Automations and Inbox Links in the main repo and an active committer in the codebase this role would patch, making him a credible warm route in to the Platform team — and the only individual on the list with a published, verifiable work address.",
+      "discoveredAt": "2026-11-30T13:08:34.209Z"
+    },
+    {
+      "id": "ghost.org:security",
+      "companyId": "ghost.org",
+      "name": "Ghost Security Team (shared disclosure inbox)",
+      "title": "Security disclosure mailbox — Ghost Security Team",
+      "email": "security@ghost.org",
+      "department": "Security (shared team mailbox)",
+      "sourceUrl": "https://github.com/TryGhost/Ghost/blob/main/SECURITY.md",
+      "sourceNote": "Read verbatim from SECURITY.md in the TryGhost/Ghost repository: 'Potential security vulnerabilities can be reported directly us at security@ghost.org'. Shared team inbox, not a person. — Title caveat: team address, not an individual",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 20,
+      "relevanceReason": "This is the shared disclosure mailbox that this role would take over, published in SECURITY.md and docs.ghost.org/security with stated response SLAs, so it genuinely reaches the security function — but it is a team inbox rather than a person and Ghost's own docs scope it to vulnerability reports, making it a weak channel for a job application.",
+      "discoveredAt": "2026-11-30T13:08:34.209Z"
+    },
+    {
+      "id": "ghost.org:support",
+      "companyId": "ghost.org",
+      "name": "Ghost Support (shared inbox)",
+      "title": "Ghost(Pro) customer support inbox",
+      "email": "support@ghost.org",
+      "department": "Support (shared team mailbox)",
+      "sourceUrl": "https://ghost.org/contact/",
+      "sourceNote": "Read verbatim from the Ghost contact page; also published in the site footer on ghost.org/changelog. Shared team inbox, not a person. — Title caveat: team address, not an individual",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 8,
+      "relevanceReason": "The Ghost(Pro) customer support inbox published on ghost.org/contact, with no connection to hiring or to the security remit beyond being a downstream stakeholder, so it is not a usable route for this role.",
+      "discoveredAt": "2026-11-30T13:08:34.209Z"
+    }
+  ]
+}

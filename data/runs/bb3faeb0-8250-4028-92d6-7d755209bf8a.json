@@ -1,0 +1,62 @@
+{
+  "id": "bb3faeb0-8250-4028-92d6-7d755209bf8a",
+  "jobUrl": "https://sentry.io/careers/26c3535f-fcaa-4419-8272-43faa00582f1/",
+  "companyUrl": "https://sentry.io",
+  "status": "completed",
+  "createdAt": "2026-11-30T13:15:48.639Z",
+  "updatedAt": "2026-11-30T14:00:46.866Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-11-30T13:15:48.639Z",
+      "note": "Queued for the eve research pipeline"
+    },
+    {
+      "label": "Run started",
+      "note": "Job listing and company research starting",
+      "at": "2026-11-30T13:15:51.449Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Senior Software Engineer, Billing Platform — Engineering, Toronto (hybrid), $227K–$420K CAD",
+      "at": "2026-11-30T13:16:05.183Z"
+    },
+    {
+      "label": "Company research + contact discovery started",
+      "note": "Crawling sentry.io for billing and engineering leadership contacts",
+      "at": "2026-11-30T13:16:07.355Z"
+    },
+    {
+      "label": "Job analysed — complete",
+      "note": "Senior Software Engineer, Billing Platform · Engineering · Toronto hybrid · Full-time",
+      "at": "2026-11-30T13:19:02.368Z"
+    },
+    {
+      "label": "Company researched",
+      "note": "Sentry (Functional Software, Inc.) — SF HQ, 200+ employees, $217M raised, Python/Django/ClickHouse/Kafka",
+      "at": "2026-11-30T13:22:27.274Z"
+    },
+    {
+      "label": "Contacts discovered and verified",
+      "note": "14 people found · 10 verified, 4 pattern-derived (likely) · ranking POCs",
+      "at": "2026-11-30T13:35:30.440Z"
+    },
+    {
+      "label": "POC ranking complete",
+      "note": "Top POCs: Brendan Hy (84), Alberto Leal (77), Noah Martin (74), Alex Alderman Webb (63), Mark Collao (60)",
+      "at": "2026-11-30T14:00:06.193Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "15 contacts for Sentry",
+      "at": "2026-11-30T14:00:44.282Z"
+    },
+    {
+      "label": "Run saved",
+      "note": "15 contacts saved under company id sentry.io — 10 POC-relevant",
+      "at": "2026-11-30T14:00:46.866Z"
+    }
+  ],
+  "companyId": "sentry.io",
+  "companyName": "Sentry"
+}

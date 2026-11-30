@@ -1,0 +1,72 @@
+{
+  "id": "dd74963a-4722-471c-8a81-4fbaab18949b",
+  "jobUrl": "https://ghost.org/about/",
+  "companyUrl": "https://ghost.org",
+  "status": "completed",
+  "createdAt": "2026-11-30T12:43:05.954Z",
+  "updatedAt": "2026-11-30T13:08:37.614Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-11-30T12:43:05.954Z",
+      "note": "Queued for the eve research pipeline"
+    },
+    {
+      "label": "Research run started",
+      "note": "Ghost — analysing job listing at https://ghost.org/about/",
+      "at": "2026-11-30T12:43:08.433Z"
+    },
+    {
+      "label": "Job analysis started",
+      "note": "Reading https://ghost.org/about/ and tracing open roles",
+      "at": "2026-11-30T12:43:15.615Z"
+    },
+    {
+      "label": "Company research started",
+      "note": "Ghost — ghost.org profile, funding, products",
+      "at": "2026-11-30T12:43:15.630Z"
+    },
+    {
+      "label": "Contact discovery started",
+      "note": "Crawling ghost.org for hiring and engineering leaders",
+      "at": "2026-11-30T12:43:25.373Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Senior Security Engineer — Engineering, remote UTC-6..UTC+2, $140k-$190k, Platform team",
+      "at": "2026-11-30T12:45:45.559Z"
+    },
+    {
+      "label": "Company researched",
+      "note": "Ghost Foundation — self-funded non-profit, ~41 people, Singapore-registered, ARR ~$11.1M",
+      "at": "2026-11-30T12:46:21.092Z"
+    },
+    {
+      "label": "Contact discovery stopped",
+      "note": "Stopped on request — 3 published addresses found, no derived/guessed addresses",
+      "at": "2026-11-30T13:06:01.261Z"
+    },
+    {
+      "label": "POC ranking started",
+      "note": "Ranking 13 identified people/inboxes for Senior Security Engineer",
+      "at": "2026-11-30T13:06:13.517Z"
+    },
+    {
+      "label": "POC ranking complete",
+      "note": "Top POC: Hannah Wolfe (CTO, 93) — no published email; best usable address evan@ghost.org (60)",
+      "at": "2026-11-30T13:08:07.579Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "3 contacts for Ghost (Ghost Foundation)",
+      "at": "2026-11-30T13:08:34.212Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "companyId ghost.org — 3 contacts saved (1 verified person, 2 team inboxes)",
+      "at": "2026-11-30T13:08:37.614Z"
+    }
+  ],
+  "companyId": "ghost.org",
+  "companyName": "Ghost (Ghost Foundation)"
+}

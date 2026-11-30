@@ -1,0 +1,695 @@
+{
+  "company": {
+    "id": "sentry.io",
+    "name": "Sentry",
+    "website": "https://sentry.io",
+    "domain": "sentry.io",
+    "description": "Sentry is a developer-first application monitoring and observability platform. Its open-source core (github.com/getsentry/sentry) and its hosted SaaS at sentry.io let developers detect, triage and fix errors, crashes, performance problems, logs, traces, profiles and metrics across web, mobile, desktop, gaming, IoT and AI/LLM applications. The product line now includes AI-debugging products (Seer, Seer Agent, Autofix), plus acquired products Codecov (code coverage), Emerge Tools (mobile app size analysis) and Specto (continuous profiling). The commercial side — including the billing and account-management code that this role would own — lives in the closed-source 'getsentry' Django app. Scale claims on its own site: 200,000+ organisations, 4M+ users in 146 countries, 190B+ events/day (790B+ events/month per the careers page).",
+    "industry": "Developer tools — application performance monitoring & observability (software)",
+    "employeeCount": "200+ employees",
+    "headquarters": "San Francisco, California, USA",
+    "founded": "2008",
+    "funding": "$217M raised across 6 rounds",
+    "products": [
+      "Error Monitoring",
+      "Performance Monitoring / Tracing (incl. Agent Tracing for LLM apps)",
+      "Logs",
+      "Metrics (high-cardinality, trace-connected)",
+      "Session Replay",
+      "Profiling (incl. continuous profiling via acquired Specto)",
+      "Size Analysis (mobile app bloat, via acquired Emerge Tools)",
+      "Cron Monitoring",
+      "Uptime Monitoring",
+      "Seer — AI debugging (Seer, Seer Agent, Autofix)",
+      "Sentry SDKs for 100+ languages/platforms",
+      "Sentry CLI and Sentry MCP",
+      "Codecov (code coverage, acquired Dec 2022)",
+      "Syntax.fm developer podcast",
+      "Self-hosted open-source Sentry"
+    ],
+    "techStack": [
+      "Python — primary backend language (develop.sentry.dev python-dependencies; postings require production Python)",
+      "Django — both the open 'sentry' app and the closed 'getsentry' app, which implements sentry.io billing and account management",
+      "ClickHouse — Snuba data model / search infrastructure",
+      "Kafka — event ingestion pipelines",
+      "PostgreSQL — issue storage and querying",
+      "Redis — quota and usage-limit paths",
+      "Rust — Symbolic symbolication, Relay, Objectstore clients",
+      "TypeScript / React — frontend",
+      "Node.js + Apache ECharts — Chartcuterie chart-rendering service",
+      "Docker and Docker Compose — self-hosted deployment",
+      "Kubernetes — operational deployment (ops repo manifests)",
+      "pnpm — frontend build tooling",
+      "uv — Python dependency management",
+      "AWS S3 / Google Cloud Storage — file storage backends"
+    ],
+    "hiringTeam": [
+      "Billing team (Engineering) — the team named in the job posting; no individual hiring manager, recruiter or talent partner is named on the careers site, in the Ashby postings, or in the Applicant Privacy Policy (which lists only legal@sentry.io)",
+      "Noah Martin — Director of Engineering (title published in blog.sentry.io author-page JSON-LD); commits to and approves billing-platform work",
+      "Dave Rosenthal — CTO (announced May 15, 2024)",
+      "David Cramer — co-founder; CTO as of the 2019 Series C release; on the About page leadership gallery",
+      "Milin Desai — CEO (announced Jan 14, 2020)",
+      "Chris de Vylder — Chief Revenue Officer (announced Oct 19, 2021)",
+      "Mark Collao — engineering leader (exact title not published; appears in billing/organizations code paths)",
+      "jobs@sentry.io — recruiting team mailbox on the careers page; the only public route to the hiring team",
+      "Kathrin Bierhaus, Bowen Cai, Liz Krane, Priyanka Patel, AJ Jinal — listed on the About page leadership gallery with no published titles, so their functions are unconfirmed"
+    ],
+    "news": [
+      {
+        "title": "Engineering post: how one quadratic webhook handler pinned our autoscaler at its ceiling (256-pod Control RPC deployment)",
+        "url": "https://blog.sentry.io/quadratic-webhook-autoscaler-ceiling/",
+        "date": "2026-11-25"
+      },
+      {
+        "title": "Sentry Introduces Application Metrics (GA) — high-cardinality, trace-connected metrics",
+        "url": "https://sentry.io/about/press-releases/sentry-launches-application-metrics/",
+        "date": "2026-05-05"
+      },
+      {
+        "title": "Sentry Launches Seer Agent for investigating production problems in plain language",
+        "url": "https://sentry.io/about/press-releases/sentry-launches-seer-agent/",
+        "date": "2026-04-28"
+      },
+      {
+        "title": "Sentry Introduces Size Analysis to help developers tackle mobile app bloat",
+        "url": "https://sentry.io/about/press-releases/sentry-introduces-size-analysis/",
+        "date": "2026-02-10"
+      },
+      {
+        "title": "Sentry Expands Seer AI Debugging Agent to local development and code review",
+        "url": "https://sentry.io/about/press-releases/sentry-expands-seer-ai-debugging-agent/",
+        "date": "2026-01-27"
+      },
+      {
+        "title": "Sentry Announces AI Code Review",
+        "url": "https://sentry.io/about/press-releases/sentry-announces-ai-code-review/",
+        "date": "2025-09-23"
+      },
+      {
+        "title": "Sentry launches monitoring tool for MCP servers",
+        "url": "https://sentry.io/about/press-releases/sentry-launches-monitoring-tool-for-mcp-servers/",
+        "date": "2025-08-14"
+      },
+      {
+        "title": "Sentry acquires Emerge Tools (mobile app size analysis and visual regression testing)",
+        "url": "https://sentry.io/about/press-releases/sentry-acquires-emerge-tools-to-enhance-its-mobile-app-monitoring-solution/",
+        "date": "2025-05-06"
+      },
+      {
+        "title": "Sentry raises $90M in Series E funding; total funding $217M, valuation above $3B (co-led by BOND and Accel, with NEA and K5 Global)",
+        "url": "https://sentry.io/about/press-releases/sentry-raises-90-million-in-series-e-funding-to-expand-and-drive-adoption-of-developer-first-application-monitoring/",
+        "date": "2022-05-04"
+      },
+      {
+        "title": "Sentry acquires Codecov (code coverage)",
+        "url": "https://sentry.io/about/press-releases/sentry-acquires-codecov/",
+        "date": "2022-11-30"
+      }
+    ],
+    "jobProfile": {
+      "title": "Senior Software Engineer, Billing Platform",
+      "seniority": "Senior",
+      "department": "Engineering — Billing team",
+      "location": "Toronto, Ontario, Canada (hybrid)",
+      "remote": true,
+      "employmentType": "Full-time",
+      "responsibilities": [
+        "Architect and scale the core systems that power Sentry's billing infrastructure, ensuring accuracy and reliability at massive scale",
+        "Collaborate on building the next generation of Sentry's usage tracking pipeline, processing hundreds of billions of events daily with low latency and financial-grade accuracy",
+        "Help design flexible pricing primitives that support everything from per-event usage billing to complex enterprise contracts, enabling product and sales teams to experiment rapidly while maintaining revenue accuracy and reduced time-to-market for new products",
+        "Contribute to technical decisions on data consistency challenges unique to billing — handling event delays, retroactive pricing changes, and distributed count reconciliation across Sentry's infrastructure",
+        "Mentor engineers through ambiguous, high-stakes projects",
+        "Partner cross-functionally with BizOps, sales, marketing, product and leadership, where code directly impacts ARR and architectural decisions show up in board-level metrics"
+      ],
+      "requirements": [
+        "Built or significantly improved systems with high-stakes accuracy requirements",
+        "Mentored engineers through ambiguous, high-stakes projects",
+        "Operated services where reliability includes uptime and also financial correctness",
+        "Years of experience: not stated in the listing",
+        "Specific programming languages, frameworks or data stores: not stated in the listing",
+        "Degree requirement: not stated in the listing"
+      ],
+      "skills": [
+        "Distributed systems",
+        "Billing infrastructure",
+        "Usage metering / usage tracking pipeline",
+        "Usage-based and per-event pricing",
+        "Pricing primitives and pricing models",
+        "Enterprise contracts / monetization",
+        "Financial accuracy and revenue accounting",
+        "Data consistency and reconciliation",
+        "Event processing at scale (hundreds of billions of events daily)",
+        "Low-latency systems design",
+        "Reliability engineering and uptime",
+        "Technical mentoring",
+        "Cross-functional collaboration with product, BizOps, finance, sales and marketing",
+        "ARR / revenue-impacting architecture"
+      ],
+      "keywords": [
+        "billing platform",
+        "usage-based billing",
+        "metering and usage tracking",
+        "pricing systems",
+        "monetization",
+        "revenue systems",
+        "RevOps / BizOps",
+        "financial accuracy",
+        "data consistency",
+        "event pipelines",
+        "distributed systems",
+        "platform engineering",
+        "reliability engineering",
+        "high-scale event processing",
+        "enterprise contracts"
+      ],
+      "hiringSignals": [
+        "Team: 'The Billing team sits at the intersection of product, finance, and infrastructure' — responsible for ensuring every observable event (errors, logs, traces, tokens) gets accurately measured, priced and billed",
+        "Cross-functional stakeholders named in the posting: product, engineering, BizOps, marketing, sales and finance",
+        "Department stated in the posting metadata: 'Department: Engineering'",
+        "Location: Toronto, Ontario, Canada; 'Location Type: Hybrid' (ATS flags isRemote: true)",
+        "Employment Type: Full Time",
+        "Compensation: CA$227K – CA$420K base, plus up to 20% bonus and generous equity",
+        "Listing published on the ATS (Ashby): 2026-10-09",
+        "Application route is Ashby: jobs.ashbyhq.com/sentry/26c3535f-fcaa-4419-8272-43faa00582f1",
+        "Accessibility contact listed: accommodations@sentry.io",
+        "Company context: 'Trusted by 200,000+ organizations, Sentry is today's application monitoring standard and our team is building its AI-native future'",
+        "Hiring manager / recruiter name: NOT STATED — no individual named on the listing, the careers site or the Applicant Privacy Policy",
+        "Reporting line and team size: not stated"
+      ],
+      "summary": "Sentry is hiring a Senior Software Engineer for its Billing Platform in Toronto (hybrid, full-time) to architect and scale the billing infrastructure that measures, prices and bills every observable event — 'processing hundreds of billions of events daily with low latency and financial-grade accuracy'. The Billing team, sitting at the intersection of product, finance and infrastructure, wants an engineer who has built high-stakes accuracy-critical systems, operated services where reliability means both uptime and financial correctness, and mentored engineers through ambiguous, high-stakes projects. The listing names no hiring manager or recruiter, so the practical route in is the Billing/Revenue engineers themselves plus engineering leadership.",
+      "sourceUrl": "https://sentry.io/careers/26c3535f-fcaa-4419-8272-43faa00582f1/"
+    },
+    "summary": "Sentry (legal entity Functional Software, Inc.) is an open-source-rooted, developer-first application monitoring and observability company founded around 2008, headquartered in San Francisco with 200+ employees across San Francisco, Vienna and Toronto. It has raised $217M over six rounds (last: $90M Series E, May 2022, >$3B valuation; investors Accel, NEA, Slack, BOND, K5) and expanded via acquisition (Specto 2021, Codecov 2022, Emerge Tools 2025). The backend is Python/Django with ClickHouse (Snuba), Kafka, PostgreSQL and Redis for ingestion, search and quota enforcement; the closed 'getsentry' Django app implements sentry.io billing and account management. The role researched — Senior Software Engineer, Billing Platform (Toronto, hybrid, CA$227K–CA$420K + bonus + equity) — sits on the Billing team that measures, prices and bills every observable event (errors, logs, traces, tokens) through a usage-tracking pipeline handling hundreds of billions of events daily. CODEOWNERS assigns /src/sentry/billing, /src/sentry/quotas and the spend/gsApp surfaces to the @getsentry/revenue GitHub team, which is how the Billing engineers below were identified.",
+    "sources": [
+      {
+        "label": "Job listing — Senior Software Engineer, Billing Platform (Toronto)",
+        "url": "https://sentry.io/careers/26c3535f-fcaa-4419-8272-43faa00582f1/"
+      },
+      {
+        "label": "Sentry — About (headcount 200+/4 offices, $217M in 6 rounds, investor logos, leadership portraits)",
+        "url": "https://sentry.io/about/"
+      },
+      {
+        "label": "Sentry — Careers (open roles, offices, benefits, $217M funding, 790B+ events/month, 200K+ customers, jobs@sentry.io)",
+        "url": "https://sentry.io/careers/"
+      },
+      {
+        "label": "Sentry — Applicant Privacy Policy (legal@sentry.io contact)",
+        "url": "https://sentry.io/careers/applicantprivacy/"
+      },
+      {
+        "label": "Sentry — Terms of Service (governing law/venue San Francisco; Functional Software, Inc.)",
+        "url": "https://sentry.io/terms/"
+      },
+      {
+        "label": "Sentry — Media Resources (press-release index)",
+        "url": "https://sentry.io/about/media-resources/"
+      },
+      {
+        "label": "Sentry — Press release: Series E $90M, total $217M, >$3B valuation",
+        "url": "https://sentry.io/about/press-releases/sentry-raises-90-million-in-series-e-funding-to-expand-and-drive-adoption-of-developer-first-application-monitoring/"
+      },
+      {
+        "label": "Sentry — Press release: Series C $40M led by Accel",
+        "url": "https://sentry.io/about/press-releases/sentry-raises-40m-series-c-to-reinvent-application-performance-monitoring/"
+      },
+      {
+        "label": "Sentry — Press release: Series D $60M at $1B valuation",
+        "url": "https://sentry.io/about/press-releases/sentry-raises-60-million-in-series-d-funding-at-1-billion-valuation/"
+      },
+      {
+        "label": "Sentry — Press release: Series B $16M with NEA and Accel",
+        "url": "https://sentry.io/about/press-releases/sentry-announces-16m-series-b-round-with-nea-and-accel/"
+      },
+      {
+        "label": "Sentry — Press release: Chris de Vylder named CRO",
+        "url": "https://sentry.io/about/press-releases/sentry-names-former-atlassian-leader-as-cro-amid-strong-customer-and-product-growth-in-application-health-monitoring/"
+      },
+      {
+        "label": "Sentry — Press release: acquires Emerge Tools",
+        "url": "https://sentry.io/about/press-releases/sentry-acquires-emerge-tools-to-enhance-its-mobile-app-monitoring-solution/"
+      },
+      {
+        "label": "Sentry — Press release: acquires Codecov",
+        "url": "https://sentry.io/about/press-releases/sentry-acquires-codecov/"
+      },
+      {
+        "label": "Sentry — Press release: acquires Specto (continuous profiling)",
+        "url": "https://sentry.io/about/press-releases/sentry-acquires-analytics-firm-specto-to-add-continuous-profiling-to-mobile-application-monitoring/"
+      },
+      {
+        "label": "Sentry — Press release: Application Metrics GA",
+        "url": "https://sentry.io/about/press-releases/sentry-launches-application-metrics/"
+      },
+      {
+        "label": "Sentry — Press release: Seer Agent launch",
+        "url": "https://sentry.io/about/press-releases/sentry-launches-seer-agent/"
+      },
+      {
+        "label": "Sentry — Press release: Size Analysis",
+        "url": "https://sentry.io/about/press-releases/sentry-introduces-size-analysis/"
+      },
+      {
+        "label": "Sentry — Press release: AI Code Review",
+        "url": "https://sentry.io/about/press-releases/sentry-announces-ai-code-review/"
+      },
+      {
+        "label": "Sentry — Press release: EU data region",
+        "url": "https://sentry.io/about/press-releases/sentry-announces-eu-data-region-significant-upgrades-to-its-performance-monitoring-platform-and-expansion-of-ecosystem-support/"
+      },
+      {
+        "label": "Sentry Blog — index / latest posts",
+        "url": "https://blog.sentry.io/"
+      },
+      {
+        "label": "Sentry Blog — 'Sentry Turns 9!' (origin 2008; started as django-db-log)",
+        "url": "https://blog.sentry.io/happy-birthday-sentry/"
+      },
+      {
+        "label": "Sentry Blog — 'Welcoming Sentry's New CEO' (Milin Desai)",
+        "url": "https://blog.sentry.io/welcoming-sentrys-new-ceo/"
+      },
+      {
+        "label": "Sentry Blog — 'Welcome Dave Rosenthal' (CTO, May 2024)",
+        "url": "https://blog.sentry.io/welcoming-sentrys-new-cto/"
+      },
+      {
+        "label": "Sentry Blog — 'Sentry Raises $16 Million Series B from NEA and Accel'",
+        "url": "https://blog.sentry.io/sentry-raises-series-b/"
+      },
+      {
+        "label": "Sentry Blog — 'Series D: Moving Faster and (Not) Breaking Things'",
+        "url": "https://blog.sentry.io/series-d-moving-faster-and-not-breaking-things/"
+      },
+      {
+        "label": "Sentry Blog — 'Funding Open Source' (Rust/Python usage)",
+        "url": "https://blog.sentry.io/funding-open-source/"
+      },
+      {
+        "label": "Sentry Dev Docs — sentry vs getsentry (getsentry implements billing/account management)",
+        "url": "https://develop.sentry.dev/application-architecture/sentry-vs-getsentry/"
+      },
+      {
+        "label": "Sentry Dev Docs — Ingestion (Relay, Snuba, Symbolic)",
+        "url": "https://develop.sentry.dev/ingestion/"
+      },
+      {
+        "label": "Sentry Dev Docs — Snuba (ClickHouse)",
+        "url": "https://develop.sentry.dev/ingestion/snuba/"
+      },
+      {
+        "label": "Sentry Dev Docs — Getting started / dev infrastructure",
+        "url": "https://develop.sentry.dev/getting-started/"
+      },
+      {
+        "label": "Sentry — Ashby job board (open roles, teams, locations, published dates)",
+        "url": "https://api.ashbyhq.com/posting-api/job-board/sentry"
+      },
+      {
+        "label": "Ashby — Senior Software Engineer, Billing Platform (Toronto posting)",
+        "url": "https://jobs.ashbyhq.com/sentry/26c3535f-fcaa-4419-8272-43faa00582f1"
+      },
+      {
+        "label": "Ashby — Billing Platform posting (San Francisco location)",
+        "url": "https://jobs.ashbyhq.com/sentry/f7b4f37b-4293-433d-910e-9033bf10d6d4"
+      },
+      {
+        "label": "getsentry/sentry — CODEOWNERS (@getsentry/revenue owns /src/sentry/billing, quotas, gsApp)",
+        "url": "https://raw.githubusercontent.com/getsentry/sentry/master/.github/CODEOWNERS"
+      },
+      {
+        "label": "getsentry/sentry — commit feed for src/sentry/billing",
+        "url": "https://github.com/getsentry/sentry/commits/master.atom?path=src/sentry/billing"
+      },
+      {
+        "label": "getsentry/sentry — commit feed for src/sentry/quotas",
+        "url": "https://github.com/getsentry/sentry/commits/master.atom?path=src/sentry/quotas"
+      },
+      {
+        "label": "getsentry/sentry — GitHub API commit list for src/sentry/billing",
+        "url": "https://api.github.com/repos/getsentry/sentry/commits?path=src/sentry/billing&per_page=100"
+      },
+      {
+        "label": "getsentry/sentry — PR #115856 (billing usage-stats / quota refactor)",
+        "url": "https://github.com/getsentry/sentry/pull/115856"
+      },
+      {
+        "label": "getsentry/sentry — PR #118625 (SDK tracing shim in billing)",
+        "url": "https://github.com/getsentry/sentry/pull/118625"
+      },
+      {
+        "label": "Sentry Blog — 'Confidently Manage Multiple Projects with Sentry's New Spend Allocation and Spike Protection'",
+        "url": "https://blog.sentry.io/multiple-projects-on-sentry-new-spend-allocation-spike-protection/"
+      }
+    ],
+    "createdAt": "2026-11-30T14:00:44.275Z",
+    "updatedAt": "2026-11-30T14:00:44.275Z",
+    "notes": "No matching Wikipedia article and no SEC filings exist for this company, so industry is taken from Sentry's own site rather than Wikipedia/SEC.\n\nHeadcount: the About page states '200+ employees in four offices worldwide' — a headcount band of roughly 201-500. Only three offices (San Francisco, Vienna, Toronto) are named on the site.\n\nHeadquarters: the legal entity is Functional Software, Inc., and company press releases are datelined San Francisco; the Terms of Service place the venue in San Francisco, California. Other offices named on the site are Vienna (Austria) and Toronto (Canada).\n\nFounded: Sentry's own blog states nine years had passed since the first commit to the project (published 2017-05-12), so the project began around 2008. It started as 'django-db-log' under co-founders David Cramer and Matt Robenolt.\n\nFunding: confirmed rounds are Series B $16M (May 2018, NEA + Accel); Series C $40M (Sep 2019, Accel-led with NEA); Series D $60M (Feb 2021, at a $1B valuation); and Series E $90M (May 2022, co-led by BOND and Accel with NEA and new investor K5 Global), which brought total funding to $217M and valued the company above $3B. Investors listed on the About page: Accel, NEA, Slack, BOND, K5. Two earlier rounds (seed and Series A) could not be confirmed from any readable source."
+  },
+  "contacts": [
+    {
+      "id": "sentry.io:brendan-hy",
+      "companyId": "sentry.io",
+      "name": "Brendan Hy",
+      "title": "Engineer on the Billing Platform team",
+      "email": "brendan.hy@sentry.io",
+      "department": "Engineering — Billing / Revenue",
+      "linkedin": "https://github.com/hybrendan",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/ee672d8f22e2b641d15ec6b67bf32e4b3ea8640f.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Brendan Hy <brendan.hy@sentry.io>' (commit 'chore(billing-platform): Log exception for errors (#132439)'). Also in the public commit list https://api.github.com/repos/getsentry/sentry/commits?path=src/sentry/billing (8 of the last 100 billing commits) and author of billing-platform PRs #115209, #115246, #115971, #132439. — Title caveat: exact title not published publicly; commits scoped 'billing' / 'billing-platform'",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 84,
+      "relevanceReason": "Most prolific committer in /src/sentry/billing — the directory CODEOWNERS assigns to @getsentry/revenue, i.e. the Billing team named in the listing — with commits explicitly scoped 'billing-platform', making him the closest day-to-day owner of exactly the code this role would own; his PRs are approved by Noah Martin.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:mail4alberto",
+      "companyId": "sentry.io",
+      "name": "Alberto Leal",
+      "title": "Engineer, Billing/Revenue — author of the billing UsageService and its ClickHouse backend, plus usage/trace-metric quota work",
+      "email": "mail4alberto@gmail.com",
+      "department": "Engineering — Billing / Revenue",
+      "location": "Toronto, Ontario, Canada",
+      "linkedin": "https://www.linkedin.com/in/hirealberto",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/a576af0c2fac0e111f60cdc8c234d3e3100f7978.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Alberto Leal <mail4alberto@gmail.com>'. GitHub API profile: login 'dashed', name 'Alberto Leal', company '@getsentry (Sentry.io)', location 'Toronto, Canada'. Participant/reviewer on billing PRs #115209, #115246, #115353, #115856 and appears in the commit list for path src/sentry/billing. No @sentry.io address for him is published anywhere found — this is a personal Gmail address, so a routed introduction is safer than a cold email. — Title caveat: exact title not published publicly; his own site says 'Software Developer in Canada'",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "other-domain",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 77,
+      "relevanceReason": "Authored the foundational billing-platform UsageService and its ClickHouse backend — the 'next-gen usage tracking pipeline' the listing describes — plus usage/trace-metric quota work, and is Toronto-based like the hybrid role, but his only public address is a personal Gmail so contactability is reduced.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:noahm444",
+      "companyId": "sentry.io",
+      "name": "Noah Martin",
+      "title": "Director of Engineering",
+      "email": "noahm444@gmail.com",
+      "department": "Engineering — leadership",
+      "linkedin": "https://github.com/noahsmartin",
+      "sourceUrl": "https://blog.sentry.io/authors/noah-martin/",
+      "sourceNote": "Title read from the public author-page JSON-LD: {\"@type\":\"Person\",\"name\":\"Noah Martin\",\"jobTitle\":\"Director of Engineering\",\"description\":\"Noah was the co-founder of Emerge Tools, now acquired by Sentry. At Sentry he is a Director of Engineering...\"}. Address read verbatim from a public commit patch: 'From: Noah Martin <noahm444@gmail.com>' (commit 65b87b7a3c3c80331bc15707d3aee553288ae8e, PR #115353 'ref: Add last_usage_ts to usage service'). Personal Gmail, not @sentry.io.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "other-domain",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 74,
+      "relevanceReason": "Documented Director of Engineering who commits to and approves billing-platform work (usage service, last_usage_ts, billing category mapping), so he is the most senior plausible screener/escalation path — the listing names no hiring manager. Contactability limited by personal Gmail.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:alexander-webb",
+      "companyId": "sentry.io",
+      "name": "Alex Alderman Webb",
+      "title": "Engineer on the Billing Platform team",
+      "email": "alexander.webb@sentry.io",
+      "department": "Engineering — Billing / Revenue",
+      "location": "Vienna, Austria",
+      "linkedin": "https://github.com/alexander-alderman-webb",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/493bf34a2e117a7d6fa3c725968d19670cd9f794.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Alex Alderman Webb <alexander.webb@sentry.io>'. GitHub profile lists worksFor 'Sentry' and location 'Vienna'. Author of billing PR #118625 'ref(o11y): Shim SDK tracing functions in billing'; also appears in the public commit list for src/sentry/billing. — Title caveat: exact title not published publicly",
+      "verification": "verified",
+      "confidence": 0.99,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern",
+        "github-account"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 63,
+      "relevanceReason": "Billing-platform engineer with a published company address and billing-platform commits, but his billing contribution is relatively small (tracing shims) and he is Vienna-based rather than Toronto.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:mark-collao",
+      "companyId": "sentry.io",
+      "name": "Mark Collao",
+      "title": "Engineering leader at Sentry",
+      "email": "mark.collao@sentry.io",
+      "department": "Engineering — leadership",
+      "location": "Chicago, USA",
+      "linkedin": "https://github.com/markatsentry",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/95f72a10f37c18280fcfb29c7bf20b0520ddb7d8.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Mark Collao <mark.collao@sentry.io>'. Public LinkedIn page https://www.linkedin.com/in/mark-collao returns og:description 'Experience: Sentry · Location: Chicago'. He commits to revenue-adjacent code (src/sentry/organizations) and appears in the public commit list for src/sentry/billing. — Title caveat: exact title not published on any public page; LinkedIn shows only 'Experience: Sentry'",
+      "verification": "verified",
+      "confidence": 0.99,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern",
+        "github-account"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 60,
+      "relevanceReason": "Engineering leader with a verified company address who appears in the billing and organizations code paths and could plausibly sit in a screening or hiring-manager role, but his exact title, team remit and Billing ownership are unpublished and he is Chicago-based.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:nikki-kapadia",
+      "companyId": "sentry.io",
+      "name": "Nikki Kapadia",
+      "title": "Software Engineer at Sentry",
+      "email": "nikki.kapadia@sentry.io",
+      "department": "Engineering — Billing / Revenue",
+      "location": "Toronto, Ontario, Canada",
+      "linkedin": "https://github.com/nikkikapadia",
+      "sourceUrl": "https://github.com/getsentry/sentry/pull/115856",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Pattern 'firstname.lastname@sentry.io' is confirmed by six observed Sentry addresses (alexander.webb, mark.collao, ivana.kellyer, shayna.chambless, scott.strong, nora.shapiro). Name, role and location come from the public GitHub API profile (login 'nikkikapadia', name 'Nikki Kapadia', location 'Toronto', bio 'SWE @getsentry') and from billing PRs #115209, #115246, #115353, #115856 where he is a participant/reviewer. Also a Sentry blog author: https://blog.sentry.io/authors/nikki-kapadia/ (no email shown there). Treat the address as unconfirmed until Sentry confirms it. — Title caveat: 'SWE @getsentry' per his GitHub bio; exact title not published",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 58,
+      "relevanceReason": "Toronto-based engineer who reviewed or participated in most of the billing PRs (#115209, #115246, #115353, #115856) and writes for the Sentry blog, making him a realistic internal referral for a Toronto hire — though his email address is derived rather than published.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:jobs",
+      "companyId": "sentry.io",
+      "name": "Sentry Recruiting Team (team mailbox — not a person)",
+      "title": "Careers / hiring team mailbox",
+      "email": "jobs@sentry.io",
+      "department": "Recruiting",
+      "sourceUrl": "https://sentry.io/careers/",
+      "sourceNote": "TEAM ADDRESS, not an individual. Found on the Sentry careers page. Because the Billing Platform posting names no recruiter or hiring manager, this is the only published route to Sentry's recruiting team — use as a fallback or to be routed to the Billing team's hiring manager.",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "public-page",
+        "mx",
+        "role-address"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 55,
+      "relevanceReason": "Fallback route to the hiring team since the posting names no recruiter; a request to be routed to the Billing Platform hiring manager is likely the most reliable first email.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:krithik-ravindran",
+      "companyId": "sentry.io",
+      "name": "Krithik Ravindran",
+      "title": "Engineer at Sentry on the billing / usage-stats code path",
+      "email": "krithik.ravindran@sentry.io",
+      "department": "Engineering — Billing / Revenue",
+      "linkedin": "https://github.com/krithikravi",
+      "sourceUrl": "https://github.com/getsentry/sentry/pull/115856",
+      "sourceNote": "DERIVED address — his public commits carry only the GitHub noreply address (verbatim from commit 147bf4058125ab1f4f3dbbd14f7476de6997e755: 'From: Krithik Ravindran <84836296+krithikravi@users.noreply.github.com>'). Address derived from the confirmed 'firstname.lastname@sentry.io' pattern. Name and role from public PR #115856 'fix(billing): added fix to convert snuba sentry enum to the proto enum for usage stats' and the commit list for src/sentry/billing. Needs confirmation before use. — Title caveat: exact title not published publicly",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 54,
+      "relevanceReason": "Worked the billing usage-stats path, approved a billing-platform PR and refactored billing quota seat logic, so he knows the metering code, but his involvement is narrow and his company address is derived from a public GitHub noreply commit.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:scott-strong",
+      "companyId": "sentry.io",
+      "name": "Scott Strong",
+      "title": "Engineer at Sentry working on quota/usage-limit code",
+      "email": "scott.strong@sentry.io",
+      "department": "Engineering — Revenue (quotas/usage limits)",
+      "linkedin": "https://github.com/strongs",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/42c931a1773adf344572a4bfd6b5d88fa4e950a8.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Scott Strong <scott.strong@sentry.io>'. GitHub commit feed for path src/sentry/quotas (revenue-owned) lists 'strongs' among the authors. — Title caveat: exact title not published publicly",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 50,
+      "relevanceReason": "Owns the quota and Redis paths that back usage metering and counting, including work explicitly linked to billing tickets, making him an adjacent technical POC for metering infrastructure — though he is not documented as working on billing itself.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:dfuller",
+      "companyId": "sentry.io",
+      "name": "Dan Fuller",
+      "title": "Engineer at Sentry working on quota/usage code",
+      "email": "dfuller@sentry.io",
+      "department": "Engineering — Revenue (quotas/usage limits)",
+      "linkedin": "https://github.com/wedamija",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/9d841feb1b0946921ff05711af70581bd3f13ae5.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Dan Fuller <dfuller@sentry.io>'. GitHub commit feed for path src/sentry/quotas lists 'wedamija' among the authors. — Title caveat: exact title not published publicly",
+      "verification": "verified",
+      "confidence": 0.99,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern",
+        "github-account"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 47,
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:nora-shapiro",
+      "companyId": "sentry.io",
+      "name": "Nora Shapiro",
+      "title": "Engineer at Sentry on the growth/spend (gsApp) surfaces",
+      "email": "nora.shapiro@sentry.io",
+      "department": "Engineering — Revenue (growth / spend UI)",
+      "linkedin": "https://github.com/nora-shap",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/56fd21769727c673850e0d5f3485695a4ca75494.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Nora Shapiro <nora.shapiro@sentry.io>'. GitHub commit feed for path static/gsApp lists 'nora-shap'; .github/CODEOWNERS assigns /static/gsApp/** (spend visibility, spend allocations, spike-protection banners, subscription/checkout views) to @getsentry/revenue. — Title caveat: exact title not published publicly",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 45,
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:shayna-chambless",
+      "companyId": "sentry.io",
+      "name": "Shayna Chambless",
+      "title": "Engineer at Sentry on the billing code path",
+      "email": "shayna.chambless@sentry.io",
+      "department": "Engineering",
+      "linkedin": "https://github.com/shayna-ch",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/74271d9552f9fc67247d5f1f72d2410f852596de.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Shayna Chambless <shayna.chambless@sentry.io>'. Participant in billing PR #118625 ('ref(o11y): Shim SDK tracing functions in billing'). — Title caveat: exact title not published publicly",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 40,
+      "relevanceReason": "Participated in one billing PR, but her current and recent output is concentrated in notifications and Inbox features rather than billing, metering or pricing systems.",
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:ivana-kellyer",
+      "companyId": "sentry.io",
+      "name": "Ivana Kellyer",
+      "title": "Senior Software Engineer at Sentry",
+      "email": "ivana.kellyer@sentry.io",
+      "department": "Engineering — SDK / Billing-adjacent",
+      "location": "Vienna, Austria",
+      "linkedin": "https://github.com/sentrivana",
+      "sourceUrl": "https://github.com/getsentry/sentry/commit/b7685d7576e808be59c98147c847e29c511daa24.patch",
+      "sourceNote": "Address read verbatim from the public commit patch: 'From: Ivana Kellyer <ivana.kellyer@sentry.io>'. GitHub profile: worksFor 'Sentry', location 'Vienna', bio 'Senior Software Engineer @getsentry | Sentry Python SDK'. Participant in billing PR #118625. Blog author page: https://blog.sentry.io/authors/ivana-kellyerova/. — Title caveat: 'Senior Software Engineer @getsentry | Sentry Python SDK' per GitHub bio",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 36,
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:sasha-blumenfeld",
+      "companyId": "sentry.io",
+      "name": "Sasha Blumenfeld",
+      "title": "Leads product marketing at Sentry",
+      "email": "sasha.blumenfeld@sentry.io",
+      "department": "Marketing / Pricing (cross-functional partner named in the job post)",
+      "linkedin": "https://blog.sentry.io/authors/sasha-blumenfeld/",
+      "sourceUrl": "https://blog.sentry.io/authors/sasha-blumenfeld/",
+      "sourceNote": "DERIVED address — the public author page gives the role ('Sasha leads product marketing at Sentry') but no email; address derived from the confirmed 'firstname.lastname@sentry.io' pattern. She co-authored the public post 'Confidently Manage Multiple Projects with Sentry's New Spend Allocation and Spike Protection' with Dhrumil Parekh. Needs confirmation before use.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 26,
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    },
+    {
+      "id": "sentry.io:dhrumil-parekh",
+      "companyId": "sentry.io",
+      "name": "Dhrumil Parekh",
+      "title": "Pricing / product-marketing author at Sentry",
+      "email": "dhrumil.parekh@sentry.io",
+      "department": "BizOps / Product Marketing (cross-functional partner)",
+      "linkedin": "https://blog.sentry.io/authors/dhrumil-parekh/",
+      "sourceUrl": "https://blog.sentry.io/multiple-projects-on-sentry-new-spend-allocation-spike-protection/",
+      "sourceNote": "DERIVED address — co-author (byline links /authors/dhrumil-parekh/) of the public post 'Confidently Manage Multiple Projects with Sentry's New Spend Allocation and Spike Protection'; no email is published, so the address is derived from the confirmed 'firstname.lastname@sentry.io' pattern. Needs confirmation before use. — Title caveat: exact title not published publicly",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 24,
+      "discoveredAt": "2026-11-30T14:00:44.275Z"
+    }
+  ]
+}

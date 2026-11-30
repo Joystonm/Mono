@@ -1,0 +1,605 @@
+{
+  "company": {
+    "id": "cursor.com",
+    "name": "Cursor (Anysphere, Inc.)",
+    "website": "https://cursor.com/",
+    "domain": "cursor.com",
+    "description": "Cursor is the developer-tools company behind the Cursor AI coding agent and software development environment: an agentic IDE that searches a codebase, edits files, runs terminal commands and executes multi-step engineering tasks from natural-language instructions. The portfolio now spans Cursor Agents, Cloud Agents, CLI, Mobile, Automations, Marketplace, Bugbot code review, Composer, Projects and Team/Enterprise plans, plus access to Grok, Claude and Google DeepMind models. Following SpaceX's acquisition of Anysphere (closed 14 Aug 2026), Cursor operates inside the SpaceXAI group, whose careers site describes the mission as building the full 'Super Intelligence stack' - Colossus supercomputers, Grok models and applications including Grok Bot, Grok Build, Grok Imagine and Grok Voice. Alongside the product, Cursor runs a large community operation (Cafe Cursor, Workshops, Meetups, Hackathons, an Ambassador program and a student/campus program).",
+    "industry": "Developer tools / AI coding assistants (generative AI)",
+    "employeeCount": "~300 employees",
+    "headquarters": "33 New Montgomery Street, San Francisco, California, U.S.",
+    "founded": "2022",
+    "funding": "Acquired by SpaceX — all-stock, $60B implied value (Aug 2026)",
+    "products": [
+      "Cursor - AI coding agent / software development environment (macOS, Windows, Linux, iOS, iPadOS)",
+      "Cursor Agents (agent mode, planning, subagents, hooks, skills, rules, plugins, memory)",
+      "Voice Chat with Agents (powered by Grok Voice) and dictation",
+      "Build Live Apps in Cursor",
+      "Cloud Agents + Automations + Self-Hosted Machines",
+      "Cursor CLI",
+      "Cursor Mobile",
+      "Origin App Marketplace / Marketplace",
+      "Bugbot (code review) and Security Reviewer",
+      "Composer / Composer 2 model",
+      "Cursor Projects (multiplayer, coordinator + subagents)",
+      "Agent SDK (TypeScript, Python)",
+      "Rollouts (production deploy bots)",
+      "Cursor Teams / Enterprise plans (SSO, admin controls, usage analytics, compliance)",
+      "Grok models (Grok 4.6 / 4.7) and Grok Bot distributed via cursor.com",
+      "Graphite (code review, acquired Dec 2025)",
+      "Community programs: Cafe Cursor, Workshops, Meetups, Hackathons, Cursor Ambassadors, Students / Campus Leads"
+    ],
+    "techStack": [
+      "Cursor (own editor + agent harness)",
+      "Databricks (data infrastructure and dashboards for community reporting)",
+      "Luma (all community events are run on Luma)",
+      "Slack",
+      "Notion",
+      "Salesforce",
+      "CRM",
+      "Clay",
+      "Agent SDK for TypeScript and Python",
+      "MCP (Model Context Protocol)",
+      "Git worktrees / remote machines for parallel agents (Cursor 2.0)",
+      "Integrations: Slack, Microsoft Teams, Jira, Linear, Notion, GitHub, GitLab, Azure DevOps, Bitbucket, JetBrains, Xcode, Tailscale",
+      "Models: Grok, Claude, Google DeepMind; Composer 2 built on Moonshot AI's Kimi 2.5",
+      "Certifications: SOC 2, ISO 27001, ISO 42001, AIUC-1"
+    ],
+    "hiringTeam": [
+      "Marketing - the team the Community Operations Lead role is listed under on cursor.com/careers; no individual hiring manager, recruiter or hiring-team member is named anywhere on the site for this role",
+      "Ben Lang - the only individual published as a community contact on cursor.com (blang@cursor.com on the Ambassadors page); runs Cursor's global Cafe Cursor, workshop and hackathon programme",
+      "Fawziyah N - Cursor community host named on cursor.com/community alongside Ben Lang and Juan (forum title: Cursor Ambassador)",
+      "Juan - Cursor team member named on cursor.com/community",
+      "Community team mailbox community@cursor.com - published on cursor.com/community ('For questions or ideas, email us at community@cursor.com')",
+      "Students / Campus Leads team mailbox students@cursor.com - published on cursor.com/campus-leads",
+      "Revenue Operations - the team named in the posting as the partner for community reporting, dashboards, ROI and conversion tracking",
+      "hiring@cursor.com - general hiring inbox published across Cursor's engineering blog posts"
+    ],
+    "news": [
+      {
+        "title": "Form 8-K (Item 2.01) - Completion of Acquisition: merger of X67 Inc. with and into Anysphere, Inc. (Cursor) into Space Exploration Technologies Corp., implied equity value $60.0B; 389,289,254 Class A shares + 1,752,426 vested RSUs",
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026056945/spcx-20260814.htm",
+        "date": "2026-08-14"
+      },
+      {
+        "title": "Cursor is now a part of SpaceX",
+        "url": "https://cursor.com/blog/joining-spacex",
+        "date": "2026-08-14"
+      },
+      {
+        "title": "SpaceX Completes Its $60 Billion Cursor Acquisition",
+        "url": "https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition",
+        "date": "2026-08-14"
+      },
+      {
+        "title": "Firetiger joins Cursor",
+        "url": "https://cursor.com/blog/firetiger",
+        "date": "2026-08-13"
+      },
+      {
+        "title": "Cursor earns AIUC-1 certification for agent security and reliability",
+        "url": "https://cursor.com/blog/aiuc-1",
+        "date": "2026-08-13"
+      },
+      {
+        "title": "Git at any scale",
+        "url": "https://cursor.com/blog/git-at-any-scale",
+        "date": "2026-08-18"
+      },
+      {
+        "title": "Run cloud agents on machines you manage (Self-Hosted Machines)",
+        "url": "https://cursor.com/blog/self-hosted-machines",
+        "date": "2026-09-02"
+      },
+      {
+        "title": "Introducing Projects",
+        "url": "https://cursor.com/blog/projects",
+        "date": "2026-09-10"
+      },
+      {
+        "title": "Introducing Grok 4.7",
+        "url": "https://cursor.com/blog/grok-4-7",
+        "date": "2026-09-21"
+      },
+      {
+        "title": "Improved token efficiency for longer agent runs",
+        "url": "https://cursor.com/blog/improved-token-efficiency",
+        "date": "2026-09-23"
+      },
+      {
+        "title": "Bots for the last mile: Rollouts, Security Review",
+        "url": "https://cursor.com/blog/rollouts-and-security-reviewer",
+        "date": "2026-09-23"
+      },
+      {
+        "title": "Introducing the Agent SDK",
+        "url": "https://cursor.com/blog/agent-sdk",
+        "date": "2026-10-20"
+      },
+      {
+        "title": "Security notice - malicious version of Anthropic.claude-code (2.1.312 and 2.1.313) identified in the Cursor VS Code Extension Marketplace",
+        "url": "https://cursor.com/blog/claude-code-extension-security-notice",
+        "date": "2026-10-29"
+      },
+      {
+        "title": "Cursor Projects is now multiplayer",
+        "url": "https://cursor.com/blog/projects-multiplayer",
+        "date": "2026-11-10"
+      },
+      {
+        "title": "An update on our recent security incident",
+        "url": "https://cursor.com/blog/security-incident-update",
+        "date": "2026-11-13"
+      },
+      {
+        "title": "Cursor named a Leader in the 2026 Gartner Magic Quadrant for Enterprise AI Coding Agents",
+        "url": "https://cursor.com/blog/cursor-leads-gartner-mq-2026",
+        "date": "2026-05-22"
+      },
+      {
+        "title": "Graphite is joining Cursor",
+        "url": "https://cursor.com/blog/graphite",
+        "date": "2025-12-19"
+      },
+      {
+        "title": "Cursor Continues Acquisition Spree With Graphite Deal",
+        "url": "https://techcrunch.com/2025/12/19/cursor-continues-acquisition-spree-with-graphite-deal/",
+        "date": "2025-12-19"
+      },
+      {
+        "title": "4 MIT graduates who built the popular AI coding tool Cursor become billionaires (covers the $2.3B Series D at a $29.3B valuation)",
+        "url": "https://e.vnexpress.net/news/tech/personalities/4-mit-graduates-who-built-the-popular-ai-coding-tool-cursor-become-billionaires-4965462.html",
+        "date": "2025-11-18"
+      },
+      {
+        "title": "Riding High After I.P.O., SpaceX Will Buy A.I. Start-Up for $60 Billion",
+        "url": "https://www.nytimes.com/2026/06/16/business/spacex-cursor-aquisition-ipo.html",
+        "date": "2026-06-16"
+      },
+      {
+        "title": "SpaceX says it can buy Cursor later this year for $60 billion or pay $10 billion for 'our work together'",
+        "url": "https://www.cnbc.com/2026/04/21/spacex-says-it-can-buy-cursor-later-this-year-for-60-billion-or-pay-10-billion-for-our-work-together.html",
+        "date": "2026-04-21"
+      },
+      {
+        "title": "Cursor Hits $3 Billion Annual Sales Rate Ahead of SpaceX Deal",
+        "url": "https://www.bloomberg.com/news/articles/2026-05-21/cursor-hits-3-billion-annual-sales-rate-ahead-of-spacex-deal",
+        "date": "2026-05-21"
+      },
+      {
+        "title": "Cursor's Anysphere nabs $9.9B valuation, soars past $500M ARR",
+        "url": "https://techcrunch.com/2025/06/05/cursors-anysphere-nabs-9-9b-valuation-soars-past-500m-arr/",
+        "date": "2025-06-05"
+      },
+      {
+        "title": "Anysphere raises $8M from OpenAI to build an AI-powered IDE",
+        "url": "https://techcrunch.com/2023/10/11/anysphere-raises-8m-from-openai-to-build-an-ai-powered-ide/",
+        "date": "2023-10-11"
+      },
+      {
+        "title": "Cursor snaps up enterprise startup Koala in challenge to GitHub Copilot",
+        "url": "https://techcrunch.com/2025/07/18/cursor-snaps-up-enterprise-startup-koala-in-challenge-to-github-copilot/",
+        "date": "2025-07-18"
+      },
+      {
+        "title": "Anysphere acquires Supermaven to beef up Cursor",
+        "url": "https://techcrunch.com/2024/11/12/anysphere-acquires-supermaven-to-beef-up-cursor/",
+        "date": "2024-11-12"
+      },
+      {
+        "title": "Cursor internal AI help desk handles 80% of employees' support tickets (source of the ~300 headcount figure)",
+        "url": "https://fortune.com/2025/12/08/cursor-developed-an-internal-ai-help-desk-that-handles-80-of-its-employees-support-tickets-says-the-29-billion-startups-ceo/",
+        "date": "2025-12-08"
+      }
+    ],
+    "jobProfile": {
+      "title": "Community Operations Lead",
+      "seniority": "Lead",
+      "department": "Marketing",
+      "location": "San Francisco, CA",
+      "remote": false,
+      "employmentType": "Full-time",
+      "responsibilities": [
+        "Design, build, and maintain internal tooling and infrastructure that makes our global community programs run more effectively, including our Ambassador programs, student programs, and net-new programs",
+        "Identify operational gaps and engineer solutions: automate manual processes, integrate external platforms, and build custom workflows from scratch",
+        "Own the operational experience behind programs, including application reviews, onboarding, member support, reimbursements, swag logistics, vendor coordination, and event operations",
+        "Work with the Revenue Operations team to build the data infrastructure and dashboards behind community reporting, connecting program data to company-wide tools to track ROI and conversions",
+        "Serve as the main operational point of contact for ambassadors and internal partners, speeding up resolution of outstanding issues and questions"
+      ],
+      "requirements": [
+        "Experience building databases, workflows, and automations",
+        "Experience managing vendors, budgets, and event operations globally",
+        "Operations systems designed to scale for the next 10x, not just today",
+        "Familiarity with the realities of global operations: time zones, currencies, international shipping, and local regulations",
+        "Bias toward action: shipping an 80% solution today rather than waiting for perfect, and making an impact on day one",
+        "Care for community and an understanding of the importance of building strong relationships with our champions",
+        "Comfort with ambiguity and energy for greenfield problems as an early hire on a rapidly growing team",
+        "Fluency with Cursor, Databricks, Luma, Slack, Notion, Salesforce, CRM, and Clay",
+        "Onsite role: must be able to work in person at the San Francisco office",
+        "Please write a short note on a project you're proud of",
+        "LinkedIn URL and GitHub Profile requested on the application form"
+      ],
+      "skills": [
+        "Cursor",
+        "Databricks",
+        "Luma",
+        "Slack",
+        "Notion",
+        "Salesforce",
+        "CRM",
+        "Clay",
+        "Databases",
+        "Workflows",
+        "Automations",
+        "Internal tooling",
+        "Data infrastructure",
+        "Dashboards",
+        "Event operations",
+        "Vendor management",
+        "Budget management"
+      ],
+      "keywords": [
+        "community operations",
+        "community programs",
+        "ambassador program",
+        "student programs",
+        "developer community",
+        "community management",
+        "program operations",
+        "operations tooling",
+        "internal tools engineering",
+        "workflow automation",
+        "revenue operations",
+        "reporting and dashboards",
+        "event operations",
+        "vendor management",
+        "global operations",
+        "scaling operations systems",
+        "member support",
+        "swag logistics",
+        "ROI and conversion tracking"
+      ],
+      "hiringSignals": [
+        "Listed under the Marketing department on the Cursor careers page (Marketing - Full-time - San Francisco, CA), alongside Brand Paid Media Manager, Creator Campaign Manager and Data Engineer, Marketing - all San Francisco onsite",
+        "Posted 9 Nov 2026; annual salary range $144,000 - $175,000 USD plus equity, medical/vision/dental, 401(k), disability and life insurance",
+        "Builds the backbone for the 'community team' to 'scale significantly in 2027' - an existing, already-global programme (800+ events, 250+ cities, 80+ countries, 300+ ambassadors) being industrialised, not started from zero",
+        "Works cross-functionally with the Revenue Operations team on data infrastructure and community reporting dashboards, tracking ROI and conversions",
+        "Role described as 'an early hire on a rapidly growing team'",
+        "Owns Ambassador programs, student programs and net-new programs - matching the published cursor.com/ambassadors and cursor.com/campus-leads programmes",
+        "Onsite only: 'must be able to work in person at the San Francisco office'",
+        "Application form asks 'Has someone at Cursor or Graphite referred you for this role?' - Graphite was acquired by Cursor in Dec 2025, so both referral channels are open",
+        "Employer branding: the posting is headed by SpaceX/SpaceXSI boilerplate (Colossus supercomputers, Grok models, Grok Bot / Grok Build / Grok Imagine / Grok Voice, X) and the compensation package is described as a 'SpaceXSI' package, but the EEO section states 'Anysphere, Inc.' as the employing entity",
+        "Application collects GitHub profile, LinkedIn URL, a short project note and visa sponsorship status",
+        "No reporting line, hiring manager or team size stated in the listing, and no individual hiring manager is named anywhere on cursor.com"
+      ],
+      "summary": "Cursor (Anysphere, Inc.) is hiring a Community Operations Lead in San Francisco to build internal tooling and run the daily operations of global community programs (Ambassador, student and net-new programs) for the SpaceXSI organisation, automating workflows and owning application reviews, onboarding, member support, reimbursements, swag logistics, vendor coordination and events. The role partners with Revenue Operations on community reporting dashboards, is onsite five days a week, and requires experience building databases, workflows and automations plus managing vendors, budgets and global event operations.",
+      "sourceUrl": "https://cursor.com/careers/community-operations-lead"
+    },
+    "summary": "Cursor is Anysphere, Inc., the San Francisco (33 New Montgomery Street) developer-tools company founded in 2022 by four MIT students, now a wholly owned SpaceX subsidiary after the all-stock acquisition that closed 14 August 2026 at an implied $60B (confirmed in SpaceX's Form 8-K, Item 2.01). Ownership naming differs by surface and matters for outreach: the legal entity is Anysphere, Inc. (footer and the job posting's EEO text), the parent is SpaceX, the AI unit is called SpaceXAI, and the careers site brands the employer 'SpaceXSI' with Colossus/Grok boilerplate - so address outreach to Cursor/Anysphere, not SpaceX. Pre-exit, Cursor raised roughly $3.27B (seed $8M, Series A $60M, Series C $900M at $9.9B, Series D $2.3B at $29.3B with Google and Nvidia) and passed $3B ARR by May 2026; headcount was ~300 in August 2025 and the careers page now shows ~75 open roles in 20+ locations, so treat 300 as a floor. The target role, Community Operations Lead, is a full-time onsite San Francisco position on the Marketing team (posted 9 Nov 2026, $144K-$175K base) to build tooling and automation behind global community programs - Ambassador, student and net-new programs - covering application reviews, onboarding, member support, reimbursements, swag logistics, vendor coordination, event operations, and ROI dashboards built with the Revenue Operations team; stack expectation is Cursor, Databricks, Luma, Slack, Notion, Salesforce, CRM and Clay. Importantly this is a hire to industrialise an already-global programme rather than start one: the community operation spans 800+ events, 250+ cities, 80+ countries and 300+ ambassadors (Cafe Cursor, Workshops, Meetups, Hackathons, plus a Students/Campus Leads track), with community@cursor.com as the published community contact and Ben Lang, Fawziyah and Juan named on the community page as community-facing hosts - but no hiring manager or recruiter is named anywhere on the site for this role, so the only usable routes are the published mailboxes and Ben Lang personally.",
+    "sources": [
+      {
+        "label": "Cursor - Community Operations Lead job posting (full JD, team, location, salary, stack, 'SpaceXSI' branding, Anysphere EEO text, Cursor-or-Graphite referral field)",
+        "url": "https://cursor.com/careers/community-operations-lead"
+      },
+      {
+        "label": "Cursor - Careers index (open roles, team names, locations; role listed as Marketing - Full-time - San Francisco, CA)",
+        "url": "https://cursor.com/careers"
+      },
+      {
+        "label": "Cursor - Community page (800+ events / 250+ cities / 80+ countries / 300+ ambassadors, community hosts Ben Lang / Fawziyah / Juan, community@cursor.com)",
+        "url": "https://cursor.com/community"
+      },
+      {
+        "label": "Cursor - Ambassadors page (publishes blang@cursor.com as the programme contact; Ambassador programme benefits, event funding, reimbursements)",
+        "url": "https://cursor.com/ambassadors"
+      },
+      {
+        "label": "Cursor - Campus Leads page (publishes students@cursor.com as the student programme contact; reimbursement, event funding, SF kick-off)",
+        "url": "https://cursor.com/campus-leads"
+      },
+      {
+        "label": "Cursor - Students page (student/campus programme, campus newsletter)",
+        "url": "https://cursor.com/students"
+      },
+      {
+        "label": "Cursor - Workshops page (named workshop hosts)",
+        "url": "https://cursor.com/workshops"
+      },
+      {
+        "label": "Cursor - Security page (hi@cursor.com, security@cursor.com, security-reports@cursor.com)",
+        "url": "https://cursor.com/security"
+      },
+      {
+        "label": "Cursor - Terms of Service (legal@cursor.com, hi@cursor.com)",
+        "url": "https://cursor.com/terms-of-service"
+      },
+      {
+        "label": "Cursor - Privacy Policy (hi@cursor.com)",
+        "url": "https://cursor.com/privacy"
+      },
+      {
+        "label": "Cursor - Team page (schema.org contactPoint hi@cursor.com)",
+        "url": "https://cursor.com/team"
+      },
+      {
+        "label": "Cursor - Blog post 'prompt design' (publishes arvid@cursor.com as Arvid Lunnemark's contact address)",
+        "url": "https://cursor.com/blog/prompt-design"
+      },
+      {
+        "label": "Cursor - Blog post 'shadow-workspace' (publishes arvid@cursor.com; author Arvid Lunnemark)",
+        "url": "https://cursor.com/blog/shadow-workspace"
+      },
+      {
+        "label": "Cursor - Blog post 'team' (publishes hiring@cursor.com; author Sualeh Asif)",
+        "url": "https://cursor.com/blog/team"
+      },
+      {
+        "label": "Cursor - Blog index (dated posts by category)",
+        "url": "https://cursor.com/blog"
+      },
+      {
+        "label": "Cursor - Changelog",
+        "url": "https://cursor.com/changelog"
+      },
+      {
+        "label": "Cursor - Homepage (positioning, product nav, customer proof points)",
+        "url": "https://cursor.com/"
+      },
+      {
+        "label": "Anysphere corporate site",
+        "url": "https://anysphere.inc/"
+      },
+      {
+        "label": "Cursor blog - 'Cursor is now a part of SpaceX' (14 Aug 2026)",
+        "url": "https://cursor.com/blog/joining-spacex"
+      },
+      {
+        "label": "Cursor blog - 'Graphite is joining Cursor' (19 Dec 2025) - explains the 'Cursor or Graphite' referral field on the application form",
+        "url": "https://cursor.com/blog/graphite"
+      },
+      {
+        "label": "Cursor blog - 'An update on our recent security incident' (13 Nov 2026)",
+        "url": "https://cursor.com/blog/security-incident-update"
+      },
+      {
+        "label": "Cursor blog - 'Introducing Grok 4.7' (21 Sep 2026)",
+        "url": "https://cursor.com/blog/grok-4-7"
+      },
+      {
+        "label": "Cursor blog - 'Introducing the Agent SDK' (20 Oct 2026)",
+        "url": "https://cursor.com/blog/agent-sdk"
+      },
+      {
+        "label": "SEC EDGAR - Space Exploration Technologies Corp. Form 8-K, 14 Aug 2026 (Item 2.01 completion of Anysphere/Cursor merger, $60.0B implied equity value)",
+        "url": "https://www.sec.gov/Archives/edgar/data/1181412/000162828026056945/spcx-20260814.htm"
+      },
+      {
+        "label": "Wikipedia - Cursor (company): founding, founders, HQ, funding rounds, ~300 employees (Fortune), $3B ARR (Bloomberg), SpaceX acquisition, products, acquisitions",
+        "url": "https://en.wikipedia.org/wiki/Cursor_(company)"
+      },
+      {
+        "label": "Fortune - Cursor internal AI help desk (Dec 2025; source of the ~300 headcount figure)",
+        "url": "https://fortune.com/2025/12/08/cursor-developed-an-internal-ai-help-desk-that-handles-80-of-its-employees-support-tickets-says-the-29-billion-startups-ceo/"
+      },
+      {
+        "label": "TechCrunch - Anysphere raises $8M from OpenAI (Oct 2023 seed)",
+        "url": "https://techcrunch.com/2023/10/11/anysphere-raises-8m-from-openai-to-build-an-ai-powered-ide/"
+      },
+      {
+        "label": "TechCrunch - Cursor's Anysphere nabs $9.9B valuation (Jun 2025 Series C)",
+        "url": "https://techcrunch.com/2025/06/05/cursors-anysphere-nabs-9-9b-valuation-soars-past-500m-arr/"
+      },
+      {
+        "label": "TechCrunch - Cursor continues acquisition spree with Graphite deal (Dec 2025)",
+        "url": "https://techcrunch.com/2025/12/19/cursor-continues-acquisition-spree-with-graphite-deal/"
+      },
+      {
+        "label": "TechCrunch - Cursor snaps up enterprise startup Koala (Jul 2025)",
+        "url": "https://techcrunch.com/2025/07/18/cursor-snaps-up-enterprise-startup-koala-in-challenge-to-github-copilot/"
+      },
+      {
+        "label": "TechCrunch - Anysphere acquires Supermaven (Nov 2024)",
+        "url": "https://techcrunch.com/2024/11/12/anysphere-acquires-supermaven-to-beef-up-cursor/"
+      },
+      {
+        "label": "Bloomberg - Cursor hits $3B annual sales rate ahead of SpaceX deal (21 May 2026)",
+        "url": "https://www.bloomberg.com/news/articles/2026-05-21/cursor-hits-3-billion-annual-sales-rate-ahead-of-spacex-deal"
+      },
+      {
+        "label": "Bloomberg Law - SpaceX completes its $60B Cursor acquisition (14 Aug 2026)",
+        "url": "https://news.bloomberglaw.com/mergers-and-acquisitions/spacex-completes-its-60-billion-cursor-acquisition"
+      },
+      {
+        "label": "NYT - Riding High After I.P.O., SpaceX Will Buy A.I. Start-Up for $60 Billion (16 Jun 2026)",
+        "url": "https://www.nytimes.com/2026/06/16/business/spacex-cursor-aquisition-ipo.html"
+      },
+      {
+        "label": "CNBC - SpaceX says it can buy Cursor later this year for $60B (21 Apr 2026)",
+        "url": "https://www.cnbc.com/2026/04/21/spacex-says-it-can-buy-cursor-later-this-year-for-60-billion-or-pay-10-billion-for-our-work-together.html"
+      },
+      {
+        "label": "Cursor community forum - staff/administrator roster API (forum.cursor.com/about.json; includes Ben Lang and community/support staff; emails are not exposed by the forum)",
+        "url": "https://forum.cursor.com/about.json"
+      },
+      {
+        "label": "Luma - Cursor community events calendar (all community events are run on Luma)",
+        "url": "https://luma.com/cursorcommunity"
+      },
+      {
+        "label": "Lee Robinson personal site (schema.org jobTitle 'VP of Developer Experience', worksFor Cursor; publishes lee@leerob.com; bio notes he now works on Product at SpaceX)",
+        "url": "https://leerob.com"
+      }
+    ],
+    "createdAt": "2026-11-30T14:47:09.823Z",
+    "updatedAt": "2026-11-30T14:47:09.823Z",
+    "notes": "Headcount: ~300 as of August 2025 (Fortune, as cited by Wikipedia). The careers page shows roughly 75 open roles across 20+ locations, so treat 300 as a floor.\n\nFounded: incorporated in 2022 by Michael Truell, Sualeh Asif, Arvid Lunnemark and Aman Sanger, who were students at MIT.\n\nFunding: the SpaceX Form 8-K (Item 2.01) closed 14 Aug 2026, converting Anysphere common and preferred into 389,289,254 SpaceX Class A shares plus 1,752,426 vested RSUs; Cursor continues as a wholly owned subsidiary. Pre-exit rounds: $8M seed (Oct 2023, OpenAI Startup Fund, plus Nat Friedman and Arash Ferdowsi); $60M Series A at a $400M valuation; $900M Series C led by Thrive Capital (5 Jun 2025, $9.9B post-money); $2.3B Series D co-led by Accel and Coatue with Google and Nvidia participating (13 Nov 2025, $29.3B valuation). Total disclosed primary capital raised approx. $3.27B before the $60B exit. ARR: $100M (Jan 2025) to $500M (Jun 2025) to $1B+ (late 2025) to $3B+ (May 2026)."
+  },
+  "contacts": [
+    {
+      "id": "cursor.com:blang",
+      "companyId": "cursor.com",
+      "name": "Ben Lang",
+      "title": "Community Programs - Ambassador Programme and Cafe Cursor / Global Events Lead (job title not published on the site)",
+      "email": "blang@cursor.com",
+      "department": "Community / Marketing",
+      "location": "San Francisco, CA (global programme - 250+ cities, 80+ countries)",
+      "sourceUrl": "https://cursor.com/ambassadors",
+      "sourceNote": "Read verbatim from the public page https://cursor.com/ambassadors: 'Where can I reach out with questions? Feel free to email blang@cursor.com with any questions.' This is the only individual email address published anywhere on cursor.com. Ben Lang is also named on https://cursor.com/community as the Cursor community host running Cafe Cursor, workshops and hackathons worldwide (his public X account is @benln, and he is a forum administrator under the username 'benlang' on forum.cursor.com). The site's Ambassador programme benefits list (funding for meetups, stickers, a Slack group with the Cursor team, merch) and the Campus Leads benefits list (all-expenses-paid SF kick-off, hackathon travel reimbursement, event funding) map directly onto the reimbursements, swag logistics, vendor coordination and event operations in the job description.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 95,
+      "relevanceReason": "The only individual published on cursor.com as a community contact, and the person visibly running the exact programme this role owns: the Ambassador program, Cafe Cursor, workshops and hackathons across 250+ cities, including the event funding, meetup logistics and ambassador support that the posting describes.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:community",
+      "companyId": "cursor.com",
+      "name": "Cursor Community Team",
+      "title": "Community team mailbox (shared - not an individual)",
+      "email": "community@cursor.com",
+      "department": "Community / Marketing",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://cursor.com/community",
+      "sourceNote": "Shared team mailbox, NOT a person. Read verbatim from the FAQ on the public page https://cursor.com/community: 'How can I reach the community team? For questions or ideas, email us at community@cursor.com.' The same address is published for the early-access programme. This is the routing address for the function the Community Operations Lead would sit in.",
+      "verification": "role",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern",
+        "shared-team-mailbox"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 80,
+      "relevanceReason": "Published mailbox for the community team itself, so it reaches the Ambassador, student and net-new program owners directly; the right first stop for a role that is explicitly the operational backbone of that team.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:students",
+      "companyId": "cursor.com",
+      "name": "Cursor Students / Campus Leads Team",
+      "title": "Students and Campus Leads programme mailbox (shared - not an individual)",
+      "email": "students@cursor.com",
+      "department": "Community / Marketing (student and campus programmes)",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://cursor.com/campus-leads",
+      "sourceNote": "Shared team mailbox, NOT a person. Read verbatim from the public page https://cursor.com/campus-leads: 'Where can I reach out with questions? Feel free to email students@cursor.com with any questions.' The same page describes the Campus Lead programme the role would operationalise: application reviews, onboarding into a private Slack workspace, reimbursement for one hackathon, event funding, swag and an all-expenses-paid kick-off trip to the San Francisco office.",
+      "verification": "role",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern",
+        "shared-team-mailbox"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 72,
+      "relevanceReason": "Owns the student-programme half of the role's remit - applications, onboarding, reimbursements, campus events and swag - and the posting names 'student programs' explicitly as a core programme this hire will run.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:hiring",
+      "companyId": "cursor.com",
+      "name": "Cursor Hiring",
+      "title": "General hiring mailbox (shared - not an individual)",
+      "email": "hiring@cursor.com",
+      "department": "People / Recruiting",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://cursor.com/blog/team",
+      "sourceNote": "Shared team mailbox, NOT a person. Read verbatim from multiple public Cursor blog posts, e.g. https://cursor.com/blog/team ('please reach out at hiring@cursor.com'), also on /blog/tab-update, /blog/cursorbench, /blog/agent-sandboxing and others. Since the posting names no recruiter or hiring manager, this is the only published route to the hiring team.",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 50,
+      "relevanceReason": "The only published hiring channel for Cursor, and therefore the most likely route to the Marketing hiring manager for this role; useful for submitting the application, but a shared inbox rather than a decision maker.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:lee",
+      "companyId": "cursor.com",
+      "name": "Lee Robinson",
+      "title": "VP of Developer Experience at Cursor (per his own site's schema.org jobTitle and worksFor field; bio states he now works on Product at SpaceX, formerly at Cursor)",
+      "email": "lee@leerob.com",
+      "department": "Developer Experience / Community (formerly Cursor)",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://leerob.com",
+      "sourceNote": "Published verbatim on his own public site https://leerob.com ('lee@leerob.com'). The site's structured data gives jobTitle 'VP of Developer Experience' and worksFor 'Cursor'; his bio reads 'I work on Product at SpaceX (formerly at Cursor), where I help build Grok Bot', and he lists 'Developer relations' and 'Community moderation' among his areas. Note: personal-domain address, not a @cursor.com address, so it is outside the company domain.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "other-domain",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 38,
+      "relevanceReason": "Senior and genuinely community-adjacent (DevEx, developer relations, community moderation) and therefore the most plausible escalation path above the community team, but his own bio says he has moved to Product at SpaceX, so he is not the decision maker for a San Francisco community-ops hire and the address is on a personal domain.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:hi",
+      "companyId": "cursor.com",
+      "name": "Cursor General Contact",
+      "title": "General contact mailbox (shared - not an individual)",
+      "email": "hi@cursor.com",
+      "department": "Company",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://cursor.com/team",
+      "sourceNote": "Shared team mailbox, NOT a person. Published as the site's contactPoint in the schema.org markup on https://cursor.com/team, /about and /contact, and printed on the privacy policy (https://cursor.com/privacy), terms of service and security pages. verify_email also fired a github-account signal for it.",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern",
+        "github-account"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 30,
+      "relevanceReason": "General fallback for the company; not community-specific, so lower value than community@ or students@, but it is the published general contact and does carry a GitHub-account signal.",
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    },
+    {
+      "id": "cursor.com:arvid",
+      "companyId": "cursor.com",
+      "name": "Arvid Lunnemark",
+      "title": "Co-founder of Anysphere / Cursor (published on his own research blog posts on cursor.com)",
+      "email": "arvid@cursor.com",
+      "department": "Executive (Co-founder)",
+      "location": "San Francisco, CA",
+      "sourceUrl": "https://cursor.com/blog/shadow-workspace",
+      "sourceNote": "Read verbatim from public pages on cursor.com: https://cursor.com/blog/shadow-workspace ('If you have good ideas for any of these questions, please email me at arvid@cursor.com'; author listed as Arvid Lunnemark) and https://cursor.com/blog/prompt-design ('please email me at arvid@cursor.com'). Wikipedia lists him as a co-founder of Anysphere, Inc. (Cursor) alongside Michael Truell, Sualeh Asif and Aman Sanger.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 22,
+      "discoveredAt": "2026-11-30T14:47:09.823Z"
+    }
+  ]
+}
