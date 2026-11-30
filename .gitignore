@@ -24,3 +24,6 @@ data/*
 # local screenshot / headless-browser scratch space
 .shots/
 chrome-profile/
+
+# standalone agent dev log
+.agentlog
