@@ -80,7 +80,14 @@ async function tick(): Promise<void> {
   let changed = false;
 
   for (const run of runs) {
-    if (run.status !== "running" && run.status !== "queued") continue;
+    if (run.status !== "running" && run.status !== "queued") {
+      // The run landed; stop remembering that it ever needed a nudge.
+      if (state[run.id] !== undefined) {
+        delete state[run.id];
+        changed = true;
+      }
+      continue;
+    }
     if (!run.sessionId) continue;
 
     const quietFor = now - lastActivity(run);
@@ -104,9 +111,14 @@ async function tick(): Promise<void> {
           `contacts is worth more than an unsaved run with more.`,
       );
       if (!nudge.ok) {
+        /*
+         * The agent could not be reached. The nudge is remembered anyway:
+         * a session that cannot be reached now will not save anything later
+         * either, so the run has to end up failed rather than running for
+         * ever. Forgetting the nudge here would only start the whole cycle
+         * again on the next poll.
+         */
         console.log(`[mono] run ${run.id} could not be nudged: ${nudge.error}`);
-        delete state[run.id];
-        changed = true;
       }
       continue;
     }
