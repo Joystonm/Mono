@@ -135,6 +135,20 @@ states. It is **not** research output: every row taken from it is tagged and sho
 badge in the UI, and its CSV rows are written as `Data source = sample`. A live research run writes
 to `data/` and always takes precedence over a sample record for the same company.
 
+### What a live run looks like
+
+A run is four agents doing real work, not a fixture replay. Two real runs, kept in `data/`:
+
+| Run | Input | Result |
+| --- | --- | --- |
+| Ghost | `ghost.org/about` + `ghost.org` | Role traced to *Senior Security Engineer* on the Ghost careers site; company profiled from its own pages and the Ghost Foundation record; `evan@ghost.org` read verbatim from a public commit trailer and corroborated by `CODEOWNERS`, plus the published `security@` and `support@` team inboxes. |
+| Sentry | a live `sentry.io/careers/…` posting for *Senior Software Engineer, Billing Platform* | Company profiled as Functional Software, Inc. (SF, 200+ people, $217M raised, Django/ClickHouse); 14 people discovered, 10 verified against MX and the page they were read on, 4 derived from the domain pattern and marked `likely` rather than `verified`. |
+
+**A run takes 5–15 minutes**, because it reads real pages: the listing, the company's own team and
+about pages, search results, mail routing and Gravatar. The pipeline is deliberately bounded — the
+scout stops at a dozen cited people or about twenty tool calls, and the run is always saved, even
+if a stage is cut short.
+
 ---
 
 ## Quickstart

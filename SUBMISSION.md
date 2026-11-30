@@ -52,6 +52,10 @@ automated.
 5. **The evidence** — open a contact's source link and the verification badge's tooltip.
 6. **The export** — download the CSV.
 
+**Start the run before you record.** A run takes 5–15 minutes because the agents read real pages.
+Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
+run page for step 2 — the timeline is persisted, so it still shows every stage it went through.
+
 Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
 counts. Keep the run page open in a second tab during step 2 so the pipeline is visible while you
 talk.
