@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { readCompany, readRun } from "@/lib/mono/store";
+import { checkStaleRuns } from "@/lib/mono/watchdog";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -9,6 +10,11 @@ export async function GET(
   { params }: { params: Promise<{ runId: string }> },
 ) {
   const { runId } = await params;
+
+  // The dashboard polls this while a run is in flight, which makes it the
+  // heartbeat that keeps a crawling run from running forever.
+  void checkStaleRuns();
+
   const run = readRun(runId);
   if (!run) {
     return NextResponse.json({ error: `No run found with id ${runId}.` }, { status: 404 });

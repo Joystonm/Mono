@@ -33,14 +33,37 @@ function devHostOrigin(): string | null {
   }
 }
 
+/**
+ * The origin the dashboard is being served from.
+ *
+ * The agent can be mounted on the dashboard's own origin, but a relative URL
+ * is meaningless to Node's `fetch` — it has no base to resolve against — so
+ * the same-origin fallback has to be spelled out.
+ */
+async function requestOrigin(): Promise<string | null> {
+  try {
+    const { headers } = await import("next/headers");
+    const request = await headers();
+    const host = request.get("x-forwarded-host") ?? request.get("host");
+    if (!host) return null;
+    const proto = request.get("x-forwarded-proto") ?? "http";
+    return `${proto}://${host}`;
+  } catch {
+    return null;
+  }
+}
+
 /** Every place the agent might be listening, most specific first. */
-function candidateBases(): string[] {
+async function candidateBases(): Promise<string[]> {
   const bases: string[] = [];
   const configured = process.env.MONO_AGENT_URL?.trim();
   if (configured) bases.push(configured.replace(/\/$/, ""));
   const host = devHostOrigin();
   if (host) bases.push(host);
-  bases.push(""); // same origin as the dashboard
+
+  const origin = await requestOrigin();
+  if (origin) bases.push(origin);
+
   bases.push("http://127.0.0.1:4274");
   return [...new Set(bases)];
 }
@@ -54,7 +77,7 @@ interface SessionResponse {
 /** One attempt at talking to the agent, with the cause of a failure kept. */
 async function postSession(
   url: string,
-  body: { message: string; sessionId?: string },
+  body: { message: string },
 ): Promise<SessionResponse> {
   try {
     const response = await fetch(url, {
@@ -84,16 +107,16 @@ async function postSession(
  */
 async function requestSession(
   pathSuffix: string,
-  body: { message: string; sessionId?: string },
+  body: { message: string },
 ): Promise<AgentRunResult> {
   const failures: string[] = [];
 
-  for (const base of candidateBases()) {
+  for (const base of await candidateBases()) {
     const url = `${base}${pathSuffix}`;
     const result = await postSession(url, body);
     if (result.ok) return { ok: true, sessionId: result.sessionId };
 
-    failures.push(`${base || "dashboard origin"} → ${result.error}`);
+    failures.push(`${base} → ${result.error}`);
     if (/\bHTTP (400|401|403)\b/.test(result.error ?? "")) break;
   }
 
@@ -107,9 +130,14 @@ export function startAgentSession(message: string): Promise<AgentRunResult> {
   return requestSession(SESSION_PATH, { message });
 }
 
-/** Nudge a run that stopped early (for example when a turn ended mid-pipeline). */
+/**
+ * Nudge a run that stopped early (for example when a turn ended mid-pipeline).
+ *
+ * The session id travels in the path: eve rejects the whole request when the
+ * body carries a field it does not know.
+ */
 export function continueAgentSession(sessionId: string, message: string): Promise<AgentRunResult> {
-  return requestSession(`${SESSION_PATH}/${encodeURIComponent(sessionId)}`, { message, sessionId });
+  return requestSession(`${SESSION_PATH}/${encodeURIComponent(sessionId)}`, { message });
 }
 
 /**

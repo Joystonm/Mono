@@ -137,17 +137,30 @@ to `data/` and always takes precedence over a sample record for the same company
 
 ### What a live run looks like
 
-A run is four agents doing real work, not a fixture replay. Two real runs, kept in `data/`:
+A run is four agents doing real work, not a fixture replay. Three real runs, kept in `data/`:
 
 | Run | Input | Result |
 | --- | --- | --- |
 | Ghost | `ghost.org/about` + `ghost.org` | Role traced to *Senior Security Engineer* on the Ghost careers site; company profiled from its own pages and the Ghost Foundation record; `evan@ghost.org` read verbatim from a public commit trailer and corroborated by `CODEOWNERS`, plus the published `security@` and `support@` team inboxes. |
 | Sentry | a live `sentry.io/careers/…` posting for *Senior Software Engineer, Billing Platform* | Company profiled as Functional Software, Inc. (SF, 200+ people, $217M raised, Django/ClickHouse); 14 people discovered, 10 verified against MX and the page they were read on, 4 derived from the domain pattern and marked `likely` rather than `verified`. |
+| Cursor | a live `cursor.com/careers/…` posting for *Community Operations Lead* | Profiled as Anysphere, Inc.; 7 contacts from 38 sources, led by the community-programme owner (95) and the community, students and hiring team inboxes. |
 
 **A run takes 5–15 minutes**, because it reads real pages: the listing, the company's own team and
 about pages, search results, mail routing and Gravatar. The pipeline is deliberately bounded — the
-scout stops at a dozen cited people or about twenty tool calls, and the run is always saved, even
-if a stage is cut short.
+scout stops at a dozen cited people or about twenty tool calls.
+
+### The watchdog
+
+A run that reads real pages can crawl, and a crawl that never saves is a crawl the user waits on
+for nothing. So the dashboard watches the runs on disk: when a run has gone quiet for six minutes
+without recording a step, the agent is told to stop discovering and save what it already has. Five
+minutes later, if it still has not saved, the run is marked failed rather than left spinning
+forever.
+
+The check rides the dashboard's own polling, so it works in development and in production without a
+background worker. The nudge it sends is the same one the run page's **Continue** button sends, and
+like that button it is worth knowing about: the session id travels in the URL, because eve rejects
+a request body carrying a field it does not know.
 
 ---
 
@@ -217,7 +230,7 @@ BRAVE_API_KEY=…
 | --- | --- |
 | `MONO_DATA_DIR` | Where research JSON is written (default `<root>/data`). |
 | `MONO_ROOT` | Explicit project root, if the layout is unusual. |
-| `MONO_AGENT_URL` | Base URL of the eve agent (default: same origin, then `http://127.0.0.1:4274`). |
+| `MONO_AGENT_URL` | Base URL of the eve agent (default: the port eve publishes in `.eve/next-dev-server.json`, then the dashboard's own origin, then `http://127.0.0.1:4274`). |
 | `MONO_CONTEXT_WINDOW_TOKENS` | Tokens a conversation may use before eve compacts it (default `200000`). |
 | `MONO_CONTACT_EMAIL` | Address identifying Mono to APIs and reference sites (used in the user agent). |
 

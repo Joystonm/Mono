@@ -56,6 +56,10 @@ automated.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
 run page for step 2 — the timeline is persisted, so it still shows every stage it went through.
 
+If a run ever crawls, the dashboard's watchdog cuts it short: after six quiet minutes the agent is
+told to stop discovering and save what it has, and if it still has not saved five minutes later the
+run is marked failed instead of spinning. A run always lands.
+
 Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
 counts. Keep the run page open in a second tab during step 2 so the pipeline is visible while you
 talk.
