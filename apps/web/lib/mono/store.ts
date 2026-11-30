@@ -72,11 +72,27 @@ function readRunDir(dir: string): ResearchRun[] {
     .filter((run): run is ResearchRun => Boolean(run));
 }
 
+/**
+ * A live record replaces the sample record for the same company.
+ *
+ * The sample rows and a research run do not agree on the record id — the
+ * seed calls Ghost `ghost`, a run calls it `ghost.org` — but they agree on
+ * the domain, which is the company's actual identity. Match on both so a
+ * live run always supersedes its sample.
+ */
+function isShadowed(sample: CompanyRecord, live: CompanyRecord[]): boolean {
+  const id = sample.company.id?.trim().toLowerCase();
+  const domain = sample.company.domain?.trim().toLowerCase();
+  return live.some((record) => {
+    if (id && record.company.id?.trim().toLowerCase() === id) return true;
+    return Boolean(domain) && record.company.domain?.trim().toLowerCase() === domain;
+  });
+}
+
 export function listCompanies(): CompanyRecord[] {
   const live = readCompanyDir(join(dataDir(), "companies"));
-  const liveIds = new Set(live.map((record) => record.company.id));
   const samples = readCompanyDir(join(seedDir(), "companies"))
-    .filter((record) => !liveIds.has(record.company.id))
+    .filter((record) => !isShadowed(record, live))
     .map((record) => ({ ...record, sample: true }));
 
   return [...live, ...samples].sort((a, b) =>
@@ -89,7 +105,16 @@ export function readCompany(id: string): CompanyRecord | null {
   if (live?.company) return live;
 
   const sample = readJson<CompanyRecord>(join(seedDir(), "companies", `${id}.json`));
-  return sample?.company ? { ...sample, sample: true } : null;
+  if (!sample?.company) return null;
+
+  // The company has been researched for real: show the live record, not the
+  // sample it replaces.
+  const shadow = readCompanyDir(join(dataDir(), "companies")).find((record) =>
+    isShadowed(sample, [record]),
+  );
+  if (shadow) return shadow;
+
+  return { ...sample, sample: true };
 }
 
 export function listRuns(limit = 20): ResearchRun[] {

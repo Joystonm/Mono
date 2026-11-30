@@ -506,7 +506,7 @@ textarea.input {
    * line as soon as the reason text is long.
    */
   table-layout: fixed;
-  min-width: 1108px;
+  min-width: 1091px;
 }
 
 /**
@@ -520,15 +520,15 @@ textarea.input {
 }
 
 .table.table-narrow {
-  min-width: 1013px;
+  min-width: 1003px;
 }
 
 /** Column widths — they add up to the table's min-width. */
-.table .col-name { width: 150px; }
-.table .col-title { width: 100px; }
-.table .col-company { width: 95px; }
-.table .col-dept { width: 95px; }
-.table .col-email { width: 195px; }
+.table .col-name { width: 168px; }
+.table .col-title { width: 168px; }
+.table .col-company { width: 88px; }
+.table .col-dept { width: 125px; }
+.table .col-email { width: 160px; }
 
 /**
  * `break-word` rather than `anywhere`: the address only breaks when it has
@@ -544,10 +544,10 @@ textarea.input {
   padding: 4px;
 }
 
-.table .col-verify { width: 132px; }
-.table .col-fit { width: 110px; }
-.table .col-why { width: 150px; }
-.table .col-source { width: 81px; }
+.table .col-verify { width: 114px; }
+.table .col-fit { width: 88px; }
+.table .col-why { width: 96px; }
+.table .col-source { width: 74px; }
 
 /**
  * The "Why" column carries the ranking reason. It is clamped so a long

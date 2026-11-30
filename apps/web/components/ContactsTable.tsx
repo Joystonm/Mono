@@ -228,7 +228,13 @@ export function ContactsTable({
                     </div>
                   </td>
                   <td className="col-title">
-                    <div>{contact.title ?? <span className="hint">—</span>}</div>
+                    {contact.title ? (
+                      <span className="clamp-2" title={contact.title}>
+                        {contact.title}
+                      </span>
+                    ) : (
+                      <span className="hint">—</span>
+                    )}
                   </td>
                   {showCompany ? (
                     <td className="col-company">
@@ -237,7 +243,13 @@ export function ContactsTable({
                     </td>
                   ) : null}
                   <td className="col-dept">
-                    {contact.department ?? <span className="hint">—</span>}
+                    {contact.department ? (
+                      <span className="clamp-2" title={contact.department}>
+                        {contact.department}
+                      </span>
+                    ) : (
+                      <span className="hint">—</span>
+                    )}
                   </td>
                   <td className="col-email">
                     <div className="row" style={{ gap: 6 }}>

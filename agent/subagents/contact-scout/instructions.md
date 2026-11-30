@@ -75,5 +75,11 @@ Rules:
 - Prefer people who could plausibly hire or influence the role: hiring managers, recruiters,
   engineering managers, team leads, department heads, and the founders at smaller companies.
 - `sourceUrl` is required for every contact.
+- **`title` is the title and nothing else.** No caveats, no parenthetical explanations, no
+  "as of" notes — `"Engineer on the Billing Platform team (exact title not published
+  publicly; commits scoped 'billing')"` is a title field with a paragraph in it. Put the bare
+  title in `title` and every qualification, uncertainty and source detail in `sourceNote`. If
+  no title is published, use the plainest honest one (`Engineer`, `Software Engineer`) and say
+  in `sourceNote` that it was not published.
 - Report shared mailboxes (`info@`, `hiring@`) only if they are genuinely useful, and mark them
   with `pocRelevant: false`.
