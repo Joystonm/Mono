@@ -60,3 +60,7 @@ Rules:
   Write only what the value alone does not say: "Headcount — from a 2025 blog post, not a filing."
   One short line per field, each on its own line, no blank lines between them. If nothing about
   the research needs qualifying, omit `notes` entirely.
+- **`description` is a lede, not a report.** Two or three sentences: what the company does and what
+  it is known for. The dashboard prints it as the opening paragraph of the profile, so a long
+  paragraph pushes everything else down the page. The detail belongs in the fact fields, the
+  notes and `sources`.
