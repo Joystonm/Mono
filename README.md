@@ -338,6 +338,7 @@ and contact belongs to the account that asked for it.
 | Row ownership | — | `auth.uid() = user_id`, enforced by RLS |
 | Agent writes | `data/*.json` | the same files **and** the database (service role) |
 | Job listing | a URL | a URL, or an uploaded `.txt` / `.md` / `.html` file |
+| Share | — | **Share snapshot** stores the CSV and returns a 7-day link |
 | Watchdog | the runs on disk | every active run, across accounts |
 | Sample dataset | shown from `seed/` | imported on request — **Import the bundled research** |
 
@@ -345,6 +346,10 @@ Uploads go to a **private** bucket: the dashboard mints a signed URL and hands t
 the agent, so an uploaded listing is never a public file — the link is readable by one run and
 expires the next day. The agent writes to Postgres itself, through the service role, so a run lands
 even when nobody is watching the dashboard — ownership is taken from the run, never guessed.
+
+**Share snapshot** writes the same CSV to the bucket and hands back a link that expires in a
+week, so a directory can be sent to somebody who has no account. The object stays private: only
+the signed link opens it, and the owner's id is the first folder in its path.
 
 The service-role key is a secret: it belongs in `.env.local` and on the server, never in a
 client component and never in the repository.
@@ -363,6 +368,7 @@ client component and never in the repository.
 | `GET` | `/api/companies/:id` | One company with its contacts. |
 | `GET` | `/api/companies/:id/contacts` | One company's contacts. |
 | `GET` | `/api/companies/:id/export` | That company's contacts as CSV. |
+| `POST` | `/api/exports` | Freeze one company's directory and return a 7-day signed link to it. |
 | `GET` | `/api/contacts` | Every contact. Supports `q`, `department`, `verification`, `poc`, `company`, and `format=csv`. |
 | `POST` | `/api/import` | Copy the bundled research into the signed-in account (Supabase mode). |
 | `POST` | `/api/auth/signout` | Sign out. |

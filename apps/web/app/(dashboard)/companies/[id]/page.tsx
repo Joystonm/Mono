@@ -4,8 +4,10 @@ import { CopyButton } from "@/components/CopyButton";
 import { DownloadIcon, ExternalIcon } from "@/components/Icons";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { SampleBadge } from "@/components/SampleBadge";
+import { ShareSnapshotButton } from "@/components/ShareSnapshotButton";
 import { readCompany } from "@/lib/mono/repository";
 import { formatDate } from "@/lib/mono/format";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const dynamic = "force-dynamic";
 
@@ -84,14 +86,17 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 </div>
               ) : null}
             </div>
-            <div className="row" style={{ gap: 8 }}>
-              <Link className="btn" href={`/companies/${company.id}/contacts`}>
-                {contacts.length} contacts
-              </Link>
-              <a className="btn btn-ghost" href={`/api/companies/${company.id}/export`}>
-                <DownloadIcon size={14} />
-                CSV
-              </a>
+            <div className="stack" style={{ gap: 10, alignItems: "flex-end" }}>
+              <div className="row" style={{ gap: 8 }}>
+                <Link className="btn" href={`/companies/${company.id}/contacts`}>
+                  {contacts.length} contacts
+                </Link>
+                <a className="btn btn-ghost" href={`/api/companies/${company.id}/export`}>
+                  <DownloadIcon size={14} />
+                  CSV
+                </a>
+              </div>
+              {isSupabaseConfigured() ? <ShareSnapshotButton companyId={company.id} /> : null}
             </div>
           </div>
 

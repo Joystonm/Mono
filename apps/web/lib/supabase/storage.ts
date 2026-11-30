@@ -14,6 +14,15 @@ import { bucketName } from "./mode";
 /** Listing formats the agent can read as text. */
 export const LISTING_EXTENSIONS = [".txt", ".md", ".html", ".htm"] as const;
 
+/**
+ * How long a shared snapshot stays readable.
+ *
+ * A week is the longest a Supabase signed URL can live, and a snapshot of a
+ * contact list is something you send to a colleague today, not something you
+ * keep forever.
+ */
+export const SNAPSHOT_TTL = 60 * 60 * 24 * 7;
+
 /** The lower-cased extension of a file name, including the dot. */
 export function listingExtension(fileName: string): string {
   const index = fileName.lastIndexOf(".");
@@ -42,6 +51,29 @@ export async function uploadListing(
   const { error } = await supabase.storage
     .from(bucketName())
     .upload(path, body, { contentType, upsert: false });
+
+  if (error) throw new Error(error.message);
+  return path;
+}
+
+/**
+ * Stores a CSV snapshot and returns the path it now lives at.
+ *
+ * The snapshot is a frozen copy of one company's directory — the export the
+ * user already downloads, kept so it can be shared as a link instead of
+ * attached to an email.
+ */
+export async function uploadSnapshot(userId: string, baseName: string, body: Buffer): Promise<string> {
+  const supabase = adminClient();
+  if (!supabase) throw new Error("Supabase Storage is not configured.");
+
+  const safe = baseName.replace(/[^a-z0-9._-]+/gi, "-").replace(/^-+/, "").slice(0, 60) || "snapshot";
+  const path = `${userId}/exports/${Date.now()}-${safe}.csv`;
+
+  const { error } = await supabase.storage.from(bucketName()).upload(path, body, {
+    contentType: "text/csv; charset=utf-8",
+    upsert: false,
+  });
 
   if (error) throw new Error(error.message);
   return path;
