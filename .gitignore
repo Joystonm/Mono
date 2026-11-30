@@ -20,3 +20,7 @@ data/*
 
 *.log
 .DS_Store
+
+# local screenshot / headless-browser scratch space
+.shots/
+chrome-profile/

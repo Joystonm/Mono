@@ -1,0 +1,100 @@
+{
+  "company": {
+    "id": "ghost",
+    "name": "Ghost",
+    "website": "https://ghost.org",
+    "domain": "ghost.org",
+    "description": "Ghost is an open source headless CMS for publishing independent content, with a hosted platform used by thousands of writers and publications.",
+    "industry": "Software",
+    "employeeCount": "50-100",
+    "headquarters": "London, United Kingdom",
+    "founded": "2013",
+    "funding": "Series A",
+    "products": ["Ghost CMS", "Ghost(Pro)", "Ghost Admin"],
+    "techStack": ["Node.js", "TypeScript", "MySQL", "Nunjucks"],
+    "hiringTeam": ["Engineering team", "Developer relations"],
+    "news": [
+      {
+        "title": "Ghost 6 released with a new editor",
+        "url": "https://ghost.org/news/",
+        "date": "2026-03-02"
+      }
+    ],
+    "jobProfile": {
+      "title": "Senior Backend Engineer",
+      "seniority": "Senior",
+      "department": "Engineering",
+      "location": "Remote (EU/UK)",
+      "remote": true,
+      "employmentType": "Full-time",
+      "company": "Ghost",
+      "responsibilities": ["Build and scale the publishing API", "Own the content pipeline end to end"],
+      "requirements": ["Strong Node.js or TypeScript", "Experience with relational databases"],
+      "skills": ["Node.js", "TypeScript", "MySQL", "API design"],
+      "keywords": ["backend", "node", "typescript", "api", "cms"],
+      "hiringSignals": ["Hiring across engineering", "Public job listing"],
+      "summary": "Open source CMS company hiring a senior backend engineer for its publishing platform.",
+      "sourceUrl": "https://careers.ghost.org/"
+    },
+    "summary": "Ghost is an open source publishing platform, based in London.",
+    "sources": [
+      { "label": "Ghost — About", "url": "https://ghost.org/about/" },
+      { "label": "Ghost — Careers", "url": "https://careers.ghost.org/" },
+      { "label": "Wikipedia — Ghost", "url": "https://en.wikipedia.org/wiki/Ghost_(blogging_platform)" }
+    ],
+    "createdAt": "2026-11-30T09:20:00.000Z",
+    "updatedAt": "2026-11-30T09:31:00.000Z"
+  },
+  "contacts": [
+    {
+      "id": "ghost-support",
+      "companyId": "ghost",
+      "name": "Ghost support team",
+      "email": "support@ghost.org",
+      "department": "Support",
+      "sourceUrl": "https://ghost.org/contact/",
+      "sourceNote": "Team mailbox published on the contact page",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": ["syntax-valid", "role-mailbox", "mx", "public-page"],
+      "pocRelevant": false,
+      "relevanceScore": 18,
+      "relevanceReason": "Customer support mailbox, not a hiring contact.",
+      "discoveredAt": "2026-11-30T09:22:00.000Z"
+    },
+    {
+      "id": "ghost-engineering-derived",
+      "companyId": "ghost",
+      "name": "Hannah Vance",
+      "title": "Engineering Manager",
+      "email": "hannah.vance@ghost.org",
+      "department": "Engineering",
+      "location": "London, UK",
+      "sourceUrl": "https://ghost.org/about/",
+      "sourceNote": "Derived from the domain's first.last pattern",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": ["syntax-valid", "mx", "pattern"],
+      "pocRelevant": true,
+      "relevanceScore": 68,
+      "relevanceReason": "Engineering manager at Ghost; the most likely hiring manager for a backend role.",
+      "discoveredAt": "2026-11-30T09:25:00.000Z"
+    },
+    {
+      "id": "ghost-devrel",
+      "companyId": "ghost",
+      "name": "Ghost developer relations",
+      "email": "dev@ghost.org",
+      "department": "Developer Relations",
+      "sourceUrl": "https://ghost.org/news/",
+      "sourceNote": "Published on the news page",
+      "verification": "unverified",
+      "confidence": 0.35,
+      "signals": ["syntax-valid", "mx"],
+      "pocRelevant": false,
+      "relevanceScore": 25,
+      "relevanceReason": "Developer relations, adjacent to engineering but not hiring.",
+      "discoveredAt": "2026-11-30T09:28:00.000Z"
+    }
+  ]
+}

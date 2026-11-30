@@ -447,6 +447,13 @@ textarea.input {
   border-color: var(--accent-border);
 }
 
+/** Marks rows that come from the bundled sample dataset, not a live run. */
+.badge-sample {
+  background: #fff7ed;
+  color: #b45309;
+  border-color: #fed7aa;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -493,6 +500,78 @@ textarea.input {
   width: 100%;
   border-collapse: collapse;
   font-size: 13.5px;
+  /*
+   * Fixed layout with explicit column widths: with auto layout the browser
+   * sizes columns by their content, which squeezes titles to one word per
+   * line as soon as the reason text is long.
+   */
+  table-layout: fixed;
+  min-width: 1108px;
+}
+
+/**
+ * Tables whose columns hold short values size themselves to their content.
+ * Only the wide contact directory needs a fixed minimum, so the rest do not
+ * force a horizontal scrollbar on a normal screen.
+ */
+.table.table-auto {
+  table-layout: auto;
+  min-width: 0;
+}
+
+.table.table-narrow {
+  min-width: 1013px;
+}
+
+/** Column widths — they add up to the table's min-width. */
+.table .col-name { width: 150px; }
+.table .col-title { width: 100px; }
+.table .col-company { width: 95px; }
+.table .col-dept { width: 95px; }
+.table .col-email { width: 195px; }
+
+/**
+ * `break-word` rather than `anywhere`: the address only breaks when it has
+ * to, and it breaks at the `<wbr>` after the "@" instead of mid-domain.
+ */
+.table .col-email .mono {
+  font-size: 12.5px;
+  overflow-wrap: break-word;
+}
+
+/** The copy control is an icon in the table, so it needs no button padding. */
+.table .col-email .btn {
+  padding: 4px;
+}
+
+.table .col-verify { width: 132px; }
+.table .col-fit { width: 110px; }
+.table .col-why { width: 150px; }
+.table .col-source { width: 81px; }
+
+/**
+ * The "Why" column carries the ranking reason. It is clamped so a long
+ * sentence cannot stretch the row.
+ */
+.table th.col-why,
+.table td.col-why {
+  color: var(--text-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+}
+
+.clamp-2 {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.clamp-3 {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .table th {
@@ -502,14 +581,14 @@ textarea.input {
   letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--text-faint);
-  padding: 10px 16px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--border);
   background: var(--panel-subtle);
   white-space: nowrap;
 }
 
 .table td {
-  padding: 12px 16px;
+  padding: 12px;
   border-bottom: 1px solid #f2f4f7;
   vertical-align: middle;
 }
@@ -596,6 +675,27 @@ textarea.input {
 .stat-label {
   font-size: 12px;
   color: var(--text-faint);
+}
+
+/**
+ * The row of company facts under the profile header.
+ *
+ * A plain flex row lets a long value (a headquarters, a funding note) crowd
+ * the next label, so the pairs sit in their own columns instead.
+ */
+.facts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px 28px;
+  margin-top: 20px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.facts .stat-value {
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
 
 .meter {

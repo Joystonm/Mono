@@ -1,0 +1,126 @@
+{
+  "company": {
+    "id": "basecamp",
+    "name": "37signals",
+    "website": "https://basecamp.com",
+    "domain": "basecamp.com",
+    "description": "37signals (formerly Basecamp) is an American web software company based in Chicago, Illinois, known for Basecamp, Campfire, HEY and Remote Camp.",
+    "industry": "Software",
+    "employeeCount": "50-100",
+    "headquarters": "Chicago, Illinois, United States",
+    "founded": "1999",
+    "funding": "Privately held, bootstrapped",
+    "products": ["Basecamp", "HEY", "Campfire", "Remote Camp", "On Deck"],
+    "techStack": ["Ruby on Rails", "PostgreSQL", "JavaScript", "Hotwire"],
+    "hiringTeam": ["Jason Fried — Co-founder", "DHH — Co-founder"],
+    "news": [
+      {
+        "title": "37signals ships HEY for Europe",
+        "url": "https://basecamp.com/news",
+        "date": "2026-02-11"
+      }
+    ],
+    "jobProfile": {
+      "title": "Senior Backend Engineer",
+      "seniority": "Senior",
+      "department": "Engineering",
+      "location": "Chicago, IL or Remote",
+      "remote": true,
+      "employmentType": "Full-time",
+      "company": "37signals",
+      "responsibilities": [
+        "Design and ship features across Basecamp and HEY",
+        "Own production systems end to end"
+      ],
+      "requirements": [
+        "Deep Ruby or similar backend experience",
+        "Comfort with relational databases and background jobs"
+      ],
+      "skills": ["Ruby", "Rails", "PostgreSQL", "Distributed systems"],
+      "keywords": ["backend", "ruby", "rails", "postgresql", "api"],
+      "hiringSignals": ["Backend team is growing", "Published job listing on company site"],
+      "summary": "Small, senior team shipping calm software for millions of users.",
+      "sourceUrl": "https://basecamp.com/jobs"
+    },
+    "summary": "37signals is a Chicago-based web software company behind Basecamp and HEY.",
+    "sources": [
+      { "label": "Basecamp — About", "url": "https://basecamp.com/about" },
+      { "label": "Wikipedia — 37signals", "url": "https://en.wikipedia.org/wiki/37signals" },
+      { "label": "Basecamp — Jobs", "url": "https://basecamp.com/jobs" }
+    ],
+    "createdAt": "2026-11-30T09:00:00.000Z",
+    "updatedAt": "2026-11-30T09:12:00.000Z"
+  },
+  "contacts": [
+    {
+      "id": "basecamp-jason-fried",
+      "companyId": "basecamp",
+      "name": "Jason Fried",
+      "title": "Co-founder",
+      "email": "jason@basecamp.com",
+      "department": "Leadership",
+      "location": "Chicago, IL",
+      "sourceUrl": "https://basecamp.com/about",
+      "sourceNote": "Published on the company's About page",
+      "verification": "verified",
+      "confidence": 0.8,
+      "signals": ["syntax-valid", "mx", "public-page"],
+      "pocRelevant": true,
+      "relevanceScore": 91,
+      "relevanceReason": "Co-founder of 37signals and product owner of Basecamp; hires directly for the engineering team.",
+      "discoveredAt": "2026-11-30T09:04:00.000Z"
+    },
+    {
+      "id": "basecamp-dhh",
+      "companyId": "basecamp",
+      "name": "David Heinemeier Hansson",
+      "title": "Co-founder",
+      "email": "david@loudthinking.com",
+      "department": "Leadership",
+      "location": "Chicago, IL",
+      "sourceUrl": "https://basecamp.com/about",
+      "sourceNote": "Published on the company's About page",
+      "verification": "verified",
+      "confidence": 0.8,
+      "signals": ["syntax-valid", "mx", "public-page"],
+      "pocRelevant": true,
+      "relevanceScore": 74,
+      "relevanceReason": "Co-founder and creator of Ruby on Rails; a strong technical hiring signal for backend roles.",
+      "discoveredAt": "2026-11-30T09:05:00.000Z"
+    },
+    {
+      "id": "basecamp-julie-young",
+      "companyId": "basecamp",
+      "name": "Julie Young",
+      "title": "Programme Manager",
+      "email": "julie.young@hey.com",
+      "department": "Operations",
+      "location": "Chicago, IL",
+      "sourceUrl": "https://basecamp.com/about",
+      "sourceNote": "Published on the company's About page",
+      "verification": "verified",
+      "confidence": 0.8,
+      "signals": ["syntax-valid", "mx", "public-page"],
+      "pocRelevant": false,
+      "relevanceScore": 22,
+      "relevanceReason": "Runs programmes rather than engineering hiring.",
+      "discoveredAt": "2026-11-30T09:06:00.000Z"
+    },
+    {
+      "id": "basecamp-jobs",
+      "companyId": "basecamp",
+      "name": "Basecamp hiring team",
+      "email": "jobs@basecamp.com",
+      "department": "People",
+      "sourceUrl": "https://basecamp.com/jobs",
+      "sourceNote": "Team mailbox published on the jobs page",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": ["syntax-valid", "role-mailbox", "mx", "public-page"],
+      "pocRelevant": false,
+      "relevanceScore": 30,
+      "relevanceReason": "Shared mailbox for applicants rather than a person.",
+      "discoveredAt": "2026-11-30T09:07:00.000Z"
+    }
+  ]
+}

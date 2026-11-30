@@ -18,6 +18,7 @@ const COLUMNS = [
   "Source URL",
   "Source note",
   "Discovered at",
+  "Data source",
 ] as const;
 
 function escapeCell(value: unknown): string {
@@ -29,7 +30,11 @@ function escapeCell(value: unknown): string {
   return text;
 }
 
-export function contactsToCsv(company: CompanyProfile, contacts: Contact[]): string {
+export function contactsToCsv(
+  company: CompanyProfile,
+  contacts: Contact[],
+  sample = false,
+): string {
   const rows = contacts.map((contact) =>
     [
       company.name,
@@ -49,6 +54,7 @@ export function contactsToCsv(company: CompanyProfile, contacts: Contact[]): str
       contact.sourceUrl ?? "",
       contact.sourceNote ?? "",
       contact.discoveredAt ?? "",
+      sample ? "sample" : "research",
     ]
       .map(escapeCell)
       .join(","),
@@ -59,9 +65,9 @@ export function contactsToCsv(company: CompanyProfile, contacts: Contact[]): str
 
 /** Same columns, but across every saved company. */
 export function directoryToCsv(
-  records: { company: CompanyProfile; contacts: Contact[] }[],
+  records: { company: CompanyProfile; contacts: Contact[]; sample?: boolean }[],
 ): string {
-  const rows = records.flatMap(({ company, contacts }) =>
+  const rows = records.flatMap(({ company, contacts, sample }) =>
     contacts.map((contact) =>
       [
         company.name,
@@ -81,6 +87,7 @@ export function directoryToCsv(
         contact.sourceUrl ?? "",
         contact.sourceNote ?? "",
         contact.discoveredAt ?? "",
+        sample ? "sample" : "research",
       ]
         .map(escapeCell)
         .join(","),

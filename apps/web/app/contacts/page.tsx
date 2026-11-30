@@ -10,6 +10,7 @@ export default function ContactsPage() {
     record.contacts.map((contact) => ({
       ...contact,
       companyName: record.company.name,
+      sample: record.sample,
     })),
   );
 

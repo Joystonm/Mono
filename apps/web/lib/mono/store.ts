@@ -35,6 +35,18 @@ export function dataDir(): string {
   return override ? override : join(findRoot(), "data");
 }
 
+/**
+ * Bundled sample dataset.
+ *
+ * `seed/` ships with the repository so a fresh clone shows a working
+ * dashboard instead of empty states. It is never presented as research: the
+ * rows are tagged `sample: true` and labelled as such in the UI. A live run
+ * writes to `data/` and always takes precedence over a sample record.
+ */
+function seedDir(): string {
+  return join(findRoot(), "seed");
+}
+
 function readJson<T>(file: string): T | null {
   if (!existsSync(file)) return null;
   try {
@@ -44,33 +56,60 @@ function readJson<T>(file: string): T | null {
   }
 }
 
-export function listCompanies(): CompanyRecord[] {
-  const dir = join(dataDir(), "companies");
+function readCompanyDir(dir: string): CompanyRecord[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((file) => file.endsWith(".json"))
     .map((file) => readJson<CompanyRecord>(join(dir, file)))
-    .filter((record): record is CompanyRecord => Boolean(record?.company))
-    .sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
+    .filter((record): record is CompanyRecord => Boolean(record?.company));
 }
 
-export function readCompany(id: string): CompanyRecord | null {
-  return readJson<CompanyRecord>(join(dataDir(), "companies", `${id}.json`));
-}
-
-export function listRuns(limit = 20): ResearchRun[] {
-  const dir = join(dataDir(), "runs");
+function readRunDir(dir: string): ResearchRun[] {
   if (!existsSync(dir)) return [];
   return readdirSync(dir)
     .filter((file) => file.endsWith(".json"))
     .map((file) => readJson<ResearchRun>(join(dir, file)))
-    .filter((run): run is ResearchRun => Boolean(run))
+    .filter((run): run is ResearchRun => Boolean(run));
+}
+
+export function listCompanies(): CompanyRecord[] {
+  const live = readCompanyDir(join(dataDir(), "companies"));
+  const liveIds = new Set(live.map((record) => record.company.id));
+  const samples = readCompanyDir(join(seedDir(), "companies"))
+    .filter((record) => !liveIds.has(record.company.id))
+    .map((record) => ({ ...record, sample: true }));
+
+  return [...live, ...samples].sort((a, b) =>
+    (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""),
+  );
+}
+
+export function readCompany(id: string): CompanyRecord | null {
+  const live = readJson<CompanyRecord>(join(dataDir(), "companies", `${id}.json`));
+  if (live?.company) return live;
+
+  const sample = readJson<CompanyRecord>(join(seedDir(), "companies", `${id}.json`));
+  return sample?.company ? { ...sample, sample: true } : null;
+}
+
+export function listRuns(limit = 20): ResearchRun[] {
+  const live = readRunDir(join(dataDir(), "runs"));
+  const liveIds = new Set(live.map((run) => run.id));
+  const samples = readRunDir(join(seedDir(), "runs"))
+    .filter((run) => !liveIds.has(run.id))
+    .map((run) => ({ ...run, sample: true }));
+
+  return [...live, ...samples]
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, limit);
 }
 
 export function readRun(id: string): ResearchRun | null {
-  return readJson<ResearchRun>(join(dataDir(), "runs", `${id}.json`));
+  const live = readJson<ResearchRun>(join(dataDir(), "runs", `${id}.json`));
+  if (live) return live;
+
+  const sample = readJson<ResearchRun>(join(seedDir(), "runs", `${id}.json`));
+  return sample ? { ...sample, sample: true } : null;
 }
 
 /** The dashboard creates the run record; the agent updates it as it works. */

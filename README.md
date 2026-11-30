@@ -6,7 +6,8 @@ Mono turns **a job listing URL + a company website** into a **verified contact d
 It is built on [eve](https://eve.dev) — the filesystem-first framework for durable AI agents — and
 the agents do the research for real: they fetch the listing, crawl the company site, search the
 public web, extract email addresses, verify them against independent signals, and write the result
-to disk. There is no mock data anywhere in the product.
+to disk. The product replays no fixtures: the only records that are not research output are the two
+clearly-labelled sample companies in `seed/`, and a live run replaces them.
 
 ```
 job listing URL ─┐
@@ -92,8 +93,9 @@ address never scores as `verified` unless the domain is live **and** a pattern w
 - **Filter & search** — free-text search across every field, verification filter, department chips,
   points-of-contact-only toggle, company filter, sortable columns.
 - **Saved companies** — every researched company persists; revisit and compare their directories.
-- **CSV export** — 17 columns including verification, confidence, signals, POC flag, relevance score
-  and source URL. Exports per company or for the whole directory.
+- **CSV export** — 18 columns including verification, confidence, signals, POC flag, relevance score,
+  source URL and a `Data source` column that separates live research from sample rows. Exports per
+  company or for the whole directory.
 
 ---
 
@@ -122,8 +124,16 @@ mono/
 │  ├─ components/            # UI
 │  └─ lib/mono/              # store, filter, csv, agent client
 ├─ packages/mono-core/src/   # shared types (type-only, no runtime coupling)
+├─ seed/                     # bundled sample dataset (clearly labelled in the UI)
 └─ data/                     # research output (JSON, git-ignored except .gitkeep)
 ```
+
+### The sample dataset
+
+`seed/` ships with the repository so a fresh clone renders a complete dashboard instead of empty
+states. It is **not** research output: every row taken from it is tagged and shown with a `Sample`
+badge in the UI, and its CSV rows are written as `Data source = sample`. A live research run writes
+to `data/` and always takes precedence over a sample record for the same company.
 
 ---
 

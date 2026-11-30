@@ -26,6 +26,8 @@ export interface ResearchRun {
   createdAt: string;
   updatedAt: string;
   steps: RunStep[];
+  /** True for the bundled sample run, which did not come from the agent. */
+  sample?: boolean;
 }
 
 /** A parsed job description: what the role is and what it needs. */
@@ -118,6 +120,12 @@ export interface Contact {
 export interface CompanyRecord {
   company: CompanyProfile;
   contacts: Contact[];
+  /**
+   * True when the record came from the bundled sample dataset rather than a
+   * live research run. The dashboard labels these so sample rows are never
+   * mistaken for findings the agent actually produced.
+   */
+  sample?: boolean;
 }
 
 /** A single web-search result. */

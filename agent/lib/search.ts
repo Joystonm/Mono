@@ -350,15 +350,15 @@ function applyRestriction(
 
 /**
  * Wikipedia's API answers with HTTP 429 when the same client asks too often.
- * A research run walks several companies in a row, so a single retry after a
- * short pause turns most of those failures into real results.
+ * A research run walks several companies in a row, so a short backoff turns
+ * most of those failures into real results.
  */
-async function fetchJson(url: URL, label: string): Promise<any | null> {
-  for (let attempt = 0; attempt < 3; attempt++) {
+async function fetchJson(url: URL, label: string, attempts = 4): Promise<any | null> {
+  for (let attempt = 0; attempt < attempts; attempt++) {
     try {
       const response = await fetch(url, { headers: { "user-agent": BOT_USER_AGENT } });
       if (response.status === 429) {
-        await sleep(600 * (attempt + 1));
+        await sleep(800 * (attempt + 1));
         continue;
       }
       if (!response.ok) {
@@ -390,10 +390,27 @@ export async function wikipediaSearch(query: string, limit = 3): Promise<SearchR
 
   const payload = await fetchJson(url, "wikipedia_search");
   const hits = payload?.query?.search ?? [];
-  return hits.map((hit: { title: string; snippet?: string }) => ({
-    title: hit.title,
-    url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`,
-    snippet: decodeEntities((hit.snippet ?? "").replace(/<[^>]+>/g, "")),
+  if (hits.length > 0) {
+    return hits.map((hit: { title: string; snippet?: string }) => ({
+      title: hit.title,
+      url: `https://en.wikipedia.org/wiki/${encodeURIComponent(hit.title.replace(/ /g, "_"))}`,
+      snippet: decodeEntities((hit.snippet ?? "").replace(/<[^>]+>/g, "")),
+    }));
+  }
+
+  // api.php rate-limits harder than the REST search endpoint, which shares
+  // the same corpus on a separate budget — try it before giving up.
+  const rest = new URL("https://en.wikipedia.org/w/rest.php/v1/search/page");
+  rest.searchParams.set("q", query);
+  rest.searchParams.set("limit", String(limit));
+  const restPayload = await fetchJson(rest, "wikipedia_search_rest");
+  const pages = restPayload?.pages ?? [];
+  return pages.map((page: { title: string; key?: string; description?: string; excerpt?: string }) => ({
+    title: page.title,
+    url: `https://en.wikipedia.org/wiki/${encodeURIComponent((page.key ?? page.title).replace(/ /g, "_"))}`,
+    snippet: decodeEntities(
+      (page.description || page.excerpt || "").replace(/<[^>]+>/g, ""),
+    ),
   }));
 }
 
@@ -409,7 +426,14 @@ export async function wikipediaExtract(title: string): Promise<string> {
 
   const payload = await fetchJson(url, "wikipedia_extract");
   const pages = Object.values(payload?.query?.pages ?? {}) as { extract?: string }[];
-  return pages[0]?.extract ?? "";
+  if (pages[0]?.extract) return pages[0].extract;
+
+  // Fall back to the REST summary endpoint, which is on a separate budget.
+  const summary = new URL(
+    `https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title.replace(/ /g, "_"))}`,
+  );
+  const summaryPayload = await fetchJson(summary, "wikipedia_extract_rest");
+  return summaryPayload?.extract ?? "";
 }
 
 /**

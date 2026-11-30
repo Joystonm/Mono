@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { RunStatus } from "@/components/RunStatus";
+import { SampleBadge } from "@/components/SampleBadge";
 import { readRun } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
@@ -17,7 +18,10 @@ export default async function RunPage({
     <div className="stack">
       <div className="page-head">
         <div className="eyebrow">Research run</div>
-        <h1 className="page-title">Live pipeline</h1>
+        <div className="row" style={{ gap: 8 }}>
+          <h1 className="page-title">Live pipeline</h1>
+          {run.sample ? <SampleBadge /> : null}
+        </div>
         <p className="page-sub">
           Mono&apos;s agents work through the listing, the company, the contacts and the ranking in
           parallel. This page updates as the run progresses.

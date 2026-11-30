@@ -1,0 +1,19 @@
+{
+  "id": "2f1c9a44-7d1e-4a7c-9d0b-2b7d5c8e1a10",
+  "sessionId": "wrun_01M8P0AX48HTJSPHS3TMK0FW8W",
+  "jobUrl": "https://basecamp.com/jobs/senior-backend-engineer",
+  "companyUrl": "https://basecamp.com",
+  "companyId": "basecamp",
+  "companyName": "37signals",
+  "status": "completed",
+  "createdAt": "2026-11-30T09:00:00.000Z",
+  "updatedAt": "2026-11-30T09:12:00.000Z",
+  "steps": [
+    { "label": "Run accepted", "at": "2026-11-30T09:00:00.000Z", "note": "Queued for the eve research pipeline" },
+    { "label": "Job analysed", "at": "2026-11-30T09:02:10.000Z", "note": "Senior Backend Engineer · Engineering · Chicago or remote" },
+    { "label": "Company researched", "at": "2026-11-30T09:05:40.000Z", "note": "37signals · Software · 50-100 employees" },
+    { "label": "Contacts discovered", "at": "2026-11-30T09:09:02.000Z", "note": "4 contacts with sources" },
+    { "label": "Points of contact ranked", "at": "2026-11-30T09:11:20.000Z", "note": "2 relevant to this role" },
+    { "label": "Saved", "at": "2026-11-30T09:12:00.000Z", "note": "Company basecamp written to the store" }
+  ]
+}

@@ -3,7 +3,16 @@
 import { useState } from "react";
 import { CheckIcon, CopyIcon } from "./Icons";
 
-export function CopyButton({ value, label }: { value: string; label?: string }) {
+export function CopyButton({
+  value,
+  label,
+  iconOnly = false,
+}: {
+  value: string;
+  label?: string;
+  /** Dense tables use the icon alone; the tooltip still names the action. */
+  iconOnly?: boolean;
+}) {
   const [copied, setCopied] = useState(false);
 
   async function copy() {
@@ -21,10 +30,17 @@ export function CopyButton({ value, label }: { value: string; label?: string }) 
     setTimeout(() => setCopied(false), 1400);
   }
 
+  const text = copied ? "Copied" : "Copy";
+
   return (
-    <button className="btn btn-ghost btn-sm" onClick={copy} title={`Copy ${label ?? "value"}`}>
+    <button
+      className="btn btn-ghost btn-sm"
+      onClick={copy}
+      title={iconOnly ? `${text} ${label ?? "value"}` : `Copy ${label ?? "value"}`}
+      aria-label={`${text} ${label ?? "value"}`}
+    >
       {copied ? <CheckIcon size={13} /> : <CopyIcon size={13} />}
-      {copied ? "Copied" : "Copy"}
+      {iconOnly ? null : text}
     </button>
   );
 }

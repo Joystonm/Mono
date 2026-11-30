@@ -14,7 +14,7 @@ export async function GET(
     return new Response("Company not found", { status: 404 });
   }
 
-  const csv = contactsToCsv(record.company, record.contacts);
+  const csv = contactsToCsv(record.company, record.contacts, record.sample);
   const filename = `${record.company.name.replace(/[^a-z0-9]+/gi, "-").toLowerCase()}-contacts.csv`;
 
   return new Response(`﻿${csv}`, {

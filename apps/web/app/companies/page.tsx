@@ -1,11 +1,13 @@
 import Link from "next/link";
 import { DownloadIcon, ExternalIcon } from "@/components/Icons";
+import { SampleBadge } from "@/components/SampleBadge";
 import { listCompanies } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
 
 export default function CompaniesPage() {
   const companies = listCompanies();
+  const hasSamples = companies.some((record) => record.sample);
 
   return (
     <div className="stack">
@@ -18,6 +20,15 @@ export default function CompaniesPage() {
         </p>
       </div>
 
+      {hasSamples ? (
+        <div className="banner banner-info">
+          <span>
+            Rows marked <strong>Sample</strong> ship with the repository so the dashboard has
+            something to render on a fresh clone. Run a scan to replace them with live research.
+          </span>
+        </div>
+      ) : null}
+
       <div className="card">
         {companies.length === 0 ? (
           <div className="empty">
@@ -26,7 +37,7 @@ export default function CompaniesPage() {
           </div>
         ) : (
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-auto">
               <thead>
                 <tr>
                   <th>Company</th>
@@ -48,10 +59,11 @@ export default function CompaniesPage() {
                         <div className="row" style={{ gap: 10 }}>
                           <span className="avatar avatar-sm">{company.name.slice(0, 2).toUpperCase()}</span>
                           <div>
-                            <div style={{ fontWeight: 600 }}>
+                            <div className="row" style={{ gap: 6 }}>
                               <Link className="link" href={`/companies/${company.id}`}>
                                 {company.name}
                               </Link>
+                              {record.sample ? <SampleBadge /> : null}
                             </div>
                             <a
                               className="hint row"

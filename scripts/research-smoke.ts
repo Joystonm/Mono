@@ -9,7 +9,7 @@
  */
 
 import { fetchPage } from "../agent/lib/http.ts";
-import { searchWeb, wikipediaSearch } from "../agent/lib/search.ts";
+import { searchWeb, wikipediaExtract, wikipediaSearch } from "../agent/lib/search.ts";
 import { verifyEmail, deriveCandidates, patternKey } from "../agent/lib/verify.ts";
 import { resolveMailRouting } from "../agent/lib/dns.ts";
 
@@ -60,6 +60,9 @@ async function main() {
   // 4. wikipedia
   const wiki = await wikipediaSearch("37signals", 3);
   line("wikipedia_search", wiki.map((r) => ({ title: r.title, url: r.url })));
+
+  const extract = await wikipediaExtract("37signals");
+  line("wikipedia_extract · 37signals", extract.slice(0, 400));
 
   // 5. mail routing
   for (const domain of ["basecamp.com", "ghost.org", "definitely-not-a-real-domain-xyzq.com"]) {

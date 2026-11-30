@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CopyButton } from "@/components/CopyButton";
 import { DownloadIcon, ExternalIcon } from "@/components/Icons";
 import { VerificationBadge } from "@/components/VerificationBadge";
+import { SampleBadge } from "@/components/SampleBadge";
 import { readCompany } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
@@ -65,6 +66,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                 {company.jobProfile?.title ? (
                   <span className="badge badge-role">Hiring: {company.jobProfile.title}</span>
                 ) : null}
+                {record.sample ? <SampleBadge /> : null}
                 <span className="hint">Updated {new Date(company.updatedAt).toLocaleDateString()}</span>
               </div>
               {company.description || company.summary ? (
@@ -85,7 +87,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
           </div>
 
           {facts.some(([, value]) => value) ? (
-            <div className="row wrap" style={{ gap: 10, marginTop: 18 }}>
+            <div className="facts">
               {facts
                 .filter(([, value]) => value)
                 .map(([label, value]) => (
@@ -253,7 +255,7 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                         </div>
                       ) : null}
                     </div>
-                    <div className="stack" style={{ gap: 5, alignItems: "flex-end" }}>
+                    <div className="stack" style={{ gap: 5, alignItems: "flex-end", flexShrink: 0 }}>
                       <VerificationBadge
                         status={contact.verification}
                         confidence={contact.confidence}
@@ -268,11 +270,11 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                           </span>
                         </div>
                       ) : null}
-                      <div className="row" style={{ gap: 4 }}>
+                      <div className="row" style={{ gap: 4, whiteSpace: "nowrap" }}>
                         <span className="mono" style={{ fontSize: 12 }}>
                           {contact.email}
                         </span>
-                        <CopyButton value={contact.email} label="email" />
+                        <CopyButton value={contact.email} label="email" iconOnly />
                       </div>
                     </div>
                   </div>

@@ -35,6 +35,7 @@ export async function GET(request: Request) {
         contacts: record.contacts.filter((contact) =>
           contacts.some((match) => match.id === contact.id),
         ),
+        sample: record.sample,
       }))
       .filter((entry) => entry.contacts.length > 0);
 

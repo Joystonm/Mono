@@ -9,10 +9,18 @@ import type { FetchedPage } from "../../packages/mono-core/src/types";
 export const USER_AGENT =
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0.0.0 Safari/537.36 MonoBot/0.1 (contact-intelligence research agent)";
 
-/** Self-identifying agent for APIs and reference sites. */
-export const BOT_USER_AGENT = `MonoBot/1.0 (company contact intelligence research agent; ${(
-  process.env.MONO_CONTACT_EMAIL ?? "contact@example.com"
-).trim()})`;
+/**
+ * Self-identifying agent for APIs and reference sites.
+ *
+ * The contact address is optional, but the default must NOT be a placeholder
+ * domain: Wikipedia answers HTTP 429 to any request whose user agent names
+ * `example.com`, which reads as an unreachable operator.
+ */
+const CONTACT = (process.env.MONO_CONTACT_EMAIL ?? "").trim();
+
+export const BOT_USER_AGENT = CONTACT
+  ? `MonoBot/1.0 (company contact intelligence research agent; ${CONTACT})`
+  : "MonoBot/1.0 (company contact intelligence research agent)";
 
 const MAX_CHARS = 400_000;
 const DEFAULT_TIMEOUT_MS = 20_000;

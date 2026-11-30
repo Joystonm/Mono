@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ResearchForm } from "@/components/ResearchForm";
 import { ExternalIcon } from "@/components/Icons";
+import { SampleBadge } from "@/components/SampleBadge";
 import { listCompanies, listRuns } from "@/lib/mono/store";
 
 export const dynamic = "force-dynamic";
@@ -40,7 +41,7 @@ export default function Home() {
             <span className="hint">{runs.length} most recent</span>
           </div>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-auto">
               <thead>
                 <tr>
                   <th>Status</th>
@@ -53,9 +54,12 @@ export default function Home() {
                 {runs.map((run) => (
                   <tr key={run.id}>
                     <td>
-                      <span className={`badge ${STATUS_BADGE[run.status] ?? "badge-unverified"}`}>
-                        {run.status}
-                      </span>
+                      <div className="row" style={{ gap: 6 }}>
+                        <span className={`badge ${STATUS_BADGE[run.status] ?? "badge-unverified"}`}>
+                          {run.status}
+                        </span>
+                        {run.sample ? <SampleBadge /> : null}
+                      </div>
                     </td>
                     <td>
                       <Link className="link" href={`/runs/${run.id}`}>
@@ -91,7 +95,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="table-wrap">
-            <table className="table">
+            <table className="table table-auto">
               <thead>
                 <tr>
                   <th>Company</th>
@@ -110,10 +114,11 @@ export default function Home() {
                           {record.company.name.slice(0, 2).toUpperCase()}
                         </span>
                         <div>
-                          <div style={{ fontWeight: 600 }}>
+                          <div className="row" style={{ gap: 6 }}>
                             <Link className="link" href={`/companies/${record.company.id}`}>
                               {record.company.name}
                             </Link>
+                            {record.sample ? <SampleBadge /> : null}
                           </div>
                           <div className="hint">{record.company.domain}</div>
                         </div>

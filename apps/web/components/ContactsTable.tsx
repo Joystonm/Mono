@@ -5,9 +5,10 @@ import type { Contact, VerificationStatus } from "@mono/types";
 import { departmentsOf, filterContacts } from "@/lib/mono/filter";
 import { CopyButton } from "./CopyButton";
 import { DownloadIcon, ExternalIcon, SearchIcon } from "./Icons";
+import { SampleBadge } from "./SampleBadge";
 import { VerificationBadge } from "./VerificationBadge";
 
-type ContactRow = Contact & { companyName?: string };
+type ContactRow = Contact & { companyName?: string; sample?: boolean };
 
 type SortKey = "name" | "title" | "relevance" | "confidence" | "department";
 
@@ -175,39 +176,40 @@ export function ContactsTable({
 
       <div className="card">
         <div className="table-wrap">
-          <table className="table">
+          <table className={`table${showCompany ? "" : " table-narrow"}`}>
             <thead>
               <tr>
-                <th>
+                <th className="col-name">
                   <button className="btn btn-ghost btn-sm" onClick={() => sort("name")}>
                     Name{arrow("name")}
                   </button>
                 </th>
-                <th>
+                <th className="col-title">
                   <button className="btn btn-ghost btn-sm" onClick={() => sort("title")}>
                     Title{arrow("title")}
                   </button>
                 </th>
-                {showCompany ? <th>Company</th> : null}
-                <th>
+                {showCompany ? <th className="col-company">Company</th> : null}
+                <th className="col-dept">
                   <button className="btn btn-ghost btn-sm" onClick={() => sort("department")}>
                     Department{arrow("department")}
                   </button>
                 </th>
-                <th>Email</th>
-                <th>Verification</th>
-                <th>
+                <th className="col-email">Email</th>
+                <th className="col-verify">Verification</th>
+                <th className="col-fit">
                   <button className="btn btn-ghost btn-sm" onClick={() => sort("relevance")}>
                     POC fit{arrow("relevance")}
                   </button>
                 </th>
-                <th>Source</th>
+                <th className="col-why">Why</th>
+                <th className="col-source">Source</th>
               </tr>
             </thead>
             <tbody>
               {rows.map((contact) => (
                 <tr key={contact.id}>
-                  <td>
+                  <td className="col-name">
                     <div className="row" style={{ gap: 10 }}>
                       <span className="avatar avatar-sm">
                         {contact.name
@@ -225,23 +227,28 @@ export function ContactsTable({
                       </div>
                     </div>
                   </td>
-                  <td>
+                  <td className="col-title">
                     <div>{contact.title ?? <span className="hint">—</span>}</div>
-                    {contact.relevanceReason ? (
-                      <div className="hint" style={{ maxWidth: 260 }}>
-                        {contact.relevanceReason}
-                      </div>
-                    ) : null}
                   </td>
-                  {showCompany ? <td>{contact.companyName}</td> : null}
-                  <td>{contact.department ?? <span className="hint">—</span>}</td>
-                  <td>
+                  {showCompany ? (
+                    <td className="col-company">
+                      <div>{contact.companyName}</div>
+                      {contact.sample ? <SampleBadge /> : null}
+                    </td>
+                  ) : null}
+                  <td className="col-dept">
+                    {contact.department ?? <span className="hint">—</span>}
+                  </td>
+                  <td className="col-email">
                     <div className="row" style={{ gap: 6 }}>
-                      <span className="mono">{contact.email}</span>
-                      <CopyButton value={contact.email} label="email" />
+                      <span className="mono">
+                        {contact.email.split("@")[0]}@<wbr />
+                        {contact.email.split("@").slice(1).join("@")}
+                      </span>
+                      <CopyButton value={contact.email} label="email" iconOnly />
                     </div>
                   </td>
-                  <td>
+                  <td className="col-verify">
                     <VerificationBadge
                       status={contact.verification}
                       confidence={contact.confidence}
@@ -252,22 +259,31 @@ export function ContactsTable({
                       </div>
                     ) : null}
                   </td>
-                  <td>
+                  <td className="col-fit">
                     {typeof contact.relevanceScore === "number" ? (
-                      <div className="row" style={{ gap: 8 }}>
-                        <span className="num" style={{ fontWeight: 600, minWidth: 26 }}>
-                          {contact.relevanceScore}
-                        </span>
-                        <span className="meter" style={{ width: 54 }}>
-                          <span style={{ width: `${contact.relevanceScore}%` }} />
-                        </span>
+                      <div className="stack" style={{ gap: 4, alignItems: "flex-start" }}>
+                        <div className="row" style={{ gap: 8 }}>
+                          <span className="num" style={{ fontWeight: 600, minWidth: 26 }}>
+                            {contact.relevanceScore}
+                          </span>
+                          <span className="meter" style={{ width: 54 }}>
+                            <span style={{ width: `${contact.relevanceScore}%` }} />
+                          </span>
+                        </div>
                         {contact.pocRelevant ? <span className="badge badge-poc">POC</span> : null}
                       </div>
                     ) : (
                       <span className="hint">—</span>
                     )}
                   </td>
-                  <td>
+                  <td className="col-why">
+                    {contact.relevanceReason ? (
+                      <span className="clamp-3">{contact.relevanceReason}</span>
+                    ) : (
+                      <span className="hint">—</span>
+                    )}
+                  </td>
+                  <td className="col-source">
                     {contact.sourceUrl ? (
                       <a
                         className="link row"
@@ -287,7 +303,7 @@ export function ContactsTable({
               ))}
               {rows.length === 0 ? (
                 <tr>
-                  <td colSpan={showCompany ? 8 : 7}>
+                  <td colSpan={showCompany ? 9 : 8}>
                     <div className="empty">
                       <div className="empty-title">No contacts match those filters</div>
                       <div className="hint">Try clearing the search or the department filter.</div>
