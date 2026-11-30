@@ -1,6 +1,7 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
-import { updateRun } from "../lib/store";
+import { readRun, updateRun } from "../lib/store";
+import { isConfigured, pushRunProgress, readRunOwner } from "../lib/supabase";
 
 export default defineTool({
   description:
@@ -12,9 +13,38 @@ export default defineTool({
   }),
   async execute({ runId, label, note }) {
     const run = updateRun(runId, { step: { label, note } });
-    if (!run) {
+    const at = new Date().toISOString();
+
+    /*
+     * The dashboard reads Postgres when Mono is running with Supabase, so
+     * the step is mirrored there too. The owner comes from the run, never
+     * from whoever happens to be calling.
+     */
+    let mirrored = false;
+    if (isConfigured()) {
+      const ownerId = (await readRunOwner(runId)) ?? readRun(runId)?.userId ?? null;
+      if (ownerId) {
+        try {
+          await pushRunProgress(ownerId, runId, { label, note, at });
+          mirrored = true;
+        } catch (cause) {
+          console.error(
+            `[mono] could not record progress for run ${runId}:`,
+            cause instanceof Error ? cause.message : cause,
+          );
+        }
+      }
+    }
+
+    if (!run && !mirrored) {
       return { ok: false, error: `No run found with id ${runId}.` };
     }
-    return { ok: true, runId, steps: run.steps.length, status: run.status };
+    return {
+      ok: true,
+      runId,
+      steps: run?.steps.length ?? 0,
+      status: run?.status ?? "running",
+      mirrored,
+    };
   },
 });

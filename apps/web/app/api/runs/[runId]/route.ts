@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { readCompany, readRun } from "@/lib/mono/store";
+import { readCompany, readRun } from "@/lib/mono/repository";
 import { checkStaleRuns } from "@/lib/mono/watchdog";
 
 export const runtime = "nodejs";
@@ -15,12 +15,12 @@ export async function GET(
   // heartbeat that keeps a crawling run from running forever.
   void checkStaleRuns();
 
-  const run = readRun(runId);
+  const run = await readRun(runId);
   if (!run) {
     return NextResponse.json({ error: `No run found with id ${runId}.` }, { status: 404 });
   }
 
-  const record = run.companyId ? readCompany(run.companyId) : null;
+  const record = run.companyId ? await readCompany(run.companyId) : null;
 
   return NextResponse.json({
     run,

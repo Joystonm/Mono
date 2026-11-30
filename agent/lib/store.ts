@@ -2,6 +2,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFile
 import { join } from "node:path";
 import type { CompanyProfile, CompanyRecord, Contact, ResearchRun } from "../../packages/mono-core/src/types";
 import { findRepoRoot } from "./env";
+import { isConfigured } from "./supabase";
 
 /**
  * Mono's persistence layer.
@@ -32,10 +33,19 @@ export function ensureDirs(): void {
 }
 
 function writeJsonAtomic(file: string, value: unknown): void {
-  mkdirSync(join(file, ".."), { recursive: true });
-  const temp = `${file}.${process.pid}.tmp`;
-  writeFileSync(temp, JSON.stringify(value, null, 2), "utf8");
-  renameSync(temp, file);
+  try {
+    mkdirSync(join(file, ".."), { recursive: true });
+    const temp = `${file}.${process.pid}.tmp`;
+    writeFileSync(temp, JSON.stringify(value, null, 2), "utf8");
+    renameSync(temp, file);
+  } catch (cause) {
+    /*
+     * A read-only host — a serverless filesystem, a container without a
+     * writable volume — is not a reason to lose a research run: when
+     * Postgres is configured it is the store, and the file is a copy.
+     */
+    if (!isConfigured()) throw cause;
+  }
 }
 
 function readJson<T>(file: string): T | null {

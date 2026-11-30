@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import type { VerificationStatus } from "@mono/types";
 import { departmentsOf, filterContacts } from "@/lib/mono/filter";
-import { readCompany } from "@/lib/mono/store";
+import { readCompany } from "@/lib/mono/repository";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const record = readCompany(id);
+  const record = await readCompany(id);
   if (!record) {
     return NextResponse.json({ error: `No company saved with id ${id}.` }, { status: 404 });
   }

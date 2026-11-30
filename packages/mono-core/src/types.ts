@@ -18,6 +18,8 @@ export interface ResearchRun {
   id: string;
   sessionId?: string;
   jobUrl: string;
+  /** The durable path of an uploaded listing, when the listing is a file. */
+  jobPath?: string;
   companyUrl: string;
   companyId?: string;
   companyName?: string;
@@ -28,6 +30,11 @@ export interface ResearchRun {
   steps: RunStep[];
   /** True for the bundled sample run, which did not come from the agent. */
   sample?: boolean;
+  /**
+   * The account that asked for the run, when Mono is running with Supabase.
+   * Ownership is never guessed: it is stamped on the run when the run starts.
+   */
+  userId?: string;
 }
 
 /** A parsed job description: what the role is and what it needs. */

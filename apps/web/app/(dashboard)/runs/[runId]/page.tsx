@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { RunStatus } from "@/components/RunStatus";
 import { SampleBadge } from "@/components/SampleBadge";
-import { readRun } from "@/lib/mono/store";
+import { readRun } from "@/lib/mono/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function RunPage({
   params: Promise<{ runId: string }>;
 }) {
   const { runId } = await params;
-  const run = readRun(runId);
+  const run = await readRun(runId);
   if (!run) notFound();
 
   return (

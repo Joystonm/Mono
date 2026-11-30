@@ -1,0 +1,47 @@
+{
+  "id": "53e95bda-3566-451e-9e0e-488b0e248c60",
+  "jobUrl": "https://www.tembo.io/careers/devrel-lead-us",
+  "companyUrl": "https://www.tembo.io/",
+  "status": "failed",
+  "createdAt": "2026-11-30T16:18:12.983Z",
+  "updatedAt": "2026-11-30T16:44:10.336Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-11-30T16:18:12.983Z",
+      "note": "Queued for the eve research pipeline"
+    },
+    {
+      "label": "Job analysis started",
+      "note": "Analysing DevRel Lead listing at tembo.io",
+      "at": "2026-11-30T16:18:21.549Z"
+    },
+    {
+      "label": "Company research started",
+      "note": "Researching tembo.io",
+      "at": "2026-11-30T16:18:21.570Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Developer Relations Lead — DevRel, remote (SF/NY/Ohio), video content + community ownership",
+      "at": "2026-11-30T16:18:51.391Z"
+    },
+    {
+      "label": "Contact discovery started",
+      "note": "Finding DevRel and leadership contacts at tembo.io",
+      "at": "2026-11-30T16:18:51.419Z"
+    },
+    {
+      "label": "Company researched",
+      "note": "Tembo — AI coding-agent cloud platform, Cincinnati/Oslo, founded 2022, $20M raised, 11-50 staff, 4 co-founders",
+      "at": "2026-11-30T16:22:15.448Z"
+    },
+    {
+      "label": "Ranking points of contact",
+      "note": "Discovery stopped on request; ranking existing contacts",
+      "at": "2026-11-30T16:28:57.978Z"
+    }
+  ],
+  "sessionId": "wrun_01M8PKZVGM6M2D04E6XX6XBNJ5",
+  "error": "The run stopped making progress and was cut short before it saved. Start it again, or open the run page and continue the session."
+}

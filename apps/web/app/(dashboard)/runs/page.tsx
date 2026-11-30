@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
-import { listRuns } from "@/lib/mono/store";
+import { listRuns } from "@/lib/mono/repository";
 import { formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
@@ -13,8 +13,8 @@ const STATUS_BADGE: Record<string, string> = {
   failed: "badge-invalid",
 };
 
-export default function RunsPage() {
-  const runs = listRuns(100);
+export default async function RunsPage() {
+  const runs = await listRuns(100);
 
   return (
     <div className="stack">

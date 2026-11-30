@@ -1,10 +1,12 @@
 import { ContactsTable } from "@/components/ContactsTable";
-import { listCompanies } from "@/lib/mono/store";
+import { ImportButton } from "@/components/ImportButton";
+import { listCompanies } from "@/lib/mono/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const dynamic = "force-dynamic";
 
-export default function ContactsPage() {
-  const records = listCompanies();
+export default async function ContactsPage() {
+  const records = await listCompanies();
 
   const contacts = records.flatMap((record) =>
     record.contacts.map((contact) => ({
@@ -42,6 +44,11 @@ export default function ContactsPage() {
               Run a research scan and Mono&apos;s agents will build a contact directory here.
             </div>
           </div>
+          {isSupabaseConfigured() ? (
+            <div style={{ padding: "0 20px 20px" }}>
+              <ImportButton />
+            </div>
+          ) : null}
         </div>
       ) : (
         <ContactsTable

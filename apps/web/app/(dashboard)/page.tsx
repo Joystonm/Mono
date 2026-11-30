@@ -3,13 +3,15 @@ import { ResearchForm } from "@/components/ResearchForm";
 import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
 import { VerificationBadge } from "@/components/VerificationBadge";
-import { listCompanies, listRuns } from "@/lib/mono/store";
+import type { CompanyRecord } from "@mono/types";
+import { listCompanies, listRuns } from "@/lib/mono/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 import { formatDate, formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
 
 /** The points of contact with the highest fit, across every company. */
-function topContacts(companies: ReturnType<typeof listCompanies>, limit = 6) {
+function topContacts(companies: CompanyRecord[], limit = 6) {
   return companies
     .flatMap((record) =>
       record.contacts
@@ -20,9 +22,9 @@ function topContacts(companies: ReturnType<typeof listCompanies>, limit = 6) {
     .slice(0, limit);
 }
 
-export default function Home() {
-  const companies = listCompanies();
-  const runs = listRuns(6);
+export default async function Home() {
+  const companies = await listCompanies();
+  const runs = await listRuns(6);
   const leaders = topContacts(companies);
 
   const contacts = companies.flatMap((record) => record.contacts);
@@ -58,7 +60,7 @@ export default function Home() {
           </ul>
         </div>
 
-        <ResearchForm stacked />
+        <ResearchForm stacked allowUpload={isSupabaseConfigured()} />
       </section>
 
       <div className="stat-grid">

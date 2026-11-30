@@ -1,4 +1,4 @@
-import { readCompany } from "@/lib/mono/store";
+import { readCompany } from "@/lib/mono/repository";
 import { contactsToCsv } from "@/lib/mono/csv";
 
 export const runtime = "nodejs";
@@ -9,7 +9,7 @@ export async function GET(
   { params }: { params: Promise<{ id: string }> },
 ) {
   const { id } = await params;
-  const record = readCompany(id);
+  const record = await readCompany(id);
   if (!record) {
     return new Response("Company not found", { status: 404 });
   }

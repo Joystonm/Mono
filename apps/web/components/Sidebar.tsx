@@ -1,10 +1,14 @@
-import { listCompanies, listRuns } from "@/lib/mono/store";
+import { listCompanies, listRuns } from "@/lib/mono/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
+import { getUser } from "@/lib/supabase/server";
 import { Nav } from "./Nav";
+import { SignOutButton } from "./SignOutButton";
 
-export function Sidebar() {
-  const companies = listCompanies();
+export async function Sidebar() {
+  const companies = await listCompanies();
   const contacts = companies.reduce((total, record) => total + record.contacts.length, 0);
-  const runs = listRuns(100);
+  const runs = await listRuns(100);
+  const user = isSupabaseConfigured() ? await getUser() : null;
 
   return (
     <aside className="sidebar">
@@ -38,6 +42,15 @@ export function Sidebar() {
           </div>
         </div>
       </div>
+
+      {user ? (
+        <div className="sidebar-account">
+          <div className="sidebar-account-mail" title={user.email}>
+            {user.email}
+          </div>
+          <SignOutButton />
+        </div>
+      ) : null}
 
       <div className="sidebar-foot">
         <span className="dot" />

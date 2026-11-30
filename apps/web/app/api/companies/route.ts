@@ -1,11 +1,11 @@
 import { NextResponse } from "next/server";
-import { listCompanies } from "@/lib/mono/store";
+import { listCompanies } from "@/lib/mono/repository";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
-  const records = listCompanies();
+  const records = await listCompanies();
   return NextResponse.json({
     count: records.length,
     companies: records.map((record) => ({

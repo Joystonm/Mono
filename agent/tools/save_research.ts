@@ -1,7 +1,22 @@
 import { defineTool } from "eve/tools";
 import { z } from "zod";
 import type { CompanyProfile, Contact } from "../../packages/mono-core/src/types";
-import { companyIdFor, contactId, mergeContacts, readCompany, saveCompany, updateRun } from "../lib/store";
+import {
+  companyIdFor,
+  contactId,
+  mergeContacts,
+  readCompany,
+  readRun,
+  saveCompany,
+  updateRun,
+} from "../lib/store";
+import {
+  isConfigured,
+  readCompanyRecord,
+  readRunOwner,
+  updateRunRow,
+  upsertResearch,
+} from "../lib/supabase";
 
 /**
  * Persists a finished research run.
@@ -82,8 +97,20 @@ export default defineTool({
   }),
   async execute(input) {
     const companyId = companyIdFor(input.company.domain);
-    const existing = readCompany(companyId);
     const now = new Date().toISOString();
+
+    /*
+     * Ownership is resolved, never guessed: the database knows which account
+     * a run belongs to, and the run file is the fallback when there is no
+     * database to ask.
+     */
+    const ownerId = isConfigured()
+      ? ((await readRunOwner(input.runId)) ?? readRun(input.runId)?.userId ?? null)
+      : (readRun(input.runId)?.userId ?? null);
+
+    const onDisk = readCompany(companyId);
+    const inDatabase = ownerId ? await readCompanyRecord(ownerId, companyId) : null;
+    const existing = onDisk ?? inDatabase;
 
     const contacts: Contact[] = input.contacts.map((contact) => ({
       id: contactId(companyId, contact.email),
@@ -143,7 +170,10 @@ export default defineTool({
       updatedAt: now,
     };
 
-    const merged = mergeContacts(existing?.contacts ?? [], contacts);
+    const merged = mergeContacts(
+      [...(inDatabase?.contacts ?? []), ...(onDisk?.contacts ?? [])],
+      contacts,
+    );
     saveCompany(company, merged);
 
     const run = updateRun(input.runId, {
@@ -154,6 +184,35 @@ export default defineTool({
       step: { label: "Research saved", note: `${merged.length} contacts for ${company.name}` },
     });
 
+    /*
+     * The same result, in Postgres. A failed mirror must not cost the
+     * research — the file store already holds it — so the error is reported
+     * rather than thrown.
+     */
+    let mirrored = false;
+    if (ownerId) {
+      try {
+        await upsertResearch({ userId: ownerId, company, contacts: merged });
+        await updateRunRow(
+          ownerId,
+          input.runId,
+          {
+            status: input.status ?? "completed",
+            companyId,
+            companyName: company.name,
+            error: input.error ?? null,
+          },
+          { label: "Research saved", note: `${merged.length} contacts for ${company.name}`, at: now },
+        );
+        mirrored = true;
+      } catch (cause) {
+        console.error(
+          `[mono] could not mirror run ${input.runId} into Postgres:`,
+          cause instanceof Error ? cause.message : cause,
+        );
+      }
+    }
+
     return {
       ok: true,
       companyId,
@@ -163,6 +222,7 @@ export default defineTool({
       runId: input.runId,
       runStatus: run?.status ?? "completed",
       savedCompanyCount: 1,
+      savedTo: mirrored ? "database" : "files",
     };
   },
 });

@@ -290,7 +290,6 @@ h3 {
 }
 
 .sidebar-foot {
-  margin-top: auto;
   display: flex;
   align-items: center;
   gap: 7px;
@@ -298,6 +297,24 @@ h3 {
   letter-spacing: 0.05em;
   color: var(--ink-4);
   padding-top: 10px;
+}
+
+.sidebar-account {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 12px;
+  border-top: 1px solid var(--rule);
+}
+
+.sidebar-account-mail {
+  font-size: 11px;
+  color: var(--ink-3);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .dot {
@@ -652,6 +669,45 @@ select.input {
   display: flex;
   flex-direction: column;
   gap: 14px;
+}
+
+/* An uploaded listing replaces the URL field, so the two sit apart. */
+.form-or {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--ink-4);
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.form-or::before,
+.form-or::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--rule);
+}
+
+input[type="file"].input {
+  height: auto;
+  padding: 6px 8px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+  cursor: pointer;
+}
+
+input[type="file"].input::file-selector-button {
+  margin-right: 10px;
+  padding: 4px 10px;
+  border: 1px solid var(--rule-2);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--ink-2);
+  font-family: inherit;
+  font-size: 11.5px;
+  cursor: pointer;
 }
 
 /* ── buttons ───────────────────────────────────────────────── */
@@ -1321,6 +1377,79 @@ select.input {
   border-radius: 0;
   color: var(--ink-2);
   padding: 3px 0 3px 14px;
+}
+
+/* ── auth ──────────────────────────────────────────────────── */
+
+/*
+ * The sign-in page stands alone: the brand, a rule, the form, a note.
+ * Same paper and ink as the dashboard — a login screen must not look
+ * like a different product.
+ */
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+.auth-panel {
+  width: 100%;
+  max-width: 386px;
+}
+
+.auth-rule {
+  height: 1px;
+  background: var(--rule);
+  margin: 24px 0 26px;
+}
+
+.auth-title {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 28px;
+  line-height: 1.14;
+  letter-spacing: -0.02em;
+  margin: 8px 0 0;
+}
+
+.auth-deck {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  line-height: 1.6;
+  margin: 11px 0 22px;
+}
+
+.auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.auth-form .btn-primary {
+  height: 36px;
+  margin-top: 2px;
+}
+
+.auth-foot {
+  margin-top: 24px;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 12.5px;
+  color: var(--ink-3);
+}
+
+.auth-note {
+  margin: 30px 0 0;
+  padding-top: 15px;
+  border-top: 1px solid var(--rule);
+  font-size: 11.5px;
+  line-height: 1.6;
+  color: var(--ink-4);
 }
 
 /* ── motion ────────────────────────────────────────────────── */

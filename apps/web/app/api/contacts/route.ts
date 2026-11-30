@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { VerificationStatus } from "@mono/types";
 import { departmentsOf, filterContacts } from "@/lib/mono/filter";
 import { directoryToCsv } from "@/lib/mono/csv";
-import { listCompanies } from "@/lib/mono/store";
+import { listCompanies } from "@/lib/mono/repository";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   const verification = (url.searchParams.get("verification") ?? "all") as VerificationStatus | "all";
   const companyId = url.searchParams.get("company") ?? undefined;
 
-  const records = listCompanies().filter(
+  const records = (await listCompanies()).filter(
     (record) => !companyId || record.company.id === companyId,
   );
 

@@ -4,7 +4,7 @@ import { CopyButton } from "@/components/CopyButton";
 import { DownloadIcon, ExternalIcon } from "@/components/Icons";
 import { VerificationBadge } from "@/components/VerificationBadge";
 import { SampleBadge } from "@/components/SampleBadge";
-import { readCompany } from "@/lib/mono/store";
+import { readCompany } from "@/lib/mono/repository";
 import { formatDate } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
@@ -20,7 +20,7 @@ function initials(name: string) {
 
 export default async function CompanyPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const record = readCompany(id);
+  const record = await readCompany(id);
   if (!record) notFound();
 
   const { company, contacts } = record;

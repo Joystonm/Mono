@@ -1,0 +1,58 @@
+{
+  "id": "785a2daa-6cc5-4bb3-9264-9bb205d06004",
+  "jobUrl": "https://jobs.ashbyhq.com/diagrid/4b1828b2-2265-4610-8f3c-5c4fcaed0b2c?utm_source=startup.jobs&utm_medium=organic",
+  "companyUrl": "https://www.diagrid.io/",
+  "status": "completed",
+  "createdAt": "2026-11-30T16:39:46.587Z",
+  "updatedAt": "2026-11-30T16:55:11.253Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-11-30T16:39:46.587Z",
+      "note": "Queued for the eve research pipeline"
+    },
+    {
+      "label": "Job analysis started",
+      "note": "Reading the Ashby listing for Diagrid",
+      "at": "2026-11-30T16:39:53.990Z"
+    },
+    {
+      "label": "Company research started",
+      "note": "diagrid.io",
+      "at": "2026-11-30T16:39:54.011Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Developer Advocate, Remote India/Bangalore, Marketing (Developer Experience team)",
+      "at": "2026-11-30T16:41:51.098Z"
+    },
+    {
+      "label": "Contact discovery started",
+      "note": "diagrid.io — Developer Experience / DevRel hiring managers",
+      "at": "2026-11-30T16:45:58.132Z"
+    },
+    {
+      "label": "Company researched",
+      "note": "Diagrid, Inc. — ~40 staff, Federal Way WA, $24.2M raised (2022), Dapr/CNCF, AI-agent durable execution",
+      "at": "2026-11-30T16:46:39.136Z"
+    },
+    {
+      "label": "Contacts verified and ranked",
+      "note": "11 contacts — 9 individuals (3 verified, 6 derived) + 2 team mailboxes",
+      "at": "2026-11-30T16:54:17.411Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "11 contacts for Diagrid (Diagrid, Inc.)",
+      "at": "2026-11-30T16:55:08.069Z"
+    },
+    {
+      "label": "Run saved",
+      "note": "11 contacts saved to company diagrid.io — 9 individuals + 2 team mailboxes",
+      "at": "2026-11-30T16:55:11.253Z"
+    }
+  ],
+  "sessionId": "wrun_01M8PN79TMV0VXSG6PEDKNNJKG",
+  "companyId": "diagrid.io",
+  "companyName": "Diagrid (Diagrid, Inc.)"
+}

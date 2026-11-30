@@ -1,6 +1,7 @@
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
-import { dataDir, listRuns, writeRun } from "./store";
+import { dataDir } from "./store";
+import { listActiveRuns, writeRun } from "./repository";
 import { continueAgentSession } from "./agent";
 
 /**
@@ -74,7 +75,7 @@ export function checkStaleRuns(): Promise<void> {
 }
 
 async function tick(): Promise<void> {
-  const runs = listRuns(50);
+  const runs = await listActiveRuns();
   const state = readState();
   const now = Date.now();
   let changed = false;
@@ -129,14 +130,17 @@ async function tick(): Promise<void> {
     delete state[run.id];
     changed = true;
     console.log(`[mono] run ${run.id} did not save after being nudged — marking it failed`);
-    writeRun({
-      ...run,
-      status: "failed",
-      error:
-        "The run stopped making progress and was cut short before it saved. " +
-        "Start it again, or open the run page and continue the session.",
-      updatedAt: new Date().toISOString(),
-    });
+    await writeRun(
+      {
+        ...run,
+        status: "failed",
+        error:
+          "The run stopped making progress and was cut short before it saved. " +
+          "Start it again, or open the run page and continue the session.",
+        updatedAt: new Date().toISOString(),
+      },
+      run.userId,
+    );
   }
 
   if (changed) writeState(state);

@@ -1,11 +1,14 @@
 import { CompaniesTable, type CompanyRow } from "@/components/CompaniesTable";
-import { listCompanies } from "@/lib/mono/store";
+import { ImportButton } from "@/components/ImportButton";
+import { listCompanies } from "@/lib/mono/repository";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const dynamic = "force-dynamic";
 
-export default function CompaniesPage() {
-  const records = listCompanies();
+export default async function CompaniesPage() {
+  const records = await listCompanies();
   const hasSamples = records.some((record) => record.sample);
+  const importable = isSupabaseConfigured() && records.length === 0;
 
   const rows: CompanyRow[] = records.map((record) => {
     const company = record.company;
@@ -81,7 +84,22 @@ export default function CompaniesPage() {
         </div>
       ) : null}
 
-      <CompaniesTable rows={rows} />
+      {importable ? (
+        <div className="card">
+          <div className="card-body">
+            <div className="empty" style={{ padding: "18px 0 22px" }}>
+              <div className="empty-title">This account has no research yet</div>
+              <div className="hint">
+                Mono ships with a sample research dataset so a fresh clone has something to show.
+                Import it into this account, or run a scan to replace it with live research.
+              </div>
+            </div>
+            <ImportButton />
+          </div>
+        </div>
+      ) : (
+        <CompaniesTable rows={rows} />
+      )}
     </div>
   );
 }

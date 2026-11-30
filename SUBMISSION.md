@@ -38,6 +38,25 @@ no `Sample` badge — that badge only ever appears on the bundled `seed/` datase
 To use an AI Gateway model instead of MiniMax, run `npx eve login` and set
 `MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6` in `.env.local`.
 
+### Optional: run it with accounts (Supabase)
+
+Mono runs **without** Supabase — that is the mode above, and it is the one to film. With Supabase
+keys in `.env.local` it also runs as a multi-user product: email-and-password sign-in, Postgres for
+the research, and a private storage bucket for uploaded job listings.
+
+```bash
+# 1. create a project at https://supabase.com
+# 2. SQL → New query → paste supabase/schema.sql → Run
+# 3. Project Settings → API → copy the keys into .env.local
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_ANON_KEY=<anon key>
+SUPABASE_SERVICE_ROLE_KEY=<service role key>
+```
+
+Then `npm run dev` and open `/signup`. Every run, company and contact belongs to the account that
+asked for it — the tables carry `auth.uid() = user_id` row-level security, and the agent writes to
+the database through the service role so a run lands even with no browser open.
+
 ### Checklist for the demo video
 
 The challenge says videos are prioritised, so this is the one part of the entry that cannot be
@@ -53,6 +72,8 @@ automated.
 6. **The evidence** — open a contact's source link and the verification badge's tooltip.
 7. **The export** — download the CSV.
 8. **The run history** — `/runs`, every run with its status and duration.
+9. *(Optional)* **The accounts** — `/signup`, sign in, and the dashboard showing only that
+   account's research.
 
 **Start the run before you record.** A run takes 5–15 minutes because the agents read real pages.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the

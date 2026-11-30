@@ -1,0 +1,556 @@
+{
+  "company": {
+    "id": "diagrid.io",
+    "name": "Diagrid (Diagrid, Inc.)",
+    "website": "https://www.diagrid.io/",
+    "domain": "diagrid.io",
+    "description": "Diagrid, Inc. builds a durable-execution platform for AI agents and workflows built on top of Dapr, the CNCF-graduated open-source distributed application runtime created by its two co-founders. It sells the commercial platform (formerly \"Diagrid Catalyst\", now just \"Diagrid\") plus enterprise support, a hardened Dapr distribution and tooling for running Dapr in production. Its stated mission is \"to make durable execution affordable and ubiquitous.\" The commercial platform supports agent frameworks including LangGraph, Microsoft Agent Framework, Google ADK, AWS Strands, OpenAI Agents SDK and CrewAI, and is deployed via Dedicated Cloud, BYOC, Enterprise Server and a free Cloud tier.",
+    "industry": "Cloud infrastructure software — distributed application runtime (Dapr) and AI agent / workflow infrastructure",
+    "employeeCount": "11–50 per the company's own schema.org markup (numberOfEmployees minValue 11, maxValue 50); third-party estimates put it at ~39–40 worldwide (Revelio Labs, June 2026: Engineering 50%, Sales & Marketing 31%)",
+    "headquarters": "Federal Way, Washington, USA (30300 23rd Avenue Southwest, Federal Way, WA 98023)",
+    "founded": "2021 per the company's own schema.org foundingDate; the About-page milestone timeline and media kit describe the launch as October 2022 (seed closed at the start of 2022)",
+    "funding": "$24.2M total raised, all publicly disclosed in 2022 — $4.2M seed (led by Amplify Partners, early 2022) and $20M Series A (October 2022, led by Norwest Venture Partners with Amplify Partners and Quiet Capital). No later priced round has been publicly confirmed; the media kit lists Third Point Ventures as an investor without a disclosed amount or date.",
+    "products": [
+      "Diagrid (commercial platform, formerly Diagrid Catalyst) — durable and verifiable execution for AI agents, workflows and MCP servers",
+      "Dapr Ops Dashboard (formerly Diagrid Conductor) — free SaaS control plane for running Dapr on Kubernetes: multi-cluster management, best-practice advisor, zero-downtime mTLS cert rotation, automated rollouts",
+      "Diagrid Dapr Dev Dashboard — free open-source local development dashboard for Dapr apps (github.com/diagridio/dev-dashboard)",
+      "Diagrid Dapr Distribution — hardened Dapr distribution for large and air-gapped deployments",
+      "Dapr Support — enterprise support for Dapr (24/7, 1-hour SLA); Dapr Support Pro $99/mo",
+      "Workflow Composer — generate Dapr apps from diagrams",
+      "Dapr University — free durable-execution training",
+      "Dapr Agents — vendor-neutral open-source agent framework (CNCF / Agentic AI Foundation)"
+    ],
+    "techStack": [
+      "Go (Dapr runtime; Dev Dashboard is a Go binary)",
+      "TypeScript / Node.js / React (fullstack product engineering, Dev Dashboard web UI)",
+      "Kubernetes, containers, Docker, Docker Compose, Testcontainers",
+      ".NET Aspire",
+      "gRPC and Protocol Buffers",
+      "Helm / GitOps",
+      "PostgreSQL, MySQL, Redis, SQLite, MongoDB (state stores)",
+      "Pub/Sub brokers: NATS JetStream, Kafka, RabbitMQ, MQTT, Apache Pulsar, Redis Streams, Azure Event Hubs, Azure Service Bus, GCP Pub/Sub, AWS SNS/SQS",
+      "SPIFFE (agent identity), mTLS, OAuth 2.0",
+      "HubSpot (CRM)",
+      "Dapr SDKs: Java, Python, JavaScript, .NET, Go, PHP, Rust, C#"
+    ],
+    "hiringTeam": [
+      "Roshni Hundel — Head of People & Chief of Staff (leads the People & Operations function, owning recruiting, compensation and performance)",
+      "Sam Yang — Chief Executive Officer",
+      "Mark Fussell — Chief Product Officer & Co-founder (Dapr co-creator, maintainer and steering committee member)",
+      "Yaron Schneider — Chief Technology Officer & Co-founder (Dapr co-creator and steering committee member; KEDA co-creator)",
+      "Yael Schirmer — Leading Technical Product Manager",
+      "Casper Nielsen — AI Engineering Team Lead",
+      "Nelson Parente — Dapr Runtime Team Lead",
+      "Joni Collinge — Cloud & Platform Team Lead",
+      "Alice Gibbons — Customer Engineering Team Lead"
+    ],
+    "news": [
+      {
+        "title": "Diagrid Makes Dapr Ops Dashboard Free for Every Kubernetes Team",
+        "url": "https://www.diagrid.io/press/diagrid-dapr-ops-dashboard-free",
+        "date": "2026-09-22"
+      },
+      {
+        "title": "Diagrid Catalyst 2.0 Brings Verifiable, Durable Execution to LangGraph, Microsoft Agent Framework, Google ADK and Other Leading AI Frameworks",
+        "url": "https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution",
+        "date": "2026-07-28"
+      },
+      {
+        "title": "Dapr 1.18 Introduces Verifiable Execution, Bringing Cryptographic Trust to AI Agents and Workflows (InfoQ)",
+        "url": "https://www.infoq.com/news/2026/06/dapr-1-18-cryptographic-ai/",
+        "date": "2026-06-26"
+      },
+      {
+        "title": "Why AI Agent Logs Are Not Enough and How to Get Cryptographic Proof (The Fleet IR) — Yaron Schneider",
+        "url": "https://tfir.io/dapr-1-18-verifiable-execution-ai-agents-yaron-schneider/",
+        "date": "2026-06-22"
+      },
+      {
+        "title": "Diagrid Brings Verifiable Execution for AI Agents and Workflows to Dapr 1.18",
+        "url": "https://www.diagrid.io/press/diagrid-verifiable-execution-dapr-1-18",
+        "date": "2026-06-11"
+      },
+      {
+        "title": "AAIF Community Spotlight: Yaron Schneider – Why Strong Foundations and Standardization Will Define the Era of Agentic AI",
+        "url": "https://aaif.io/blog/why-strong-foundations-will-define-the-era-of-agentic-ai",
+        "date": "2026-06-01"
+      },
+      {
+        "title": "CNCF's Dapr Agents Tackles The Problem Most AI Frameworks Ignore (Forbes)",
+        "url": "https://www.forbes.com/sites/janakirammsv/2026/03/28/cncfs-dapr-agents-tackles-the-problem-most-ai-frameworks-ignore/",
+        "date": "2026-03-28"
+      },
+      {
+        "title": "General Availability of Dapr Agents Delivers Production Reliability for Enterprise AI (CNCF)",
+        "url": "https://www.cncf.io/announcements/2026/03/23/general-availability-of-dapr-agents-delivers-production-reliability-for-enterprise-ai/",
+        "date": "2026-03-23"
+      },
+      {
+        "title": "Diagrid Joins the Agentic AI Foundation as a Gold Member",
+        "url": "https://www.diagrid.io/blog/diagrid-joins-the-agentic-ai-foundation-as-a-gold-member",
+        "date": "2025-12-15"
+      },
+      {
+        "title": "Announcing our funding and the launch of Dapr Ops Dashboard — $20M Series A plus $4.2M seed",
+        "url": "https://www.diagrid.io/blog/diagrid-announcement",
+        "date": "2022-10-12"
+      }
+    ],
+    "jobProfile": {
+      "title": "Developer Advocate",
+      "seniority": "Senior",
+      "department": "Marketing (Developer Experience team)",
+      "location": "Remote India (Bangalore, India)",
+      "remote": true,
+      "employmentType": "Full-time",
+      "responsibilities": [
+        "Grow the Dapr OSS community: drive contributor growth, engagement, and adoption metrics across GitHub, Discord, and other channels.",
+        "Moderate and nurture the ecosystem: actively moderate the Dapr Discord (and future community platforms), answer technical questions, recognize contributors, and foster a welcoming, high-signal environment.",
+        "Create compelling content: write high-quality blog posts for the Dapr blog and Diagrid Catalyst, and produce tutorials, architectural guides, and sample applications showcasing Dapr + AI agents, workflows, state management, service invocation, and more.",
+        "Lead webinars and live sessions: proactively plan and deliver technical webinars, workshops, and live demos on a regular cadence.",
+        "Manage YouTube and video presence: own the Dapr/Diagrid YouTube channel — script, record, edit, and publish videos, demos, and recordings of community events.",
+        "Coordinate events and meetups: help organize and host Dapr Meetups, Dapr Days, conference talks, and community events in the Bay Area and globally (with travel as needed).",
+        "Build Diagrid demos and tools: create sample applications, starters, and reference architectures that demonstrate best practices for Dapr in production and AI agent use cases.",
+        "Gather feedback and influence product: act as the voice of the developer community — surface friction points, feature requests, and success stories to Engineering and Product teams.",
+        "Represent Diagrid publicly: speak at conferences, participate in podcasts, engage on social media (X, LinkedIn, etc.), and be a trusted advocate for Dapr and Diagrid.",
+        "Represent Dapr globally: travel internationally several times a year to speak at and support major conferences and community events (such as KubeCon + CloudNativeCon, Dapr Days, and partner events) and collaborate in person with the global Diagrid team; a valid passport and willingness to obtain necessary travel visas are required."
+      ],
+      "requirements": [
+        "Prior Developer Relations, Developer Advocate, or Community Manager experience.",
+        "5+ years of software engineering experience, with strong hands-on knowledge of distributed systems, cloud-native technologies, Kubernetes, or microservices.",
+        "Deep familiarity with Dapr (or similar projects like Temporal, Camunda, Orkes) and excitement about its future in the AI agent era.",
+        "Love of creating content, with a track record of blogs, videos, talks, or open-source contributions that gained traction.",
+        "Excel at community building — has moderated Discords/Slack, grown OSS projects, or run successful meetup groups.",
+        "Strong communicator who can explain complex topics (stateful workflows, actor models, sidecar architecture, LLM orchestration) clearly and enthusiastically.",
+        "Enjoys shipping code publicly and building demos with Python, Go, TypeScript, or .NET.",
+        "Thrives in a fast-moving startup environment with high ownership and evolving priorities.",
+        "Based in the San Francisco Bay Area (listed as a criterion in the 'You Might Thrive' section, while the role itself is posted as Remote India / Remote Bangalore — likely copy-paste from the parallel San Francisco posting of the same title).",
+        "Availability for a core US overlap window of 8:30 PM to 12:00 AM IST (India team's day typically starts around 12:00 PM IST).",
+        "Nice-to-have: speaking experience at conferences (KubeCon, Microsoft Build, etc.).",
+        "Nice-to-have: experience with AI agents, LangChain/LlamaIndex, or workflow orchestration.",
+        "Nice-to-have: existing relationships in the cloud-native or AI developer communities."
+      ],
+      "skills": [
+        "Dapr",
+        "Kubernetes",
+        "KEDA",
+        "CNCF open-source projects",
+        "Distributed systems",
+        "Cloud-native technologies",
+        "Microservices",
+        "Workflow orchestration",
+        "AI agents",
+        "LLM orchestration",
+        "LangChain",
+        "LlamaIndex",
+        "Temporal",
+        "Camunda",
+        "Orkes",
+        "Python",
+        "Go",
+        "TypeScript",
+        ".NET",
+        "GitHub",
+        "Discord moderation",
+        "Slack community management",
+        "Technical writing / blogging",
+        "YouTube video production",
+        "Webinars and live demos",
+        "Conference speaking",
+        "Developer demos and reference architectures"
+      ],
+      "keywords": [
+        "developer relations",
+        "developer advocacy",
+        "open-source community building",
+        "community growth and contributor engagement",
+        "OSS project stewardship",
+        "developer adoption metrics",
+        "technical content marketing",
+        "developer education and tutorials",
+        "sample applications and reference architectures",
+        "cloud-native ecosystem",
+        "distributed systems",
+        "AI agents and LLM orchestration",
+        "workflow orchestration",
+        "technical speaking and conferences",
+        "video content and live demos",
+        "community moderation",
+        "developer feedback into product",
+        "open standards and APIs"
+      ],
+      "hiringSignals": [
+        "Role sits on the Developer Experience team, which stewards the Dapr open-source project (CNCF graduated) and drives adoption of the commercial platform Diagrid Catalyst (since renamed Diagrid).",
+        "Works closely with Engineering, Product, Marketing, Sales, and the broader open-source maintainer team; Ashby lists the hiring department as Marketing.",
+        "Company founded by the creators of the Dapr and KEDA open-source projects (Mark Fussell and Yaron Schneider), who led user experience, design and development of hyperscale cloud services, serverless platforms and open-source projects at Microsoft.",
+        "Backed by top VC firms, with advisors including Joe Beda (Kubernetes Co-Founder), Matt Klein (Creator of Envoy), Mark Russinovich (CTO, Microsoft Azure), William Morgan (Creator of Linkerd), Seth Vargo (Senior Staff Engineer, Google), Adam Gross (Former CEO, Heroku), Sri Viswanath (Former CTO, Atlassian), Adam Frankl and Roopak Venkatakrishnan.",
+        "Team is distributed across Europe and North America, with an India team whose day starts around 12:00 PM IST; a core US overlap window of 8:30 PM–12:00 AM IST is required.",
+        "Remote-first and flexible work environment; monthly WFH stipend and $1,000 home office setup.",
+        "Requires international travel several times a year, including a valid passport and willingness to obtain travel visas.",
+        "Also offers competitive compensation, company equity, flexible paid time off, comprehensive healthcare for the employee and dependents, choice of hardware, and team events and gatherings.",
+        "Diagrid, Inc. is an Equal Opportunity Employer; employment decided on qualifications, merit and business need.",
+        "Listed as Remote India with a secondary location of Remote Bangalore; applicant location requirement is India (job location address: Bangalore, India)."
+      ],
+      "summary": "Diagrid is hiring a full-time, remote (India/Bangalore) Developer Advocate on the Developer Experience team to be the public face and community heartbeat of the Dapr open-source project and Diagrid's commercial Catalyst platform. The role owns end-to-end community growth, technical content (blogs, tutorials, YouTube), webinars and live demos, events and meetups, plus shipping Dapr and AI-agent sample applications while feeding developer feedback back to Engineering and Product. Note that Diagrid is simultaneously advertising a San Francisco-based 'Developer Advocate', a 'Developer Relations Engineer' and a 'Technology Evangelist', so the same DevRel leadership almost certainly owns all four roles.",
+      "sourceUrl": "https://jobs.ashbyhq.com/diagrid/4b1828b2-2265-4610-8f3c-5c4fcaed0b2c?utm_source=startup.jobs&utm_medium=organic"
+    },
+    "summary": "Diagrid is a founder-led, open-source-rooted infrastructure company in Federal Way, Washington, built by the two co-creators of Dapr (Mark Fussell, CPO & co-founder; Yaron Schneider, CTO & co-founder), which it co-maintains inside the CNCF; Schneider is also a co-founder of KEDA. It has repositioned from \"managed Dapr\" into an AI-agent infrastructure play: the flagship platform now sells durable and cryptographically verifiable execution for AI agents across 10+ frameworks, and in September 2026 it made Dapr Ops Dashboard free for every Kubernetes team to drive adoption. The commercial model is flat, concurrency-based pricing across four deployment models from free Cloud to air-gapped Enterprise Server, sold to large enterprises (FICO, Zeiss, HSBC, Cisco, Prudential, Takeda, IBM Research). Roughly 40 people, globally distributed across North America, Southern/Northern Europe and a new India team being built as of late 2026 — which is why this particular Developer Advocate role is India/Bangalore-based and reports into a US-centred DevEx org. Two important caveats for anyone using this profile: the product has been renamed twice (\"Diagrid Catalyst\" -> \"Diagrid\", \"Diagrid Conductor\" -> \"Dapr Ops Dashboard\"), so job ads and older posts using the old names are not stale listings; and the About page's Leadership section contains NO Developer Relations / Developer Experience leader, so the DevEx team owner for this hire could not be named from public sources and is the one gap in this directory. The only individual @diagrid.io addresses published anywhere are three Dapr open-source committers, recovered from public GitHub commit patches.",
+    "sources": [
+      {
+        "label": "Diagrid — homepage (product overview, pricing model, agent frameworks)",
+        "url": "https://www.diagrid.io/"
+      },
+      {
+        "label": "Diagrid — About (leadership team with names/titles/bios, milestone timeline, investors, company JSON-LD foundingDate/address/employee count/social links)",
+        "url": "https://www.diagrid.io/about"
+      },
+      {
+        "label": "Diagrid — Media Kit (company profile: founded 2022, launch funding $24.2M, boilerplate, leadership)",
+        "url": "www.diagrid.io/media-kit"
+      },
+      {
+        "label": "Diagrid — Careers (culture, benefits, link to Ashby job board)",
+        "url": "https://www.diagrid.io/careers"
+      },
+      {
+        "label": "Diagrid — Press index (news items with dates and third-party coverage links)",
+        "url": "https://www.diagrid.io/press"
+      },
+      {
+        "label": "Diagrid — press release: Catalyst 2.0 (quotes Mark Fussell as CEO and co-founder, Yaron Schneider as CTO; publishes press@diagrid.io)",
+        "url": "https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution"
+      },
+      {
+        "label": "Diagrid — press release: Dapr Ops Dashboard free (Federal Way dateline, Yaron Schneider quote, publishes press@diagrid.io)",
+        "url": "https://www.diagrid.io/press/diagrid-dapr-ops-dashboard-free"
+      },
+      {
+        "label": "Diagrid — press release: Verifiable Execution for Dapr 1.18 (publishes press@diagrid.io)",
+        "url": "https://www.diagrid.io/press/diagrid-verifiable-execution-dapr-1-18"
+      },
+      {
+        "label": "Diagrid — blog: funding announcement ($20M Series A led by Norwest + $4.2M seed led by Amplify, Oct 12 2022)",
+        "url": "https://www.diagrid.io/blog/diagrid-announcement"
+      },
+      {
+        "label": "Diagrid — blog: joins Agentic AI Foundation as Gold Member (Dec 15 2025)",
+        "url": "https://www.diagrid.io/blog/diagrid-joins-the-agentic-ai-foundation-as-a-gold-member"
+      },
+      {
+        "label": "Diagrid — Platform (product features, supported message brokers, agent frameworks, deployment models)",
+        "url": "https://www.diagrid.io/platform"
+      },
+      {
+        "label": "Diagrid — Pricing (Cloud / Dedicated Cloud / BYOC / Enterprise Server tiers, support levels)",
+        "url": "https://www.diagrid.io/pricing"
+      },
+      {
+        "label": "Diagrid — Dev Dashboard product page (state stores: Redis, PostgreSQL, SQLite, MongoDB)",
+        "url": "https://www.diagrid.io/dev-dashboard"
+      },
+      {
+        "label": "Diagrid — Contact (sales/support details)",
+        "url": "https://www.diagrid.io/contact"
+      },
+      {
+        "label": "Diagrid — Terms of Service (legal entity Diagrid, Inc.)",
+        "url": "https://www.diagrid.io/terms-of-service"
+      },
+      {
+        "label": "Diagrid — sitemap.xml (site structure, blog and press URLs)",
+        "url": "https://www.diagrid.io/sitemap.xml"
+      },
+      {
+        "label": "Diagrid — job listing (the role analysed by this run)",
+        "url": "https://jobs.ashbyhq.com/diagrid/4b1828b2-2265-4610-8f3c-5c4fcaed0b2c"
+      },
+      {
+        "label": "Diagrid — Ashby posting API (7 open roles with departments, locations and publish dates; source of the full job description)",
+        "url": "https://api.ashbyhq.com/posting-api/job-board/diagrid"
+      },
+      {
+        "label": "GitHub — dapr/dapr commit 71a3351 (commit patch reads 'From: Joni Collinge <joni@diagrid.io>')",
+        "url": "https://github.com/dapr/dapr/commit/71a3351eca1aab419123f74ede53f13331f3c543"
+      },
+      {
+        "label": "GitHub — dapr/dapr commit 14c3158 (commit patch reads 'From: Cassie Coyle <cassie@diagrid.io>')",
+        "url": "https://github.com/dapr/dapr/commit/14c3158ff621b8a3472bc5433fdd2bcef1bdcd75"
+      },
+      {
+        "label": "GitHub — dapr/dapr commit 14eea71 (commit patch reads 'From: Javier Aliaga <javier@diagrid.io>')",
+        "url": "https://github.com/dapr/dapr/commit/14eea71e81b4dce2d18c0237e25d17c71e3f95b9"
+      },
+      {
+        "label": "GitHub — dapr/dapr commit history (source of the three published @diagrid.io committer addresses)",
+        "url": "https://github.com/dapr/dapr/commits/master"
+      },
+      {
+        "label": "GitHub — dapr organisation people listing (Dapr community maintainers affiliated with Diagrid)",
+        "url": "https://github.com/orgs/dapr/people"
+      },
+      {
+        "label": "GitHub — Mark Fussell profile (worksFor: Diagrid; home location: Seattle)",
+        "url": "https://github.com/msfussell"
+      },
+      {
+        "label": "GitHub — diagridio organisation (Diagrid repositories: dev-dashboard, catalyst-quickstarts, catalyst-tutorials, diagrid-ai, charts)",
+        "url": "https://github.com/diagridio/"
+      },
+      {
+        "label": "GitHub — diagridio/dev-dashboard (Go + TypeScript stack, Apache-2.0)",
+        "url": "https://github.com/diagridio/dev-dashboard"
+      },
+      {
+        "label": "Revelio Labs — Diagrid employee count (39 worldwide as of June 2026; HQ Federal Way; functional mix)",
+        "url": "https://www.reveliolabs.com/companies/diagrid/employees"
+      },
+      {
+        "label": "Open Source Startup Podcast ep.70 — Diagrid founders (raised over $24M from Norwest and Amplify)",
+        "url": "https://ossstartuppodcast.substack.com/p/episode-70-making-distributed-systems"
+      }
+    ],
+    "createdAt": "2026-11-30T16:55:08.066Z",
+    "updatedAt": "2026-11-30T16:55:08.066Z"
+  },
+  "contacts": [
+    {
+      "id": "diagrid.io:roshni",
+      "companyId": "diagrid.io",
+      "name": "Roshni Hundel",
+      "title": "Head of People & Chief of Staff",
+      "email": "roshni@diagrid.io",
+      "department": "People & Operations / Recruiting",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern, confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr (joni@, cassie@, javier@diagrid.io). Name and title read verbatim from https://www.diagrid.io/about: 'Roshni Hundel — Head of People & Chief of Staff', with the bio 'Leads Diagrid's People & Operations function, owning recruiting, compensation, performance, and the full employee lifecycle... As Chief of Staff, Roshni is the connective tissue across Diagrid's org'. Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published on the site.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 90,
+      "relevanceReason": "Owns recruiting for the whole company, so she is the most reliable route to get this application in front of the hiring manager; the job posting names no recruiter or hiring manager, and the About page explicitly puts recruiting under her function.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:yaron",
+      "companyId": "diagrid.io",
+      "name": "Yaron Schneider",
+      "title": "Chief Technology Officer & Co-founder",
+      "email": "yaron@diagrid.io",
+      "department": "Executive — Dapr / KEDA open source",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr. Name, title and bio read verbatim from https://www.diagrid.io/about ('Yaron Schneider — Chief Technology Officer & Co-founder', 'Co-founder, maintainer and steering committee member of Dapr', 'Co-founder, emeritus maintainer of KEDA'). He is quoted by name in press releases as 'co-founder and CTO of Diagrid and chair of the Agentic AI Foundation Workflows Working Group' (https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution). Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published on the site.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 76,
+      "relevanceReason": "Co-creator of Dapr and KEDA and the technical face of the project this role is paid to advocate for; a Developer Advocate whose entire remit is Dapr would plausibly be sponsored by him, and he is the most quotable public spokesperson on Dapr and Diagrid.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:mark",
+      "companyId": "diagrid.io",
+      "name": "Mark Fussell",
+      "title": "Chief Product Officer & Co-founder (quoted as \"CEO and co-founder\" in July 2026 press release)",
+      "email": "mark@diagrid.io",
+      "department": "Executive — Dapr open source / Product",
+      "linkedin": "https://www.linkedin.com/in/mfussell/",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr. Name and title read verbatim from https://www.diagrid.io/about ('Mark Fussell — Chief Product Officer & Co-founder'); the July 2026 press release quotes him as 'Mark Fussell, CEO and co-founder, Diagrid' (https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution), so his title appears to have changed. LinkedIn URL taken verbatim from the site's own schema.org 'sameAs' field. His GitHub profile (github.com/msfussell) lists worksFor Diagrid and home location Seattle. Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published, but differs between the About page and the press release.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 70,
+      "relevanceReason": "Dapr co-creator, steering committee member and Diagrid's product leader; he owns the product surface a Developer Advocate demos, and is a credible escalation point above the DevEx team for a high-visibility community hire.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:nelson",
+      "companyId": "diagrid.io",
+      "name": "Nelson Parente",
+      "title": "Dapr Runtime Team Lead",
+      "email": "nelson@diagrid.io",
+      "department": "Engineering — Dapr runtime / open source",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr. Name and title read verbatim from https://www.diagrid.io/about: 'Nelson Parente — Dapr Runtime Team Lead', bio 'Leads the runtime team, building the Dapr engine behind durable workflows and AI agents in Diagrid, and drives releases of Dapr'. Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published on the site.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 66,
+      "relevanceReason": "Owns the Dapr runtime team and drives Dapr releases — the exact open-source project the role is hired to steward and grow — so he is the engineering counterpart the Developer Advocate would partner with most closely on content, demos and upstream contributions.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:casper",
+      "companyId": "diagrid.io",
+      "name": "Casper Nielsen",
+      "title": "AI Engineering Team Lead",
+      "email": "casper@diagrid.io",
+      "department": "Engineering — AI agents / Dapr Agents",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr. Name and title read verbatim from https://www.diagrid.io/about: 'Casper Nielsen — AI Engineering Team Lead', bio 'Leads Diagrid's agentic AI engineering, shaping Dapr Agents into the production-grade foundation for durable, reliable AI agents'. Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published on the site.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 60,
+      "relevanceReason": "Leads the AI-agent engineering that the role must demo and evangelise (Dapr Agents, AI-agent workflows, sample apps), so he is the most relevant product-side counterpart for the technical content this hire would produce.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:joni",
+      "companyId": "diagrid.io",
+      "name": "Joni Collinge",
+      "title": "Cloud & Platform Team Lead",
+      "email": "joni@diagrid.io",
+      "department": "Engineering — Cloud & Platform",
+      "sourceUrl": "https://github.com/dapr/dapr/commit/71a3351eca1aab419123f74ede53f13331f3c543",
+      "sourceNote": "Address read VERBATIM from a public GitHub commit patch on the dapr/dapr repository: 'From: Joni Collinge <joni@diagrid.io>'. Title read verbatim from https://www.diagrid.io/about: 'Joni Collinge — Cloud & Platform Team Lead', bio 'Engineering lead for the team responsible for building and operating Diagrid, the enterprise-grade platform for running secure, resilient distributed applications and agentic workflows'. Title caveat: exact title IS published on the site.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 58,
+      "relevanceReason": "One of only three people with a publicly published @diagrid.io address, and an engineering lead who actively commits to the Dapr runtime this role represents — a credible warm route into the Dapr and DevEx organisation, though she runs platform engineering rather than DevRel.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:yael",
+      "companyId": "diagrid.io",
+      "name": "Yael Schirmer",
+      "title": "Leading Technical Product Manager",
+      "email": "yael@diagrid.io",
+      "department": "Product",
+      "sourceUrl": "https://www.diagrid.io/about",
+      "sourceNote": "DERIVED address — no public page states this mailbox. Derived from the 'firstname@diagrid.io' pattern confirmed by three addresses read verbatim off public GitHub commit patches in dapr/dapr. Name and title read verbatim from https://www.diagrid.io/about: 'Yael Schirmer — Leading Technical Product Manager', bio 'Drives product delivery for Diagrid, the enterprise platform for durable workflows and AI agents'. Treat the address as unconfirmed until Diagrid confirms it. Title caveat: the exact title IS published on the site.",
+      "verification": "likely",
+      "confidence": 0.55,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 55,
+      "relevanceReason": "The role is explicitly expected to 'gather feedback and influence product' by surfacing community friction to Engineering and Product, so the leading TPM is a named cross-functional stakeholder in the job description and a likely panel member.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:javier",
+      "companyId": "diagrid.io",
+      "name": "Javier Aliaga",
+      "title": "Dapr open-source contributor at Diagrid (exact title not published publicly)",
+      "email": "javier@diagrid.io",
+      "department": "Engineering — Dapr open source",
+      "sourceUrl": "https://github.com/dapr/dapr/commit/14eea71e81b4dce2d18c0237e25d17c71e3f95b9",
+      "sourceNote": "Address read VERBATIM from a public GitHub commit patch on the dapr/dapr repository: 'From: Javier Aliaga <javier@diagrid.io>'. Diagrid affiliation established by the @diagrid.io address on the Dapr runtime repo itself. Title caveat: exact title not published on any page found.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 48,
+      "relevanceReason": "One of only three published @diagrid.io addresses and an active committer on the Dapr runtime the role must advocate for, so a genuine peer in the Dapr maintainer community who could route the application toward the DevRel team.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:cassie",
+      "companyId": "diagrid.io",
+      "name": "Cassie Coyle",
+      "title": "Dapr open-source contributor at Diagrid (exact title not published publicly)",
+      "email": "cassie@diagrid.io",
+      "department": "Engineering — Dapr open source",
+      "sourceUrl": "https://github.com/dapr/dapr/commit/14c3158ff621b8a3472bc5433fdd2bcef1bdcd75",
+      "sourceNote": "Address read VERBATIM from a public GitHub commit patch on the dapr/dapr repository: 'From: Cassie Coyle <cassie@diagrid.io>'. Diagrid affiliation established by the @diagrid.io address on the Dapr runtime repo itself. Title caveat: exact title not published on any page found.",
+      "verification": "verified",
+      "confidence": 0.95,
+      "signals": [
+        "syntax-valid",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 46,
+      "relevanceReason": "One of only three published @diagrid.io addresses and a regular committer on the Dapr runtime repo, placing her in the Dapr community circle this role is hired to grow — a useful warm route even though her exact role is not published.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:press",
+      "companyId": "diagrid.io",
+      "name": "Diagrid Press Team (shared mailbox — not an individual)",
+      "title": "Press and communications mailbox (shared team address)",
+      "email": "press@diagrid.io",
+      "department": "Marketing / Communications",
+      "sourceUrl": "https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution",
+      "sourceNote": "TEAM ADDRESS, not an individual. Read verbatim from the contact block of multiple public press releases, e.g. https://www.diagrid.io/press/catalyst-2-0-durable-verifiable-execution, https://www.diagrid.io/press/diagrid-dapr-ops-dashboard-free and https://www.diagrid.io/press/diagrid-verifiable-execution-dapr-1-18, all of which publish press@diagrid.io. It is the media-contact route into the company and the team most likely to answer a question about who runs Developer Relations.",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 25,
+      "relevanceReason": "A shared media-contact inbox rather than a person, and Diagrid's site publishes no hiring or recruiting address, so this is the only publicly reachable Diagrid mailbox that can answer 'who runs Developer Relations' — but it is not a route into the hiring decision.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    },
+    {
+      "id": "diagrid.io:legal",
+      "companyId": "diagrid.io",
+      "name": "Diagrid Legal Team (shared mailbox — not an individual)",
+      "title": "Legal team mailbox (shared team address)",
+      "email": "legal@diagrid.io",
+      "department": "Legal",
+      "sourceUrl": "https://www.diagrid.io/terms-of-service",
+      "sourceNote": "TEAM ADDRESS, not an individual. Read verbatim from the legal pages of the Diagrid site (privacy policy / terms of service), which publish legal@diagrid.io as the company legal contact.",
+      "verification": "role",
+      "confidence": 0.6,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "mx",
+        "public-page",
+        "pattern"
+      ],
+      "pocRelevant": false,
+      "relevanceScore": 8,
+      "relevanceReason": "A shared legal inbox with no connection to hiring or to the Developer Experience remit, so it is not a usable route for this role.",
+      "discoveredAt": "2026-11-30T16:55:08.066Z"
+    }
+  ]
+}

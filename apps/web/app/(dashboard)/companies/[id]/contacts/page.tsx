@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ContactsTable } from "@/components/ContactsTable";
-import { readCompany } from "@/lib/mono/store";
+import { readCompany } from "@/lib/mono/repository";
 
 export const dynamic = "force-dynamic";
 
@@ -11,7 +11,7 @@ export default async function CompanyContactsPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const record = readCompany(id);
+  const record = await readCompany(id);
   if (!record) notFound();
 
   const { company, contacts } = record;

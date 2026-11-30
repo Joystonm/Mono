@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { continueAgentSession } from "@/lib/mono/agent";
-import { readRun, writeRun } from "@/lib/mono/store";
+import { readRun, writeRun } from "@/lib/mono/repository";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -14,7 +14,7 @@ export async function POST(
   { params }: { params: Promise<{ runId: string }> },
 ) {
   const { runId } = await params;
-  const run = readRun(runId);
+  const run = await readRun(runId);
   if (!run) {
     return NextResponse.json({ error: `No run found with id ${runId}.` }, { status: 404 });
   }
@@ -34,6 +34,6 @@ export async function POST(
     return NextResponse.json({ error: result.error }, { status: 502 });
   }
 
-  writeRun({ ...run, updatedAt: new Date().toISOString() });
+  await writeRun({ ...run, updatedAt: new Date().toISOString() });
   return NextResponse.json({ ok: true, runId });
 }

@@ -9,6 +9,12 @@ public web, extract email addresses, verify them against independent signals, an
 to disk. The product replays no fixtures: the only records that are not research output are the two
 clearly-labelled sample companies in `seed/`, and a live run replaces them.
 
+Mono runs in **two modes**. With no Supabase keys it is entirely local — the research is JSON on
+disk, there is no sign-in, and a fresh clone runs with `npm install && npm run dev`. With
+Supabase keys it becomes a multi-user app: email-and-password accounts, Postgres for the research,
+and a private Storage bucket for uploaded job listings. Every page reads through one facade, so the
+two modes look and behave the same.
+
 ```
 job listing URL ─┐
                  ├─► eve agent ─► job-analyst ─► company-researcher ─► contact-scout ─► poc-ranker ─► data/*.json ─► dashboard
@@ -132,8 +138,9 @@ source of every claim one click away.
 - **[eve](https://eve.dev) v1.6** — agent orchestration, subagents, skills, tools.
 - **Next.js 16 + React 19** — the dashboard (`apps/web`).
 - **AI SDK v7** with an OpenAI-compatible provider — MiniMax by default, any gateway model via env.
+- **Supabase** (optional) — Auth, Postgres and private Storage; off by default, on when the keys are set.
 - **Zod v4** — tool argument schemas.
-- **TypeScript 5.9**, shared type-only contract in `packages/mono-core`.
+- **TypeScript 5.9**, shared types and the Postgres row mapping in `packages/mono-core`.
 
 ### Layout
 
@@ -146,12 +153,14 @@ mono/
 │  ├─ tools/                 # fetch_page, search_web, company_facts, crawl_company,
 │  │                         # verify_email, save_research, record_progress, list_saved_companies
 │  ├─ subagents/             # job-analyst, company-researcher, contact-scout, poc-ranker
-│  └─ lib/                   # http, search, dns, verify, store, model
+│  └─ lib/                   # http, search, dns, verify, store, supabase, model
 ├─ apps/web/                 # the dashboard
 │  ├─ app/                   # pages + API routes
 │  ├─ components/            # UI
-│  └─ lib/mono/              # store, filter, csv, agent client
-├─ packages/mono-core/src/   # shared types (type-only, no runtime coupling)
+│  ├─ lib/mono/              # repository (the one way in), db, store, filter, csv, agent client
+│  └─ lib/supabase/          # clients: browser, server, admin, storage, mode
+├─ packages/mono-core/src/   # shared types and the Postgres row mapping
+├─ supabase/schema.sql       # tables, RLS policies, storage bucket
 ├─ seed/                     # bundled sample dataset (clearly labelled in the UI)
 └─ data/                     # research output (JSON, git-ignored except .gitkeep)
 ```
@@ -284,11 +293,70 @@ BRAVE_API_KEY=…
 
 ---
 
+## Accounts, database and storage (Supabase)
+
+Supabase is **optional**. Leave the keys out and Mono stays local: no sign-in, no database, no
+setup. Add them and Mono becomes a multi-user product.
+
+### 1. Create a project
+
+At [supabase.com](https://supabase.com) → **New project**. Then **Project Settings → API** for the
+keys, and **Project Settings → Auth → Sign In / Providers → Email** → enable **Email**.
+
+### 2. Run the schema
+
+Open **SQL → New query**, paste `supabase/schema.sql` and run it. It creates three tables
+(`runs`, `companies`, `contacts`), the row-level security policies that keep every row private to
+the account that asked for the research, an `updated_at` trigger, and the private `mono-files`
+storage bucket. It is idempotent — running it twice changes nothing.
+
+### 3. Fill in the keys
+
+```bash
+# .env.local
+SUPABASE_URL=https://<project>.supabase.co
+SUPABASE_ANON_KEY=<anon key>
+SUPABASE_SERVICE_ROLE_KEY=<service role key>   # server only — never ship this to a browser
+SUPABASE_BUCKET=mono-files
+```
+
+### 4. Run it
+
+```bash
+npm run dev
+```
+
+Open <http://localhost:3000>, **Create an account**, and Mono is yours alone: every run, company
+and contact belongs to the account that asked for it.
+
+### What changes in Supabase mode
+
+| | Local mode | Supabase mode |
+| --- | --- | --- |
+| Sign-in | none | email + password, cookie session (`/login`, `/signup`) |
+| Research store | JSON under `data/` | Postgres, one row per company / contact / run |
+| Row ownership | — | `auth.uid() = user_id`, enforced by RLS |
+| Agent writes | `data/*.json` | the same files **and** the database (service role) |
+| Job listing | a URL | a URL, or an uploaded `.txt` / `.md` / `.html` file |
+| Watchdog | the runs on disk | every active run, across accounts |
+| Sample dataset | shown from `seed/` | imported on request — **Import the bundled research** |
+
+Uploads go to a **private** bucket: the dashboard mints a signed URL and hands that to
+the agent, so an uploaded listing is never a public file — the link is readable by one run and
+expires the next day. The agent writes to Postgres itself, through the service role, so a run lands
+even when nobody is watching the dashboard — ownership is taken from the run, never guessed.
+
+The service-role key is a secret: it belongs in `.env.local` and on the server, never in a
+client component and never in the repository.
+
+---
+
 ## HTTP API
 
 | Method | Route | Purpose |
 | --- | --- | --- |
-| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }`. Returns `{ runId, sessionId }`. |
+| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ runId, sessionId }`. |
+| `POST` | `/api/job-listings` | Upload a listing. Multipart `file`; returns `{ path }`. |
 | `GET` | `/api/runs/:runId` | Run status and pipeline timeline. |
 | `POST` | `/api/runs/:runId/continue` | Send a follow-up message to a running session. |
 | `GET` | `/api/companies` | All saved companies. |
@@ -296,6 +364,8 @@ BRAVE_API_KEY=…
 | `GET` | `/api/companies/:id/contacts` | One company's contacts. |
 | `GET` | `/api/companies/:id/export` | That company's contacts as CSV. |
 | `GET` | `/api/contacts` | Every contact. Supports `q`, `department`, `verification`, `poc`, `company`, and `format=csv`. |
+| `POST` | `/api/import` | Copy the bundled research into the signed-in account (Supabase mode). |
+| `POST` | `/api/auth/signout` | Sign out. |
 
 ---
 
