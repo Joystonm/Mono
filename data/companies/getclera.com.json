@@ -1,0 +1,220 @@
+{
+  "company": {
+    "id": "getclera.com",
+    "name": "Clera",
+    "website": "https://www.getclera.com/",
+    "domain": "getclera.com",
+    "description": "Clera builds an AI agent platform for recruiting and HR. The careers page describes the product as \"match scoring, the agents that talk to candidates, talent search, and evals for every prompt in production\" — i.e. agents that speak with job candidates over messaging and voice, plus matching, talent search and prompt evaluation tooling. The company is very small and deliberately so: getclera.com/careers says \"Together, in one house in San Francisco. There are a dozen of us.\", with open roles \"in AI, engineering and product\". Note: the run was stopped early on request, so no headcount/funding detail beyond the company's own wording could be confirmed, and no individual employee email addresses were verified.",
+    "industry": "AI / HR tech — recruiting software and AI agent platform",
+    "employeeCount": "Roughly a dozen employees — getclera.com/careers states \"There are a dozen of us.\"",
+    "headquarters": "San Francisco, California, United States",
+    "products": [
+      "AI agent platform for recruiting",
+      "Candidate-facing messaging and voice agents",
+      "Match scoring",
+      "Talent search",
+      "Evals for every prompt in production"
+    ],
+    "techStack": [
+      "TypeScript",
+      "Python",
+      "Claude",
+      "Codex"
+    ],
+    "hiringTeam": [
+      "Sebastian Scott — Co-Founder & CEO",
+      "Alexander Farr — Co-Founder & COO",
+      "Daniel Wintermeyer — Co-Founder & CTO"
+    ],
+    "jobProfile": {
+      "title": "Developer Relations",
+      "seniority": "Senior (inferred — the posting carries no explicit level label; inferred from the $130,000–$180,000 base band, the \"shipped agent projects\" and \"lead integrations\" requirements, and the absence of any people-management scope)",
+      "department": "Engineering",
+      "location": "San Francisco, California, United States",
+      "remote": false,
+      "employmentType": "Full-time",
+      "responsibilities": [
+        "Connect an AI agent platform with the broader developer community: build practical examples, create learning resources, and turn developer feedback into product insights",
+        "Build and demo agents across messaging and voice platforms, then publish them as cookbooks, templates, and example repositories",
+        "Write documentation, quickstarts, and tutorials that help developers get started and succeed",
+        "Lead integrations and partner engineering with AI development frameworks and cloud platforms",
+        "Grow the developer community through Discord, GitHub, office hours, hackathons, workshops, and contests",
+        "Represent the product at meetups and hackathons, share work on social media, and relay developer feedback to the product team"
+      ],
+      "requirements": [
+        "Hands-on coding experience in TypeScript or Python, including shipped agent projects using Claude, Codex, or similar AI platforms",
+        "Experience building and demonstrating agents across multiple messaging platforms or voice",
+        "A track record of writing documentation, tutorials, or talks used by other developers, and shipping cookbooks, templates, or example repositories",
+        "Regular use of AI tools and models, plus active engagement with developer communities through channels such as Discord, GitHub, office hours, or hackathons",
+        "Experience with integrations, partnerships, open-source maintenance, or Developer Relations is a plus"
+      ],
+      "skills": [
+        "TypeScript",
+        "Python",
+        "AI agent development",
+        "Claude",
+        "Codex",
+        "LLM/AI platforms",
+        "Messaging platforms",
+        "Voice agents",
+        "AI development frameworks",
+        "Cloud platforms",
+        "Developer documentation",
+        "Quickstarts and tutorials",
+        "Cookbooks, templates and example repositories",
+        "Discord and GitHub community management",
+        "Office hours, hackathons, workshops and meetups",
+        "Integrations and partner engineering",
+        "Open-source maintenance",
+        "Technical talks and social media",
+        "Product feedback relay"
+      ],
+      "keywords": [
+        "developer relations",
+        "developer advocacy",
+        "developer experience",
+        "developer community building",
+        "developer education and enablement",
+        "technical writing and documentation",
+        "quickstarts, tutorials, cookbooks and sample code",
+        "AI agents and agentic AI",
+        "LLM platforms (Claude, Codex)",
+        "messaging and voice agents",
+        "platform integrations and SDKs",
+        "ecosystem and partner engineering (AI frameworks, cloud)",
+        "open source",
+        "hackathons, workshops, meetups and office hours",
+        "product feedback loop / developer-to-product insights",
+        "API and developer tooling",
+        "community events, contests and social evangelism",
+        "startup developer go-to-market"
+      ],
+      "hiringSignals": [
+        "Clera's own role on Clera's Ashby job board (posting ID 84288bc3-684f-46da-a183-fd883a6d5538); Ashby JSON-LD names hiring organization Clera, sameAs https://www.getclera.com/, datePosted 2026-11-25",
+        "Ashby posting metadata: departmentName = Engineering, locationName = San Francisco, workplaceType = OnSite, employmentType = FullTime, no secondary locations",
+        "Written as 'a Developer Relations team member' — Clera is staffing a Developer Relations function/team rather than opening a one-off position",
+        "Base salary $130,000–$180,000 annually; 'Visa sponsorship is not available', so the hire must be US-based",
+        "The posting names no hiring manager, no reporting line and no team size — those details have to be sourced from the company",
+        "Company context (getclera.com/careers): 'Together, in one house in San Francisco. There are a dozen of us.' — roughly a dozen-person team in a single San Francisco house; open roles are 'in AI, engineering and product'",
+        "Leadership (getclera.com): Sebastian Scott (Co-Founder & CEO), Alexander Farr (Co-Founder & COO), Daniel Wintermeyer (Co-Founder & CTO); public contact hello@getclera.com — no DevRel-specific hiring manager is named anywhere in the posting",
+        "Product context (getclera.com/careers): 'match scoring, the agents that talk to candidates, talent search, and evals for every prompt in production'",
+        "Board-level signal (not from this listing): Clera's Ashby board carries a second 'Developer Relations' opening (Palo Alto, Remote, posted 2026-11-26) under the same org and team id, plus a broad set of AI/engineering/product and go-to-market roles, indicating an active, wide hiring push",
+        "Hiring process: applications are collected through the Ashby board; no recruiter or hiring-contact address is published on the company site"
+      ],
+      "summary": "Clera (getclera.com) is hiring a hands-on Developer Relations engineer to connect its AI agent platform — agents that talk to candidates over messaging and voice — with the developer community, by building and demoing agents, writing docs/quickstarts/cookbooks, leading AI-framework and cloud integrations, and running community programmes (Discord, GitHub, office hours, hackathons), for $130K–$180K base, on-site in San Francisco with no visa sponsorship. Caveat: the posting carries no explicit level label (no 'Senior'/'Mid' in the title or body) and names no hiring manager, reporting line or team size, so 'Senior' is an inference from the $130–180K band, the 'shipped agent projects'/'track record'/'lead integrations' requirements and the absence of any people-management scope; company-level team size and founder names come from getclera.com, not from the listing itself.",
+      "sourceUrl": "https://jobs.ashbyhq.com/clera/84288bc3-684f-46da-a183-fd883a6d5538"
+    },
+    "summary": "Clera is a roughly dozen-person San Francisco startup building an AI agent platform for recruiting — agents that talk to candidates over messaging and voice, plus match scoring, talent search and prompt evals. It is hiring a hands-on Developer Relations engineer (Engineering, on-site San Francisco, $130–180K, no visa sponsorship), written as \"a Developer Relations team member\", which indicates the company is standing up a DevRel function rather than backfilling one. With a team of roughly a dozen, the three co-founders are almost certainly the hiring decision makers; the CTO is the closest match to this technical, agent-building, integration-heavy role, followed by the CEO and the COO. Only one address is published by the company itself (hello@getclera.com, a shared mailbox); the founder email addresses in this run were derived rather than observed and were deliberately left unverified because the run was stopped before verification. Funding and year founded were not confirmed.",
+    "sources": [
+      {
+        "label": "Developer Relations job listing (Ashby board) — role, department, location, salary, requirements",
+        "url": "https://jobs.ashbyhq.com/clera/84288bc3-684f-46da-a183-fd883a6d5538"
+      },
+      {
+        "label": "Clera careers page — team size (\"a dozen of us\"), product description, open roles",
+        "url": "https://www.getclera.com/careers"
+      },
+      {
+        "label": "Clera homepage — founders and leadership names, public contact hello@getclera.com",
+        "url": "https://www.getclera.com/"
+      },
+      {
+        "label": "Clera job board — additional open roles including a second Developer Relations posting",
+        "url": "https://jobs.ashbyhq.com/clera"
+      }
+    ],
+    "createdAt": "2026-11-30T19:48:53.066Z",
+    "updatedAt": "2026-11-30T19:48:53.066Z"
+  },
+  "contacts": [
+    {
+      "id": "getclera.com:daniel",
+      "companyId": "getclera.com",
+      "name": "Daniel Wintermeyer",
+      "title": "Co-Founder & CTO",
+      "email": "daniel@getclera.com",
+      "department": "Engineering / Leadership",
+      "location": "San Francisco, California, United States",
+      "sourceUrl": "https://www.getclera.com/",
+      "sourceNote": "DERIVED address — no public page states this mailbox and the run was stopped before verification could run, so the address is unconfirmed. Assumed from a 'firstname@getclera.com' pattern (the only published company address is the shared hello@getclera.com). Name and title read verbatim from the company homepage (getclera.com): 'Daniel Wintermeyer — Co-Founder & CTO'. Treat as unconfirmed until Clera confirms it.",
+      "verification": "unverified",
+      "confidence": 0.3,
+      "signals": [
+        "syntax-valid",
+        "derived-address",
+        "not-verified-run-stopped-early"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 72,
+      "relevanceReason": "As CTO of a roughly dozen-person company, he is the most likely technical decision maker for an engineering-department DevRel hire whose remit is building and demoing agents, shipping cookbooks and leading AI-framework and cloud integrations; the posting names no hiring manager, so the CTO is the natural owner of this scope.",
+      "discoveredAt": "2026-11-30T19:48:53.066Z"
+    },
+    {
+      "id": "getclera.com:sebastian",
+      "companyId": "getclera.com",
+      "name": "Sebastian Scott",
+      "title": "Co-Founder & CEO",
+      "email": "sebastian@getclera.com",
+      "department": "Executive / Leadership",
+      "location": "San Francisco, California, United States",
+      "sourceUrl": "https://www.getclera.com/",
+      "sourceNote": "DERIVED address — no public page states this mailbox and the run was stopped before verification could run, so the address is unconfirmed. Assumed from a 'firstname@getclera.com' pattern (the only published company address is the shared hello@getclera.com). Name and title read verbatim from the company homepage (getclera.com): 'Sebastian Scott — Co-Founder & CEO'. Treat as unconfirmed until Clera confirms it.",
+      "verification": "unverified",
+      "confidence": 0.3,
+      "signals": [
+        "syntax-valid",
+        "derived-address",
+        "not-verified-run-stopped-early"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 66,
+      "relevanceReason": "CEO of a company of roughly a dozen people, where postings are described as 'a Developer Relations team member' — a new function being stood up — so the CEO is very likely to sponsor or approve the first hire in it and to sign off on a $130K–$180K package.",
+      "discoveredAt": "2026-11-30T19:48:53.066Z"
+    },
+    {
+      "id": "getclera.com:alexander",
+      "companyId": "getclera.com",
+      "name": "Alexander Farr",
+      "title": "Co-Founder & COO",
+      "email": "alexander@getclera.com",
+      "department": "Operations / Leadership",
+      "location": "San Francisco, California, United States",
+      "sourceUrl": "https://www.getclera.com/",
+      "sourceNote": "DERIVED address — no public page states this mailbox and the run was stopped before verification could run, so the address is unconfirmed. Assumed from a 'firstname@getclera.com' pattern (the only published company address is the shared hello@getclera.com). Name and title read verbatim from the company homepage (getclera.com): 'Alexander Farr — Co-Founder & COO'. Treat as unconfirmed until Clera confirms it.",
+      "verification": "unverified",
+      "confidence": 0.3,
+      "signals": [
+        "syntax-valid",
+        "derived-address",
+        "not-verified-run-stopped-early"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 58,
+      "relevanceReason": "As COO of a company with no named recruiter and roughly a dozen employees, he is the most plausible owner of recruiting and hiring logistics and a realistic route to be routed to the DevRel hiring manager.",
+      "discoveredAt": "2026-11-30T19:48:53.066Z"
+    },
+    {
+      "id": "getclera.com:hello",
+      "companyId": "getclera.com",
+      "name": "Clera General Contact (shared mailbox — not an individual)",
+      "title": "General company contact mailbox (shared team address)",
+      "email": "hello@getclera.com",
+      "department": "Company / Recruiting",
+      "location": "San Francisco, California, United States",
+      "sourceUrl": "https://www.getclera.com/",
+      "sourceNote": "TEAM ADDRESS, not an individual. Published on the company homepage (getclera.com) as the public contact address. It is the only email address Clera publishes anywhere, and the site publishes no jobs@/hiring@/recruiting@ address, so this shared inbox is the only public route to the founders and the hiring decision. Verification was not re-run because the run was stopped on request; treat as an unverified observation of a published shared mailbox.",
+      "verification": "role",
+      "confidence": 0.5,
+      "signals": [
+        "syntax-valid",
+        "role-mailbox",
+        "public-page",
+        "not-verified-run-stopped-early"
+      ],
+      "pocRelevant": true,
+      "relevanceScore": 45,
+      "relevanceReason": "A shared inbox rather than a decision maker, but with no recruiter or hiring address published it is the only published route into a company of roughly a dozen people, and a request there can be directed to whoever is hiring for Developer Relations.",
+      "discoveredAt": "2026-11-30T19:48:53.066Z"
+    }
+  ]
+}

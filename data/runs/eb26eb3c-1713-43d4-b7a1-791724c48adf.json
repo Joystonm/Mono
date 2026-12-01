@@ -1,0 +1,58 @@
+{
+  "id": "eb26eb3c-1713-43d4-b7a1-791724c48adf",
+  "jobUrl": "https://jobs.ashbyhq.com/clera/84288bc3-684f-46da-a183-fd883a6d5538",
+  "companyUrl": "https://www.getclera.com/",
+  "status": "completed",
+  "createdAt": "2026-11-30T19:40:14.775Z",
+  "updatedAt": "2026-11-30T19:48:53.077Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-11-30T19:40:14.775Z",
+      "note": "Queued for the eve research pipeline"
+    },
+    {
+      "label": "Run started",
+      "note": "Loading pipeline; analysing job + researching company",
+      "at": "2026-11-30T19:40:20.767Z"
+    },
+    {
+      "label": "Job analysis started",
+      "note": "Analysing Ashby listing 84288bc3 for Clera",
+      "at": "2026-11-30T19:40:26.316Z"
+    },
+    {
+      "label": "Company research started",
+      "note": "Researching getclera.com",
+      "at": "2026-11-30T19:40:26.334Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Developer Relations (Engineering), San Francisco on-site, $130-180K",
+      "at": "2026-11-30T19:42:12.643Z"
+    },
+    {
+      "label": "Contact discovery started",
+      "note": "Scouting getclera.com for DevRel-relevant people",
+      "at": "2026-11-30T19:42:15.562Z"
+    },
+    {
+      "label": "Discovery stopped on request",
+      "note": "Ranking and saving with confirmed data only",
+      "at": "2026-11-30T19:48:30.815Z"
+    },
+    {
+      "label": "Ranking complete",
+      "note": "4 entries ranked (3 founders + 1 team mailbox); saving",
+      "at": "2026-11-30T19:48:53.055Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "4 contacts for Clera",
+      "at": "2026-11-30T19:48:53.077Z"
+    }
+  ],
+  "sessionId": "wrun_01M8PZHSKT76XEWN0PZGZN92WV",
+  "companyId": "getclera.com",
+  "companyName": "Clera"
+}

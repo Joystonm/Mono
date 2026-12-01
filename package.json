@@ -9,12 +9,12 @@
     "node": ">=24"
   },
   "scripts": {
-    "dev": "next dev apps/web",
-    "dev:agent": "node --env-file-if-exists=.env.local ./node_modules/eve/bin/eve.js dev",
-    "build": "eve build && next build apps/web",
-    "start": "next start apps/web",
+    "dev": "node scripts/node24.mjs next dev apps/web",
+    "dev:agent": "node scripts/node24.mjs eve dev",
+    "build": "node scripts/node24.mjs eve build && node scripts/node24.mjs next build apps/web",
+    "start": "node scripts/node24.mjs next start apps/web",
     "typecheck": "tsc --noEmit",
-    "eve:info": "eve info --json",
+    "eve:info": "node scripts/node24.mjs eve info --json",
     "smoke": "node --experimental-strip-types --import ./scripts/register.mjs scripts/research-smoke.ts"
   },
   "dependencies": {

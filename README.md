@@ -215,6 +215,11 @@ eve rejects a request body carrying a field it does not know.
 
 **Requires Node ≥ 24** (eve's requirement).
 
+If the machine's default node is older, the npm scripts find a Node 24 by themselves: `npm run
+dev` prints the one it picked and runs everything under it. It looks in `MONO_NODE24`, in
+`~/.local/node24`, and in the nvm-windows, fnm, nvm and Volta directories. Point `MONO_NODE24` at a
+node 24 executable if it cannot find one.
+
 ```bash
 npm install
 ```
