@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { VerificationStatus } from "@mono/types";
+import { authorize } from "@/lib/auth/user";
 import { departmentsOf, filterContacts } from "@/lib/mono/filter";
 import { directoryToCsv } from "@/lib/mono/csv";
 import { listCompanies } from "@/lib/mono/repository";
@@ -9,6 +10,9 @@ export const dynamic = "force-dynamic";
 
 /** Every contact Mono knows about, across all saved companies. */
 export async function GET(request: Request) {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   const url = new URL(request.url);
   const verification = (url.searchParams.get("verification") ?? "all") as VerificationStatus | "all";
   const companyId = url.searchParams.get("company") ?? undefined;

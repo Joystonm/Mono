@@ -1,5 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
+import { SESSION_COOKIE } from "@/lib/auth/cookie";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/mode";
 
 /**
@@ -13,8 +14,11 @@ import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supaba
  * 2. Keeps unauthenticated visitors out of the dashboard and out of the
  *    agent's own routes.
  *
- * With no Supabase keys configured Mono is a local, single-user app and
- * this file does nothing at all.
+ * Without a Supabase project Mono signs people in itself, and the session
+ * cookie is signed with a secret kept on disk — which the Edge runtime
+ * cannot read. So in that mode the gate only does what it can: it sends a
+ * visitor who already holds a session away from the sign-in pages. The
+ * dashboard itself checks the session properly, in the layout.
  */
 
 /** Pages a signed-out visitor may see. */
@@ -32,10 +36,21 @@ function isAsset(pathname: string): boolean {
 }
 
 export default async function proxy(request: NextRequest) {
-  if (!isSupabaseConfigured()) return NextResponse.next({ request });
-
   const { pathname } = request.nextUrl;
   if (isAsset(pathname)) return NextResponse.next({ request });
+
+  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
+
+  if (!isSupabaseConfigured()) {
+    const signedIn = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+    if (signedIn && isPublic) {
+      const url = request.nextUrl.clone();
+      url.pathname = "/";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+    return NextResponse.next({ request });
+  }
 
   let response = NextResponse.next({ request });
 
@@ -62,8 +77,6 @@ export default async function proxy(request: NextRequest) {
   const {
     data: { user },
   } = await supabase.auth.getUser();
-
-  const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   if (!user && !isPublic) {
     const url = request.nextUrl.clone();

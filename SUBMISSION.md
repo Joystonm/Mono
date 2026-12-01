@@ -31,18 +31,20 @@ cp .env.example .env.local
 npm run dev
 ```
 
-Open <http://localhost:3000>, paste a **real** job listing and company website, press
-**Run research**. The four agents work through it and the company appears under **Companies** with
-no `Sample` badge — that badge only ever appears on the bundled `seed/` dataset.
+Open <http://localhost:3000>, **Create an account** — an email and a password, no third-party setup
+— then paste a **real** job listing and company website and press **Run research**. The four agents
+work through it and the company appears under **Companies** with no `Sample` badge — that badge only
+ever appears on the bundled `seed/` dataset.
 
 To use an AI Gateway model instead of MiniMax, run `npx eve login` and set
 `MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6` in `.env.local`.
 
-### Optional: run it with accounts (Supabase)
+### Optional: run it with a database (Supabase)
 
-Mono runs **without** Supabase — that is the mode above, and it is the one to film. With Supabase
-keys in `.env.local` it also runs as a multi-user product: email-and-password sign-in, Postgres for
-the research, and a private storage bucket for uploaded job listings.
+Mono runs **without** Supabase — that is the mode above, and it is the one to film: the accounts
+are its own (scrypt hashes in `data/accounts.json`, an HMAC-signed session cookie) and the research
+is JSON on disk. With Supabase keys in `.env.local` it also runs as a multi-user product backed by
+Postgres, with a private storage bucket for uploaded job listings.
 
 ```bash
 # 1. create a project at https://supabase.com
@@ -56,6 +58,14 @@ SUPABASE_SERVICE_ROLE_KEY=<service role key>
 Then `npm run dev` and open `/signup`. Every run, company and contact belongs to the account that
 asked for it — the tables carry `auth.uid() = user_id` row-level security, and the agent writes to
 the database through the service role so a run lands even with no browser open.
+
+### Accounts in the demo
+
+Mono always has accounts. Without Supabase they are its own — a scrypt password hash, a signed
+`httpOnly` session cookie, and a directory per account under `data/accounts/<id>/`. Sign-up is
+therefore part of the flow worth filming: `/signup` → the dashboard → **Sign out** in the sidebar →
+back to `/login`. It takes about fifteen seconds and it shows the product has real auth rather than
+a decorative login page.
 
 ### Checklist for the demo video
 

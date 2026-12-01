@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const metadata: Metadata = {
   title: "Sign in — Mono",
@@ -24,6 +25,13 @@ export default function LoginPage() {
           Create one
         </Link>
       </div>
+
+      {!isSupabaseConfigured() ? (
+        <p className="hint" style={{ marginTop: 18 }}>
+          Mono is running locally on this machine. Accounts are held here, and each one keeps its
+          own directory of contacts.
+        </p>
+      ) : null}
     </>
   );
 }

@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { AuthForm } from "@/components/AuthForm";
+import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const metadata: Metadata = {
   title: "Create an account — Mono",
@@ -24,6 +25,13 @@ export default function SignupPage() {
           Sign in
         </Link>
       </div>
+
+      {!isSupabaseConfigured() ? (
+        <p className="hint" style={{ marginTop: 18 }}>
+          The research that ships with Mono is waiting on the other side — six companies, real
+          contacts, real sources.
+        </p>
+      ) : null}
     </>
   );
 }

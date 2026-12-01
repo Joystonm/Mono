@@ -108,7 +108,7 @@ export default defineTool({
       ? ((await readRunOwner(input.runId)) ?? readRun(input.runId)?.userId ?? null)
       : (readRun(input.runId)?.userId ?? null);
 
-    const onDisk = readCompany(companyId);
+    const onDisk = readCompany(companyId, ownerId);
     const inDatabase = ownerId ? await readCompanyRecord(ownerId, companyId) : null;
     const existing = onDisk ?? inDatabase;
 
@@ -174,7 +174,7 @@ export default defineTool({
       [...(inDatabase?.contacts ?? []), ...(onDisk?.contacts ?? [])],
       contacts,
     );
-    saveCompany(company, merged);
+    saveCompany(company, merged, ownerId);
 
     const run = updateRun(input.runId, {
       status: input.status ?? "completed",

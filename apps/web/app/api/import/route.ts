@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import { dbSaveCompany, dbWriteRun } from "@/lib/mono/db";
 import { listCompanies, listRuns } from "@/lib/mono/store";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { getUser } from "@/lib/supabase/server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -22,7 +22,7 @@ export async function POST() {
     );
   }
 
-  const user = await getUser();
+  const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in to import the bundled research." }, { status: 401 });
   }

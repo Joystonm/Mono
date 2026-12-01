@@ -10,10 +10,10 @@ to disk. The product replays no fixtures: the only records that are not research
 clearly-labelled sample companies in `seed/`, and a live run replaces them.
 
 Mono runs in **two modes**. With no Supabase keys it is entirely local — the research is JSON on
-disk, there is no sign-in, and a fresh clone runs with `npm install && npm run dev`. With
-Supabase keys it becomes a multi-user app: email-and-password accounts, Postgres for the research,
-and a private Storage bucket for uploaded job listings. Every page reads through one facade, so the
-two modes look and behave the same.
+disk, the accounts are Mono's own, and a fresh clone runs with `npm install && npm run dev`. With
+Supabase keys it becomes a multi-user app: Supabase accounts, Postgres for the research, and a
+private Storage bucket for uploaded job listings. Either way there is a sign-in, and every page
+reads through one facade, so the two modes look and behave the same.
 
 ```
 job listing URL ─┐
@@ -252,7 +252,9 @@ npm run dev
 ```
 
 `next dev apps/web` starts the dashboard **and** the eve agent together. Open
-<http://localhost:3000>, paste a job listing URL and a company website, and press **Run research**.
+<http://localhost:3000>, **Create an account** (it takes an email and a password — the accounts are
+Mono's own unless you configure Supabase), then paste a job listing URL and a company website and
+press **Run research**.
 
 The agent runs in the background; you can leave the page open and watch the pipeline timeline, or
 come back to the run later — it is persisted.
@@ -298,24 +300,42 @@ BRAVE_API_KEY=…
 
 ---
 
-## Accounts, database and storage (Supabase)
+## Accounts, database and storage
 
-Supabase is **optional**. Leave the keys out and Mono stays local: no sign-in, no database, no
-setup. Add them and Mono becomes a multi-user product.
+Mono always has accounts. There are two backends for the same sign-in, and one interface above
+them, so nothing in the product knows which is in play.
 
-### 1. Create a project
+### Local accounts — no setup
+
+With no Supabase keys, Mono signs people in itself:
+
+- an email and a **scrypt** password hash in `data/accounts.json`;
+- a session in an **httpOnly cookie**, `mono_session`, signed with HMAC-SHA256 — the key lives in
+  `data/.session-secret` so a restart does not sign everybody out (`MONO_SESSION_SECRET` overrides
+  it);
+- each account's own research under `data/accounts/<id>/`, so two people on one machine never see
+  each other's contacts.
+
+Open <http://localhost:3000>, **Create an account**, and you are in. The research that ships with
+the repository is waiting on the other side — six companies, real contacts, real sources.
+
+### Supabase — Postgres and private storage
+
+Supabase is **optional**. Add the keys and Mono becomes a multi-user product with a database.
+
+#### 1. Create a project
 
 At [supabase.com](https://supabase.com) → **New project**. Then **Project Settings → API** for the
 keys, and **Project Settings → Auth → Sign In / Providers → Email** → enable **Email**.
 
-### 2. Run the schema
+#### 2. Run the schema
 
 Open **SQL → New query**, paste `supabase/schema.sql` and run it. It creates three tables
 (`runs`, `companies`, `contacts`), the row-level security policies that keep every row private to
 the account that asked for the research, an `updated_at` trigger, and the private `mono-files`
 storage bucket. It is idempotent — running it twice changes nothing.
 
-### 3. Fill in the keys
+#### 3. Fill in the keys
 
 ```bash
 # .env.local
@@ -325,7 +345,7 @@ SUPABASE_SERVICE_ROLE_KEY=<service role key>   # server only — never ship this
 SUPABASE_BUCKET=mono-files
 ```
 
-### 4. Run it
+#### 4. Run it
 
 ```bash
 npm run dev
@@ -338,10 +358,11 @@ and contact belongs to the account that asked for it.
 
 | | Local mode | Supabase mode |
 | --- | --- | --- |
-| Sign-in | none | email + password, cookie session (`/login`, `/signup`) |
-| Research store | JSON under `data/` | Postgres, one row per company / contact / run |
-| Row ownership | — | `auth.uid() = user_id`, enforced by RLS |
-| Agent writes | `data/*.json` | the same files **and** the database (service role) |
+| Accounts | Mono's own — `data/accounts.json`, scrypt | Supabase Auth |
+| Session | `mono_session` cookie, HMAC-signed | Supabase session cookie, refreshed by the proxy |
+| Research store | JSON under `data/`, per account | Postgres, one row per company / contact / run |
+| Row ownership | the account's own directory | `auth.uid() = user_id`, enforced by RLS |
+| Agent writes | `data/accounts/<id>/*.json` | the same files **and** the database (service role) |
 | Job listing | a URL | a URL, or an uploaded `.txt` / `.md` / `.html` file |
 | Share | — | **Share snapshot** stores the CSV and returns a 7-day link |
 | Watchdog | the runs on disk | every active run, across accounts |
@@ -363,8 +384,14 @@ client component and never in the repository.
 
 ## HTTP API
 
+Everything below `/api` except the sign-in routes needs a session cookie: a request without one
+gets `401`.
+
 | Method | Route | Purpose |
 | --- | --- | --- |
+| `POST` | `/api/auth/signup` | Create an account and start a session. Body: `{ email, password }`. |
+| `POST` | `/api/auth/signin` | Start a session. Body: `{ email, password }`. |
+| `POST` | `/api/auth/signout` | Sign out. |
 | `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ runId, sessionId }`. |
 | `POST` | `/api/job-listings` | Upload a listing. Multipart `file`; returns `{ path }`. |
 | `GET` | `/api/runs/:runId` | Run status and pipeline timeline. |
@@ -376,7 +403,6 @@ client component and never in the repository.
 | `POST` | `/api/exports` | Freeze one company's directory and return a 7-day signed link to it. |
 | `GET` | `/api/contacts` | Every contact. Supports `q`, `department`, `verification`, `poc`, `company`, and `format=csv`. |
 | `POST` | `/api/import` | Copy the bundled research into the signed-in account (Supabase mode). |
-| `POST` | `/api/auth/signout` | Sign out. |
 
 ---
 

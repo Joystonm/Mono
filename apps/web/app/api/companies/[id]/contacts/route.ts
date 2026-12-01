@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { VerificationStatus } from "@mono/types";
+import { authorize } from "@/lib/auth/user";
 import { departmentsOf, filterContacts } from "@/lib/mono/filter";
 import { readCompany } from "@/lib/mono/repository";
 
@@ -10,6 +11,9 @@ export async function GET(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   const { id } = await params;
   const record = await readCompany(id);
   if (!record) {

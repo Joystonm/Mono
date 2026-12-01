@@ -1,3 +1,4 @@
+import { authorize } from "@/lib/auth/user";
 import { readCompany } from "@/lib/mono/repository";
 import { contactsToCsv } from "@/lib/mono/csv";
 
@@ -8,6 +9,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
+  const auth = await authorize();
+  if (!auth.ok) return new Response(auth.error, { status: 401 });
+
   const { id } = await params;
   const record = await readCompany(id);
   if (!record) {

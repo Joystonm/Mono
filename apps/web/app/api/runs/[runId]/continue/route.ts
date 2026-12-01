@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorize } from "@/lib/auth/user";
 import { continueAgentSession } from "@/lib/mono/agent";
 import { readRun, writeRun } from "@/lib/mono/repository";
 
@@ -13,6 +14,9 @@ export async function POST(
   _request: Request,
   { params }: { params: Promise<{ runId: string }> },
 ) {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   const { runId } = await params;
   const run = await readRun(runId);
   if (!run) {
@@ -34,6 +38,6 @@ export async function POST(
     return NextResponse.json({ error: result.error }, { status: 502 });
   }
 
-  await writeRun({ ...run, updatedAt: new Date().toISOString() });
+  await writeRun({ ...run, updatedAt: new Date().toISOString() }, run.userId);
   return NextResponse.json({ ok: true, runId });
 }

@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { authorize } from "@/lib/auth/user";
 import { readCompany, readRun } from "@/lib/mono/repository";
 import { checkStaleRuns } from "@/lib/mono/watchdog";
 
@@ -9,6 +10,9 @@ export async function GET(
   _request: Request,
   { params }: { params: Promise<{ runId: string }> },
 ) {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   const { runId } = await params;
 
   // The dashboard polls this while a run is in flight, which makes it the

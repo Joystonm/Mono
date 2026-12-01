@@ -7,6 +7,13 @@ import type { CompanyRecord, ResearchRun } from "@mono/types";
  *
  * The agent persists research as plain JSON under `data/`, so the dashboard
  * reads exactly what the agent found — no second source of truth, no cache.
+ *
+ * There are two tiers:
+ *
+ * - `data/` — the research that ships with the repository. It belongs to the
+ *   workspace and everybody sees it.
+ * - `data/accounts/<id>/` — what one account produced itself. Nobody else
+ *   sees it, and nothing is ever written to the shared tier on their behalf.
  */
 
 export function findRoot(): string {
@@ -33,6 +40,22 @@ export function findRoot(): string {
 export function dataDir(): string {
   const override = process.env.MONO_DATA_DIR?.trim();
   return override ? override : join(findRoot(), "data");
+}
+
+/** Where one account's own research lives, or null for the shared tier. */
+export function accountDir(userId?: string | null): string | null {
+  if (!userId) return null;
+  return join(dataDir(), "accounts", userId);
+}
+
+function companiesDir(userId?: string | null): string {
+  const own = accountDir(userId);
+  return own ? join(own, "companies") : join(dataDir(), "companies");
+}
+
+function runsDir(userId?: string | null): string {
+  const own = accountDir(userId);
+  return own ? join(own, "runs") : join(dataDir(), "runs");
 }
 
 /**
@@ -89,8 +112,15 @@ function isShadowed(sample: CompanyRecord, live: CompanyRecord[]): boolean {
   });
 }
 
-export function listCompanies(): CompanyRecord[] {
-  const live = readCompanyDir(join(dataDir(), "companies"));
+/** The account's own research plus the research that ships with the repo. */
+function liveCompanies(userId?: string | null): CompanyRecord[] {
+  const own = readCompanyDir(companiesDir(userId));
+  const shared = userId ? readCompanyDir(join(dataDir(), "companies")) : [];
+  return [...own, ...shared];
+}
+
+export function listCompanies(userId?: string | null): CompanyRecord[] {
+  const live = liveCompanies(userId);
   const samples = readCompanyDir(join(seedDir(), "companies"))
     .filter((record) => !isShadowed(record, live))
     .map((record) => ({ ...record, sample: true }));
@@ -100,7 +130,12 @@ export function listCompanies(): CompanyRecord[] {
   );
 }
 
-export function readCompany(id: string): CompanyRecord | null {
+export function readCompany(id: string, userId?: string | null): CompanyRecord | null {
+  if (userId) {
+    const own = readJson<CompanyRecord>(join(companiesDir(userId), `${id}.json`));
+    if (own?.company) return own;
+  }
+
   const live = readJson<CompanyRecord>(join(dataDir(), "companies", `${id}.json`));
   if (live?.company) return live;
 
@@ -109,16 +144,16 @@ export function readCompany(id: string): CompanyRecord | null {
 
   // The company has been researched for real: show the live record, not the
   // sample it replaces.
-  const shadow = readCompanyDir(join(dataDir(), "companies")).find((record) =>
-    isShadowed(sample, [record]),
-  );
+  const shadow = liveCompanies(userId).find((record) => isShadowed(sample, [record]));
   if (shadow) return shadow;
 
   return { ...sample, sample: true };
 }
 
-export function listRuns(limit = 20): ResearchRun[] {
-  const live = readRunDir(join(dataDir(), "runs"));
+export function listRuns(limit = 20, userId?: string | null): ResearchRun[] {
+  const own = readRunDir(runsDir(userId));
+  const shared = userId ? readRunDir(join(dataDir(), "runs")) : [];
+  const live = [...own, ...shared];
   const liveIds = new Set(live.map((run) => run.id));
   const samples = readRunDir(join(seedDir(), "runs"))
     .filter((run) => !liveIds.has(run.id))
@@ -129,7 +164,12 @@ export function listRuns(limit = 20): ResearchRun[] {
     .slice(0, limit);
 }
 
-export function readRun(id: string): ResearchRun | null {
+export function readRun(id: string, userId?: string | null): ResearchRun | null {
+  if (userId) {
+    const own = readJson<ResearchRun>(join(runsDir(userId), `${id}.json`));
+    if (own) return own;
+  }
+
   const live = readJson<ResearchRun>(join(dataDir(), "runs", `${id}.json`));
   if (live) return live;
 
@@ -137,9 +177,34 @@ export function readRun(id: string): ResearchRun | null {
   return sample ? { ...sample, sample: true } : null;
 }
 
+/**
+ * Every run on this machine, across every account.
+ *
+ * The watchdog watches runs it does not own: a run that goes quiet has to be
+ * rescued whichever account started it.
+ */
+export function listAllRuns(limit = 50): ResearchRun[] {
+  const dirs = [join(dataDir(), "runs")];
+  const accounts = join(dataDir(), "accounts");
+  if (existsSync(accounts)) {
+    try {
+      for (const entry of readdirSync(accounts, { withFileTypes: true })) {
+        if (entry.isDirectory()) dirs.push(join(accounts, entry.name, "runs"));
+      }
+    } catch {
+      // A machine without readable account directories still has the shared tier.
+    }
+  }
+
+  return dirs
+    .flatMap(readRunDir)
+    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .slice(0, limit);
+}
+
 /** The dashboard creates the run record; the agent updates it as it works. */
-export function writeRun(run: ResearchRun): void {
-  const dir = join(dataDir(), "runs");
+export function writeRun(run: ResearchRun, userId?: string | null): void {
+  const dir = runsDir(userId ?? run.userId ?? null);
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${run.id}.json`);
   const temp = `${file}.${process.pid}.tmp`;

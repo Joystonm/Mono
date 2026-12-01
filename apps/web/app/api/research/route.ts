@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import type { ResearchRun } from "@mono/types";
+import { authorize } from "@/lib/auth/user";
 import { startAgentSession } from "@/lib/mono/agent";
 import { writeRun } from "@/lib/mono/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { getUser } from "@/lib/supabase/server";
 import { signedUrl } from "@/lib/supabase/storage";
 
 export const runtime = "nodejs";
@@ -28,6 +28,9 @@ function isHttpUrl(value: string): boolean {
 }
 
 export async function POST(request: Request) {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   let body: { jobUrl?: string; companyUrl?: string; jobPath?: string };
   try {
     body = await request.json();
@@ -76,8 +79,7 @@ export async function POST(request: Request) {
   }
 
   // Ownership is stamped here and never guessed later.
-  const user = isSupabaseConfigured() ? await getUser() : null;
-  const userId = user?.id;
+  const userId = auth.user.id;
 
   const runId = crypto.randomUUID();
   const now = new Date().toISOString();
@@ -91,7 +93,7 @@ export async function POST(request: Request) {
     createdAt: now,
     updatedAt: now,
     steps: [{ label: "Run accepted", at: now, note: "Queued for the eve research pipeline" }],
-    ...(userId ? { userId } : {}),
+    userId,
   };
   await writeRun(run, userId);
 

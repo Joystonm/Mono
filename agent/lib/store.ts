@@ -19,17 +19,52 @@ export function dataDir(): string {
   return join(findRepoRoot(), "data");
 }
 
-function companiesDir(): string {
-  return join(dataDir(), "companies");
+/**
+ * Where one account's own research lives.
+ *
+ * The research in `data/` belongs to the workspace and ships with the
+ * repository. What an account produces itself is written under
+ * `data/accounts/<id>/`, so two people using the same machine never end up
+ * looking at each other's contacts.
+ */
+export function accountDir(userId?: string | null): string | null {
+  if (!userId) return null;
+  return join(dataDir(), "accounts", userId);
 }
 
-function runsDir(): string {
-  return join(dataDir(), "runs");
+function companiesDir(userId?: string | null): string {
+  const own = accountDir(userId);
+  return own ? join(own, "companies") : join(dataDir(), "companies");
+}
+
+function runsDir(userId?: string | null): string {
+  const own = accountDir(userId);
+  return own ? join(own, "runs") : join(dataDir(), "runs");
+}
+
+/** The ids of the accounts that have research on this machine. */
+function accountIds(): string[] {
+  const root = join(dataDir(), "accounts");
+  if (!existsSync(root)) return [];
+  try {
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+  } catch {
+    return [];
+  }
 }
 
 export function ensureDirs(): void {
   mkdirSync(companiesDir(), { recursive: true });
   mkdirSync(runsDir(), { recursive: true });
+}
+
+export function ensureAccountDirs(userId?: string | null): void {
+  const own = accountDir(userId);
+  if (!own) return;
+  mkdirSync(join(own, "companies"), { recursive: true });
+  mkdirSync(join(own, "runs"), { recursive: true });
 }
 
 function writeJsonAtomic(file: string, value: unknown): void {
@@ -82,51 +117,103 @@ export function contactId(companyId: string, email: string): string {
   return `${companyId}:${normalized}`;
 }
 
-export function saveCompany(company: CompanyProfile, contacts: Contact[]): CompanyRecord {
+export function saveCompany(
+  company: CompanyProfile,
+  contacts: Contact[],
+  userId?: string | null,
+): CompanyRecord {
   ensureDirs();
+  ensureAccountDirs(userId);
   const record: CompanyRecord = { company, contacts };
-  writeJsonAtomic(join(companiesDir(), `${company.id}.json`), record);
+  writeJsonAtomic(join(companiesDir(userId), `${company.id}.json`), record);
   return record;
 }
 
-export function readCompany(id: string): CompanyRecord | null {
+export function readCompany(id: string, userId?: string | null): CompanyRecord | null {
+  if (userId) {
+    const own = readJson<CompanyRecord>(join(companiesDir(userId), `${id}.json`));
+    if (own?.company) return own;
+  }
   return readJson<CompanyRecord>(join(companiesDir(), `${id}.json`));
 }
 
-export function listCompanies(): CompanyRecord[] {
+/**
+ * The saved companies.
+ *
+ * Without an owner this is the shared tier only — the agent should not be
+ * able to read one account's directory on another's behalf.
+ */
+export function listCompanies(userId?: string | null): CompanyRecord[] {
   ensureDirs();
-  return readdirSync(companiesDir())
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => readJson<CompanyRecord>(join(companiesDir(), file)))
+  const own = userId ? readCompanyDir(companiesDir(userId)) : [];
+  const shared = readCompanyDir(companiesDir());
+  return [...own, ...shared]
     .filter((record): record is CompanyRecord => Boolean(record?.company))
     .sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
 }
 
+function readCompanyDir(dir: string): CompanyRecord[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => readJson<CompanyRecord>(join(dir, file)))
+    .filter((record): record is CompanyRecord => Boolean(record?.company));
+}
+
 export function saveRun(run: ResearchRun): ResearchRun {
   ensureDirs();
-  writeJsonAtomic(join(runsDir(), `${run.id}.json`), run);
+  ensureAccountDirs(run.userId);
+  writeJsonAtomic(join(runsDir(run.userId), `${run.id}.json`), run);
   return run;
 }
 
-export function readRun(id: string): ResearchRun | null {
-  return readJson<ResearchRun>(join(runsDir(), `${id}.json`));
+/**
+ * Where a run lives.
+ *
+ * The dashboard creates the run in the account's own directory; the agent
+ * has to find it again from nothing but its id.
+ */
+function findRunFile(id: string): { file: string; userId?: string } | null {
+  const shared = join(runsDir(), `${id}.json`);
+  if (existsSync(shared)) return { file: shared };
+  for (const account of accountIds()) {
+    const file = join(runsDir(account), `${id}.json`);
+    if (existsSync(file)) return { file, userId: account };
+  }
+  return null;
 }
 
-export function listRuns(limit = 25): ResearchRun[] {
+export function readRun(id: string): ResearchRun | null {
+  const found = findRunFile(id);
+  if (!found) return null;
+  return readJson<ResearchRun>(found.file);
+}
+
+export function listRuns(limit = 25, userId?: string | null): ResearchRun[] {
   ensureDirs();
-  return readdirSync(runsDir())
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => readJson<ResearchRun>(join(runsDir(), file)))
+  const own = userId ? readRunDir(runsDir(userId)) : [];
+  const shared = readRunDir(runsDir());
+  return [...own, ...shared]
     .filter((run): run is ResearchRun => Boolean(run))
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, limit);
+}
+
+function readRunDir(dir: string): ResearchRun[] {
+  if (!existsSync(dir)) return [];
+  return readdirSync(dir)
+    .filter((file) => file.endsWith(".json"))
+    .map((file) => readJson<ResearchRun>(join(dir, file)))
+    .filter((run): run is ResearchRun => Boolean(run));
 }
 
 export function updateRun(
   id: string,
   patch: Partial<ResearchRun> & { step?: { label: string; note?: string } },
 ): ResearchRun | null {
-  const existing = readRun(id);
+  const found = findRunFile(id);
+  if (!found) return null;
+  const existing = readJson<ResearchRun>(found.file);
   if (!existing) return null;
   const steps = patch.step
     ? [...(existing.steps ?? []), { label: patch.step.label, note: patch.step.note, at: new Date().toISOString() }]
@@ -138,7 +225,8 @@ export function updateRun(
     updatedAt: new Date().toISOString(),
   };
   delete (next as { step?: unknown }).step;
-  return saveRun(next);
+  writeJsonAtomic(found.file, next);
+  return next;
 }
 
 /** Merge newly discovered contacts into a saved company, keeping the best data. */

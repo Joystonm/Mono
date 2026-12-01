@@ -1,6 +1,6 @@
 import type { CompanyRecord, ResearchRun } from "@mono/types";
+import { getCurrentUser } from "@/lib/auth/user";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { getUser } from "@/lib/supabase/server";
 import * as db from "./db";
 import * as files from "./store";
 
@@ -27,34 +27,33 @@ import * as files from "./store";
  */
 async function ownerId(explicit?: string): Promise<string | null> {
   if (explicit) return explicit;
-  if (!isSupabaseConfigured()) return null;
-  const user = await getUser();
+  const user = await getCurrentUser();
   return user?.id ?? null;
 }
 
 export async function listCompanies(userId?: string): Promise<CompanyRecord[]> {
-  if (!isSupabaseConfigured()) return files.listCompanies();
+  if (!isSupabaseConfigured()) return files.listCompanies(await ownerId(userId));
   const id = await ownerId(userId);
   if (!id) return [];
   return db.dbListCompanies(id);
 }
 
 export async function readCompany(id: string, userId?: string): Promise<CompanyRecord | null> {
-  if (!isSupabaseConfigured()) return files.readCompany(id);
+  if (!isSupabaseConfigured()) return files.readCompany(id, await ownerId(userId));
   const owner = await ownerId(userId);
   if (!owner) return null;
   return db.dbReadCompany(owner, id);
 }
 
 export async function listRuns(limit = 20, userId?: string): Promise<ResearchRun[]> {
-  if (!isSupabaseConfigured()) return files.listRuns(limit);
+  if (!isSupabaseConfigured()) return files.listRuns(limit, await ownerId(userId));
   const id = await ownerId(userId);
   if (!id) return [];
   return db.dbListRuns(id, limit);
 }
 
 export async function readRun(id: string, userId?: string): Promise<ResearchRun | null> {
-  if (!isSupabaseConfigured()) return files.readRun(id);
+  if (!isSupabaseConfigured()) return files.readRun(id, await ownerId(userId));
   const owner = await ownerId(userId);
   if (!owner) return null;
   return db.dbReadRun(owner, id);
@@ -69,7 +68,7 @@ export async function readRun(id: string, userId?: string): Promise<ResearchRun 
 export async function listActiveRuns(): Promise<ResearchRun[]> {
   if (!isSupabaseConfigured()) {
     return files
-      .listRuns(50)
+      .listAllRuns(50)
       .filter((run) => run.status === "running" || run.status === "queued");
   }
   return db.dbListActiveRuns();
@@ -84,7 +83,7 @@ export async function listActiveRuns(): Promise<ResearchRun[]> {
  */
 export async function writeRun(run: ResearchRun, userId?: string): Promise<void> {
   if (!isSupabaseConfigured()) {
-    files.writeRun(run);
+    files.writeRun(run, userId ?? run.userId ?? null);
     return;
   }
 

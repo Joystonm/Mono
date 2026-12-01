@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import { readCompany } from "@/lib/mono/repository";
 import { contactsToCsv } from "@/lib/mono/csv";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { getUser } from "@/lib/supabase/server";
 import { SNAPSHOT_TTL, signedUrl, uploadSnapshot } from "@/lib/supabase/storage";
 
 export const runtime = "nodejs";
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
     );
   }
 
-  const user = await getUser();
+  const user = await getCurrentUser();
   if (!user) {
     return NextResponse.json({ error: "Sign in to share a snapshot." }, { status: 401 });
   }

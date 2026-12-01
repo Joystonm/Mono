@@ -1,10 +1,14 @@
 import { NextResponse } from "next/server";
+import { authorize } from "@/lib/auth/user";
 import { listCompanies } from "@/lib/mono/repository";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 export async function GET() {
+  const auth = await authorize();
+  if (!auth.ok) return NextResponse.json({ error: auth.error }, { status: 401 });
+
   const records = await listCompanies();
   return NextResponse.json({
     count: records.length,

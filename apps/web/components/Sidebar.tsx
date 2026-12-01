@@ -1,6 +1,5 @@
 import { listCompanies, listRuns } from "@/lib/mono/repository";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { getUser } from "@/lib/supabase/server";
+import { getCurrentUser } from "@/lib/auth/user";
 import { Nav } from "./Nav";
 import { SignOutButton } from "./SignOutButton";
 
@@ -8,7 +7,7 @@ export async function Sidebar() {
   const companies = await listCompanies();
   const contacts = companies.reduce((total, record) => total + record.contacts.length, 0);
   const runs = await listRuns(100);
-  const user = isSupabaseConfigured() ? await getUser() : null;
+  const user = await getCurrentUser();
 
   return (
     <aside className="sidebar">

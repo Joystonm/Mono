@@ -2,14 +2,14 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { createClient } from "@/lib/supabase/client";
 
 /**
  * The sign-in and sign-up form.
  *
  * One component for both: the fields are the same, only the call and the
- * copy differ. The session is written to cookies by `@supabase/ssr`, so
- * after a successful sign-in the router refresh picks it up server-side.
+ * copy differ. The request goes to the server, which is where the session
+ * cookie is written — so the form never has to know whether the account
+ * lives in Supabase or in Mono's own account book.
  */
 export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
   const router = useRouter();
@@ -25,32 +25,32 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
     setError(null);
     setNotice(null);
 
-    const supabase = createClient();
+    try {
+      const response = await fetch(`/api/auth/${mode}`, {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ email, password }),
+      });
+      const data = await response.json();
 
-    if (mode === "signup") {
-      const { data, error: signUpError } = await supabase.auth.signUp({ email, password });
-      if (signUpError) {
-        setError(signUpError.message);
+      if (!response.ok) {
+        setError(data?.error ?? "That did not work.");
         setBusy(false);
         return;
       }
-      if (!data.session) {
-        // The project asks new accounts to confirm their email first.
+
+      if (data?.needsConfirmation) {
         setNotice("Check your inbox — confirm the address, then sign in.");
         setBusy(false);
         return;
       }
-    } else {
-      const { error: signInError } = await supabase.auth.signInWithPassword({ email, password });
-      if (signInError) {
-        setError(signInError.message);
-        setBusy(false);
-        return;
-      }
-    }
 
-    router.push("/");
-    router.refresh();
+      router.push("/");
+      router.refresh();
+    } catch {
+      setError("The server could not be reached.");
+      setBusy(false);
+    }
   }
 
   return (
