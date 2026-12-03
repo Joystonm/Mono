@@ -1,5 +1,5 @@
-import { runResearchPipeline } from "../../apps/web/lib/research/pipeline";
-import { updateRun } from "../../apps/web/lib/research/store";
+import { runResearchPipeline } from "../../lib/research/pipeline";
+import { updateRun } from "../../lib/research/store";
 
 /**
  * The research pipeline, as a Netlify background function.

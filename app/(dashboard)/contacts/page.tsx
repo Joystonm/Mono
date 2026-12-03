@@ -1,7 +1,7 @@
 import { ContactsTable } from "@/components/ContactsTable";
 import { ImportButton } from "@/components/ImportButton";
 import { listCompanies } from "@/lib/mono/repository";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
+import { storeMode } from "@/lib/mono/mode";
 
 export const dynamic = "force-dynamic";
 
@@ -44,7 +44,7 @@ export default async function ContactsPage() {
               Run a research scan and Mono&apos;s agents will build a contact directory here.
             </div>
           </div>
-          {isSupabaseConfigured() ? (
+          {storeMode() === "supabase" ? (
             <div style={{ padding: "0 20px 20px" }}>
               <ImportButton />
             </div>

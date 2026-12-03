@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth/user";
 import { dbSaveCompany, dbWriteRun } from "@/lib/mono/db";
+import { storeMode } from "@/lib/mono/mode";
 import { listCompanies, listRuns } from "@/lib/mono/store";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -13,11 +13,24 @@ export const dynamic = "force-dynamic";
  * A new account starts empty — the sample dataset lives in the repository,
  * not in the database. This imports it, keeping the `sample` flag so the
  * dashboard still labels it as sample rather than as live research.
+ *
+ * Only the mode that needs it offers it: a Netlify deployment reads the
+ * shipped research straight out of the build, and the file store already
+ * has it on disk.
  */
 export async function POST() {
-  if (!isSupabaseConfigured()) {
+  const mode = storeMode();
+
+  if (mode === "files") {
     return NextResponse.json(
       { error: "There is no database to import into — the bundled research is already on disk." },
+      { status: 503 },
+    );
+  }
+
+  if (mode === "netlify") {
+    return NextResponse.json(
+      { error: "The shipped research is already on file — a Netlify deployment reads it without importing." },
       { status: 503 },
     );
   }

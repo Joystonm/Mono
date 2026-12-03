@@ -8,9 +8,17 @@ import { isSupabaseConfigured } from "../supabase/mode";
  *
  * - **files** — plain JSON under `data/`. The default: a fresh clone runs
  *   with `npm install && npm run dev` and nothing else.
- * - **supabase** — Supabase's Postgres, with Supabase Auth in front of it.
  * - **netlify** — Netlify Database, the Postgres Netlify provisions for a
  *   deployment. This is what a deployed site uses.
+ * - **supabase** — Supabase's Postgres, for a site that would rather keep
+ *   its research there.
+ *
+ * Identity is a separate question. Supabase Auth can be the sign-in while
+ * the research lives in the Netlify Database: a deployment can have both
+ * configured, and then the research is in Netlify's Postgres and the
+ * accounts are Supabase's. So the store is chosen here, and the sign-in is
+ * chosen by `lib/auth/user.ts`, which prefers Supabase when it is
+ * configured and falls back to Mono's own accounts.
  *
  * Everything that branches on the arrangement asks here, so the pages and the
  * research pipeline never have to think about it.
@@ -18,8 +26,11 @@ import { isSupabaseConfigured } from "../supabase/mode";
 export type StoreMode = "files" | "supabase" | "netlify";
 
 export function storeMode(): StoreMode {
-  if (isSupabaseConfigured()) return "supabase";
+  // The Netlify Database wins when it is there: it is the primitive the
+  // deployment is built on, and a Supabase project configured for sign-in
+  // should not quietly take the research with it.
   if (isNetlifyDatabaseConfigured()) return "netlify";
+  if (isSupabaseConfigured()) return "supabase";
   return "files";
 }
 

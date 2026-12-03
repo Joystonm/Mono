@@ -10,7 +10,7 @@ import {
   type CompanyRow,
   type ContactRow,
   type RunRow,
-} from "../../../../packages/mono-core/src/rows";
+} from "../../packages/mono-core/src/rows";
 
 /**
  * Mono's research, in Netlify Database.

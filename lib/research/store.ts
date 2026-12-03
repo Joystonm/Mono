@@ -66,12 +66,14 @@ export async function readCompanyRecord(
   const onDisk = files.readCompany(id, userId);
 
   // The directory is shared, so the database is read whoever researched the
-  // company: a run merges its findings with what is already on file.
+  // company: a run merges its findings with what is already on file. The
+  // Netlify Database is the store when it is configured; Supabase's Postgres
+  // is the store when there is no Netlify database.
   let inDatabase: CompanyRecord | null = null;
-  if (isServiceRoleConfigured()) {
-    inDatabase = await db.dbReadCompany(id);
-  } else if (isNetlifyDatabaseConfigured()) {
+  if (isNetlifyDatabaseConfigured()) {
     inDatabase = await netlifyDb.dbReadCompany(id);
+  } else if (isServiceRoleConfigured()) {
+    inDatabase = await db.dbReadCompany(id);
   }
 
   if (!onDisk && !inDatabase) return null;
@@ -108,11 +110,11 @@ export async function saveCompanyRecord(
 
   let savedTo: "database" | "files" = "files";
 
-  if (userId && isServiceRoleConfigured()) {
-    await db.dbSaveCompany(userId, record);
-    savedTo = "database";
-  } else if (isNetlifyDatabaseConfigured()) {
+  if (isNetlifyDatabaseConfigured()) {
     await netlifyDb.dbSaveCompany(userId, record);
+    savedTo = "database";
+  } else if (userId && isServiceRoleConfigured()) {
+    await db.dbSaveCompany(userId, record);
     savedTo = "database";
   }
 
@@ -130,11 +132,11 @@ export async function saveCompanyRecord(
 
 /** Reads a run from whichever tier holds it. */
 export async function readRunRecord(userId: string | null, id: string): Promise<ResearchRun | null> {
-  if (userId && isServiceRoleConfigured()) {
-    const row = await db.dbReadRun(userId, id);
-    if (row) return row;
-  } else if (userId && isNetlifyDatabaseConfigured()) {
+  if (userId && isNetlifyDatabaseConfigured()) {
     const row = await netlifyDb.dbReadRun(userId, id);
+    if (row) return row;
+  } else if (userId && isServiceRoleConfigured()) {
+    const row = await db.dbReadRun(userId, id);
     if (row) return row;
   }
   return files.readRun(id, userId);
@@ -163,15 +165,15 @@ export async function updateRun(
   const next: ResearchRun = { ...existing, ...patch, steps, updatedAt: at };
   delete (next as { step?: unknown }).step;
 
-  if (userId && isServiceRoleConfigured()) {
+  if (userId && isNetlifyDatabaseConfigured()) {
     try {
-      await db.dbWriteRun(userId, next);
+      await netlifyDb.dbWriteRun(userId, next);
     } catch (cause) {
       console.error("[mono] could not write the run row:", cause instanceof Error ? cause.message : cause);
     }
-  } else if (userId && isNetlifyDatabaseConfigured()) {
+  } else if (userId && isServiceRoleConfigured()) {
     try {
-      await netlifyDb.dbWriteRun(userId, next);
+      await db.dbWriteRun(userId, next);
     } catch (cause) {
       console.error("[mono] could not write the run row:", cause instanceof Error ? cause.message : cause);
     }

@@ -9,11 +9,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "dev": "next dev apps/web",
-    "build": "npm run bundle:data && next build apps/web",
-    "start": "next start apps/web",
+    "dev": "next dev",
+    "build": "npm run bundle:data && next build",
+    "start": "next start",
     "bundle:data": "node scripts/bundle-data.mjs",
-    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.server.json",
     "smoke": "node --experimental-strip-types --import ./scripts/register.mjs scripts/research-smoke.ts",
     "e2e": "node --experimental-strip-types --import ./scripts/register.mjs scripts/research-e2e.ts"
   },

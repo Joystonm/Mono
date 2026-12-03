@@ -47,13 +47,13 @@ export function findRoot(): string {
 /**
  * The project root: the directory that holds the app and the data.
  *
- * The app itself lives in `apps/web`, so the root is the directory above it —
- * the one with `package.json` and a `data/` or `seed/` folder next to it.
+ * The app lives at the root, so the root is the one with `package.json` and a
+ * `data/` or `seed/` folder next to it.
  */
 function isProjectRoot(candidate: string): boolean {
   if (!existsSync(join(candidate, "package.json"))) return false;
   return (
-    existsSync(join(candidate, "apps", "web")) ||
+    existsSync(join(candidate, "app")) ||
     existsSync(join(candidate, "data")) ||
     existsSync(join(candidate, "seed"))
   );

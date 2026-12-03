@@ -1,4 +1,4 @@
-import { loadEnv } from "../apps/web/lib/research/env.ts";
+import { loadEnv } from "../lib/research/env.ts";
 
 /**
  * An end-to-end research run, outside the dashboard.
@@ -15,8 +15,8 @@ import { loadEnv } from "../apps/web/lib/research/env.ts";
 
 loadEnv();
 
-const { runResearchPipeline } = await import("../apps/web/lib/research/pipeline.ts");
-const { writeRun } = await import("../apps/web/lib/mono/store.ts");
+const { runResearchPipeline } = await import("../lib/research/pipeline.ts");
+const { writeRun } = await import("../lib/mono/store.ts");
 
 const jobUrl = process.argv[2]?.trim();
 const companyUrl = process.argv[3]?.trim();

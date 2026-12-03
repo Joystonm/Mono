@@ -2,7 +2,7 @@ import { CompaniesTable, type CompanyRow } from "@/components/CompaniesTable";
 import { ImportButton } from "@/components/ImportButton";
 import { getCurrentUser } from "@/lib/auth/user";
 import { listCompanies } from "@/lib/mono/repository";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
+import { storeMode } from "@/lib/mono/mode";
 
 export const dynamic = "force-dynamic";
 
@@ -10,7 +10,7 @@ export default async function CompaniesPage() {
   const records = await listCompanies();
   const user = await getCurrentUser();
   const hasSamples = records.some((record) => record.sample);
-  const importable = isSupabaseConfigured() && records.length === 0;
+  const importable = storeMode() === "supabase" && records.length === 0;
 
   const rows: CompanyRow[] = records.map((record) => {
     const company = record.company;

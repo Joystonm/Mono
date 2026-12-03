@@ -1,4 +1,4 @@
-import { purgeExpiredResearch } from "../../apps/web/lib/mono/repository";
+import { purgeExpiredResearch } from "../../lib/mono/repository";
 
 /**
  * The freshness sweep.

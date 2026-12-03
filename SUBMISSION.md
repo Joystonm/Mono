@@ -46,8 +46,11 @@ settings are in `netlify.toml` already:
 | Setting | Value |
 | --- | --- |
 | Build command | `npm run build` |
-| Publish directory | `apps/web/.next` |
+| Publish directory | `.next` |
 | Node version | 22 |
+
+There is no plugin configuration: the Next.js app is at the root of the repository, which is where
+Netlify's framework detection finds it.
 
 The first production deploy is what activates the **Netlify AI Gateway** — the gateway only
 answers after a real deploy — so deploy once before you test the model.
@@ -57,6 +60,8 @@ answers after a real deploy — so deploy once before you test the model.
 `@netlify/database` is a dependency, so Netlify provisions Postgres for the site and injects
 `NETLIFY_DB_URL`. The migration in `netlify/database/migrations/20261202090000_init.sql` creates
 `accounts`, `runs`, `companies` and `contacts` and is applied on deploy. Nothing to paste.
+
+This is where the research lives — the companies, the contacts and the runs.
 
 To work on the schema locally:
 
@@ -73,14 +78,25 @@ npx netlify database init
 | `MONO_SESSION_SECRET` | a long random string — signs the session cookie |
 | `MONO_FUNCTION_SECRET` | a long random string — authenticates the call to the background function |
 | `MONO_MODEL` | the gateway model, e.g. `claude-sonnet-5-5` or `minimax/minimax-m3.1-flash` |
+| `SUPABASE_URL` | optional — your Supabase project URL, for the sign-in |
+| `SUPABASE_ANON_KEY` | optional — the anon key, for the sign-in |
 
 `MONO_MODEL` is optional — Mono defaults to `minimax/minimax-m3.1-flash`, served through the
 gateway by OpenRouter — but setting it explicitly makes the model obvious in the run log, and
 `claude-sonnet-5-5` is the stronger of the two for multi-step research.
 
-Leave `SUPABASE_*` **unset** on the Netlify deployment. With those keys present Mono uses
-Supabase instead of the Netlify Database, and the Netlify primitive would no longer be the thing
-powering the app. Leave `OPENAI_BASE_URL` / `OPENAI_API_KEY` unset too: Netlify injects its own
+**The store and the identity are separate.** The research lives in the Netlify Database whichever
+way you sign in. If you set the two `SUPABASE_*` values above, Mono creates and signs in accounts
+with Supabase Auth and keeps the research in Netlify's Postgres; leave them unset and Mono keeps
+its own accounts in the `accounts` table. Either way the Netlify Database is the store.
+
+Two notes if you do use Supabase for sign-in:
+
+- In Supabase → **Authentication → Sign In / Providers**, turn **Confirm email** off, or confirm
+  the demo account before the recording — otherwise the sign-up leaves you signed out.
+- `SUPABASE_SERVICE_ROLE_KEY` is not needed: the research is not written to Supabase.
+
+Leave `OPENAI_BASE_URL` / `OPENAI_API_KEY` unset too: Netlify injects its own
 gateway pair, and a key you set yourself would take priority over the gateway.
 
 Both primitives need a **credit-based Netlify plan**. The free tier has neither.
@@ -88,10 +104,10 @@ Both primitives need a **credit-based Netlify plan**. The free tier has neither.
 ### 2.4 Check the deployment
 
 1. Open the site. It should render the dashboard with the bundled research already in place — the
-   research is bundled into `apps/web/lib/mono/bundled.json` at build time, so a fresh deployment
+   research is bundled into `lib/mono/bundled.json` at build time, so a fresh deployment
    opens populated rather than empty.
 2. **Create an account** at `/signup` — an email and a password, no third-party setup. It is a row
-   in the `accounts` table.
+   in the `accounts` table, or a Supabase user if you set Supabase for the sign-in.
 3. Paste a **real** job listing and company website and press **Run research**. The run goes to
    the background function and the dashboard polls for it. The company appears under **Companies**
    with no `Sample` badge — that badge only ever appears on the bundled sample dataset.
@@ -139,7 +155,7 @@ in the video, in one sentence each:
 
 - **"The four research agents talk to the Netlify AI Gateway — it fronts Claude, GPT and MiniMax
   from one endpoint, so the model is a deployment setting, not a code change."**
-- **"The accounts, the runs, the companies and the contacts live in the Netlify Database —
+- **"The research runs, the companies and the contacts live in the Netlify Database —
   Postgres that Netlify provisions and migrates on deploy."**
 - **"The company directory is one row per company, shared across accounts — so the research one
   person did is already on file for the next person. A scheduled function sweeps out anything
@@ -161,7 +177,7 @@ in the video, in one sentence each:
 > on), and rank the people most likely to hire for that specific role.
 >
 > The reasoning runs on the **Netlify AI Gateway** — one endpoint in front of Claude, GPT and
-> MiniMax — and the accounts, research runs, companies and contacts live in the **Netlify
+> MiniMax — and the research runs, companies and contacts live in the **Netlify
 > Database**, Postgres that Netlify provisions and migrates on deploy. The research pipeline is a
 > Netlify background function, so a run that reads real pages can take as long as it needs.
 >

@@ -13,8 +13,8 @@ primitives:
 
 - **Netlify AI Gateway** — every model call in the research pipeline goes through the gateway, so
   the reasoning layer can be Anthropic, OpenAI, Gemini or MiniMax without a line of code changing.
-- **Netlify Database** — the accounts, the research runs, the companies and the contacts live in
-  the Postgres that Netlify provisions for the site.
+- **Netlify Database** — the research runs, the companies and the contacts live in the Postgres
+  that Netlify provisions for the site.
 
 ```
 job listing URL ─┐
@@ -145,28 +145,32 @@ source of every claim one click away.
 
 ## Tech
 
-- **Next.js 16 + React 19** — the dashboard (`apps/web`).
+- **Next.js 16 + React 19** — the dashboard, at the root of the repository.
 - **Netlify AI Gateway** — the reasoning layer for every specialist (Anthropic, OpenAI, Gemini,
   MiniMax via OpenRouter), with MiniMax as the local fallback.
-- **Netlify Database** — Postgres for the accounts, the runs, the companies and the contacts.
+- **Netlify Database** — Postgres for the research: the companies, the contacts and the runs.
 - **Netlify Functions** — a background function runs the research pipeline (up to 15 minutes) and a
   scheduled one sweeps stale research out of the shared directory.
 - **AI SDK v7** with an OpenAI-compatible provider, and **Zod v4** for tool argument schemas.
-- **Supabase** (optional) — Auth, Postgres and private Storage, if you would rather point Mono at
-  a Supabase project than a Netlify Database.
+- **Supabase** (optional) — the sign-in. Set its keys next to the Netlify Database and the
+  research stays in Netlify's Postgres while the accounts are Supabase's.
 - **TypeScript 5.9**, shared types and the Postgres row mapping in `packages/mono-core`.
 
 ### Layout
 
+The Next.js app is at the root of the repository, where Netlify's framework detection finds it —
+so there is no plugin configuration and no base directory to get wrong.
+
 ```
 mono/
-├─ apps/web/                     # the dashboard
-│  ├─ app/                       # pages + API routes
-│  ├─ components/                # UI
-│  ├─ lib/mono/                  # repository (the one way in), store, bundled, filter, csv
-│  ├─ lib/netlify/               # database client, account book, mode detection
-│  ├─ lib/research/              # the pipeline: http, crawl, search, dns, verify, tools, prompts
-│  └─ lib/supabase/              # optional Supabase clients
+├─ app/                         # the dashboard: pages + API routes
+├─ components/                  # UI
+├─ lib/
+│  ├─ auth/                     # who is signed in, whichever backend answers it
+│  ├─ mono/                     # repository (the one way in), store, mode, bundled, filter, csv
+│  ├─ netlify/                  # database client, account book, mode detection
+│  ├─ research/                 # the pipeline: http, crawl, search, dns, verify, tools, prompts
+│  └─ supabase/                 # the Supabase clients (sign-in)
 ├─ netlify/
 │  ├─ functions/mono-research.ts # the background function that runs a research run
 │  ├─ functions/mono-purge.ts    # the daily sweep that removes stale research
@@ -227,9 +231,9 @@ OPENAI_MODEL=your-model
 npm run dev
 ```
 
-`next dev apps/web` starts the dashboard. Open <http://localhost:3000>, **Create an account** (an
-email and a password — the accounts are Mono's own unless you configure a database backend), then
-paste a job listing URL and a company website and press **Run research**.
+`npm run dev` starts the dashboard. Open <http://localhost:3000>, **Create an account** (an
+email and a password — the accounts are Mono's own unless you configure Supabase for the
+sign-in), then paste a job listing URL and a company website and press **Run research**.
 
 The run happens in the background; leave the page open and watch the pipeline timeline, or come
 back to the run later — it is persisted.
@@ -287,11 +291,13 @@ settings are already in `netlify.toml`:
 ```toml
 [build]
   command = "npm run build"
-  publish = "apps/web/.next"
+  publish = ".next"
 ```
 
-Node 22 is set for the build. The first production deploy is also what activates the **AI
-Gateway**, so the site has to be deployed at least once before the gateway will answer.
+There is no plugin block: the Next.js app is at the root of the repository, which is where
+Netlify's framework detection looks for it, so the build needs nothing configured by hand. Node 22
+is set for the build. The first production deploy is also what activates the **AI Gateway**, so the
+site has to be deployed at least once before the gateway will answer.
 
 ### 2. Attach a database
 
@@ -322,9 +328,11 @@ available on the free tier.
 Do **not** set `OPENAI_BASE_URL` or `OPENAI_API_KEY`: Netlify injects its own gateway pair, and a
 key you set yourself would take priority over the gateway.
 
-Do **not** set `SUPABASE_*` on the Netlify deployment — with those keys present Mono uses
-Supabase instead of the Netlify Database, and the Netlify primitive would no longer be what is
-powering the app.
+**Supabase is optional, and only for the sign-in.** Set `SUPABASE_URL` and `SUPABASE_ANON_KEY`
+and Mono signs accounts in with Supabase Auth while the research still lives in the Netlify
+Database — the store and the identity are decided separately. Leave them unset and Mono keeps its
+own accounts in the `accounts` table instead. Either way the Netlify Database is what holds the
+research, which is the primitive this entry is about.
 
 ### 4. Deploy and use it
 
@@ -333,7 +341,7 @@ and a company website, and press **Run research**. The run goes to the backgroun
 dashboard polls for it.
 
 The research that ships with the repository is bundled at build time into
-`apps/web/lib/mono/bundled.json`, so a fresh deployment opens with a populated dashboard rather
+`lib/mono/bundled.json`, so a fresh deployment opens with a populated dashboard rather
 than empty states. A live run for the same company supersedes the bundled one.
 
 The directory is shared: the company list every signed-in account sees includes research run by
@@ -348,17 +356,22 @@ runs either way.
 
 ---
 
-## The store: three backends, one interface
+## The store and the identity are two questions
 
-Mono has three ways to keep its state, and every page reads through one facade
-(`apps/web/lib/mono/repository.ts`), so nothing in the product knows which is in play.
+Mono answers two separate questions about state, and they are decided separately:
+
+- **Where the research lives** — the store. Chosen by `lib/mono/mode.ts`.
+- **Who is signed in** — the identity. Chosen by `lib/auth/user.ts`.
+
+Every page reads through one facade (`lib/mono/repository.ts`), so nothing in the product knows
+which is in play.
+
+### The store
 
 | | Files mode | Netlify mode | Supabase mode |
 | --- | --- | --- | --- |
-| When | no database configured | `NETLIFY_DB_URL` is set | `SUPABASE_URL` is set |
-| Accounts | Mono's own — `data/accounts.json`, scrypt | the `accounts` table | Supabase Auth |
-| Session | `mono_session` cookie, HMAC-SHA256 signed | the same cookie | Supabase session, refreshed by the proxy |
-| Research store | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
+| When | no database configured | `NETLIFY_DB_URL` is set | `SUPABASE_URL` is set and no Netlify database |
+| Research | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
 | Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | **shared** — copies are folded on read, `auth.uid() = user_id` still applies to runs |
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
 | Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
@@ -367,12 +380,25 @@ Mono has three ways to keep its state, and every page reads through one facade
 product with no keys at all. The session key lives in `data/.session-secret`, so a restart does not
 sign everybody out.
 
-**Netlify mode** is the deployed one. Accounts are rows in the `accounts` table, the research is
-rows in Postgres, and a deployment has no writable filesystem — so the session key is kept in
-memory unless `MONO_SESSION_SECRET` is set.
+**Netlify mode** is the deployed one. The research is rows in the Postgres Netlify provisions, and
+a deployment has no writable filesystem — so the session key is kept in memory unless
+`MONO_SESSION_SECRET` is set.
 
-**Supabase mode** is optional and unchanged from before: Supabase Auth, Postgres and a private
-Storage bucket for uploaded job listings.
+**Supabase mode** is the research store only when there is no Netlify database to use. It also
+brings a private Storage bucket for uploaded job listings.
+
+### The identity
+
+| | Supabase Auth | Netlify Database | Mono's own |
+| --- | --- | --- | --- |
+| When | `SUPABASE_URL` + `SUPABASE_ANON_KEY` are set | no Supabase, and a Netlify database | neither |
+| Accounts | Supabase's users | the `accounts` table | `data/accounts.json`, scrypt |
+| Session | Supabase session, refreshed by the proxy | `mono_session` cookie, HMAC-SHA256 signed | the same cookie |
+| Sign-up | a row in `auth.users` | a row in `accounts` | a row in `accounts.json` |
+
+Supabase is preferred when its keys are present, so a deployment can sign in with Supabase while
+the research stays in the Netlify Database. The two never have to agree: the Netlify tables keep
+`user_id` as text, so a Supabase uuid is stored as-is, with no foreign key to reconcile.
 
 The service-role key, where Supabase is used, is a secret: it belongs in `.env.local` and on the
 server, never in a client component and never in the repository.
@@ -460,7 +486,7 @@ Mono is built to be *checkable*, not impressive:
 
 Mono enters week 2 (theme: *work tools*) with both of that week's primitives doing real work: the
 **AI Gateway** is the reasoning layer of the research pipeline, and the **Netlify Database** holds
-the accounts, the runs, the companies and the contacts. See `CHALLENGE.md` for the full analysis
+the research runs, the companies and the contacts. See `CHALLENGE.md` for the full analysis
 and `SUBMISSION.md` for the submission checklist.
 
 ## License

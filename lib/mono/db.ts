@@ -13,7 +13,7 @@ import {
   type CompanyRow,
   type ContactRow,
   type RunRow,
-} from "../../../../packages/mono-core/src/rows";
+} from "../../packages/mono-core/src/rows";
 import { adminClient } from "../supabase/admin";
 
 /**

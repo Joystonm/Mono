@@ -1,8 +1,9 @@
 # ─────────────────────────────────────────────────────────────
 # Mono on Netlify.
 #
-# The site is a Next.js app in apps/web, with one Netlify background
-# function that runs the research pipeline.
+# The site is a Next.js app at the root of the repository, with two
+# Netlify functions: one that runs the research pipeline and one that
+# sweeps stale research out of the directory.
 #
 # Two Netlify primitives do the work:
 #
@@ -12,22 +13,19 @@
 # The database is provisioned by the platform when `@netlify/database` is a
 # dependency, and `NETLIFY_DB_URL` is injected into the runtime. The
 # migrations in netlify/database/migrations are applied on deploy.
+#
+# The Next.js app is found by Netlify's framework detection, so there is
+# no plugin configuration here: the app is at the root, where detection
+# looks for it.
 # ─────────────────────────────────────────────────────────────
 
 [build]
   command = "npm run build"
-  publish = "apps/web/.next"
+  publish = ".next"
 
 [build.environment]
   NODE_VERSION = "22"
   NEXT_TELEMETRY_DISABLED = "1"
-
-# The Next.js runtime. appDir points it at the project root of the app,
-# which is not the repository root.
-[[plugins]]
-  package = "@netlify/plugin-nextjs"
-  [plugins.inputs]
-    appDir = "apps/web"
 
 [functions]
   directory = "netlify/functions"

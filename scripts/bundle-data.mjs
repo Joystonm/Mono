@@ -44,7 +44,7 @@ const runs = [
   ...readFolder("seed/runs").map(asSample),
 ];
 
-const target = join(root, "apps", "web", "lib", "mono", "bundled.json");
+const target = join(root, "lib", "mono", "bundled.json");
 mkdirSync(dirname(target), { recursive: true });
 writeFileSync(target, `${JSON.stringify({ companies, runs }, null, 2)}\n`, "utf8");
 

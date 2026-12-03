@@ -32,6 +32,3 @@ chrome-profile/
 
 # scratch space for end-to-end research runs
 .tmp-e2e/
-
-# leftover log from the eve days
-.agentlog

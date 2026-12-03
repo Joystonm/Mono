@@ -8,11 +8,11 @@
  *   npm run smoke
  */
 
-import { crawlCompany } from "../apps/web/lib/research/crawl.ts";
-import { resolveMailRouting } from "../apps/web/lib/research/dns.ts";
-import { fetchPage } from "../apps/web/lib/research/http.ts";
-import { searchWeb, wikipediaExtract, wikipediaSearch } from "../apps/web/lib/research/search.ts";
-import { deriveCandidates, patternKey, verifyEmail } from "../apps/web/lib/research/verify.ts";
+import { crawlCompany } from "../lib/research/crawl.ts";
+import { resolveMailRouting } from "../lib/research/dns.ts";
+import { fetchPage } from "../lib/research/http.ts";
+import { searchWeb, wikipediaExtract, wikipediaSearch } from "../lib/research/search.ts";
+import { deriveCandidates, patternKey, verifyEmail } from "../lib/research/verify.ts";
 
 const TARGETS = [
   { name: "37signals", site: "https://basecamp.com" },
