@@ -6,7 +6,6 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import { SampleBadge } from "@/components/SampleBadge";
 import { ShareSnapshotButton } from "@/components/ShareSnapshotButton";
 import { readCompany } from "@/lib/mono/repository";
-import { formatDate } from "@/lib/mono/format";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
 export const dynamic = "force-dynamic";
@@ -70,7 +69,6 @@ export default async function CompanyPage({ params }: { params: Promise<{ id: st
                   <span className="badge badge-role">Hiring: {company.jobProfile.title}</span>
                 ) : null}
                 {record.sample ? <SampleBadge /> : null}
-                <span className="hint">Updated {formatDate(company.updatedAt)}</span>
               </div>
               {company.description || company.summary ? (
                 <p className="deck">{company.description || company.summary}</p>

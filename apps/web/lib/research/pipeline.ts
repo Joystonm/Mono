@@ -1,5 +1,6 @@
 import { generateText, type ToolSet } from "ai";
 import type { CompanyProfile, Contact, JobProfile, ResearchRun } from "@mono/types";
+import { purgeExpiredResearch } from "../mono/repository";
 import { githubAddresses, type GitHubOutcome } from "./github";
 import { extractJson } from "./json";
 import { resolveModel, type ModelCandidate } from "./model";
@@ -848,6 +849,24 @@ export async function runResearchPipeline(request: PipelineRequest): Promise<Pip
 
   const saved = await saveCompanyRecord(userId, company, merged);
   console.log(`[mono] run finished in ${since()}s — ${saved.contacts} contacts`);
+
+  /*
+   * Fresh research is the reason the directory is worth reading, so the stale
+   * part of it goes when new research arrives.
+   */
+  try {
+    const purged = await purgeExpiredResearch();
+    if (purged.companies > 0 || purged.contacts > 0) {
+      console.log(
+        `[mono] removed ${purged.companies} stale companies and ${purged.contacts} stale contacts`,
+      );
+    }
+  } catch (cause) {
+    console.error(
+      "[mono] could not remove the stale research:",
+      cause instanceof Error ? cause.message : cause,
+    );
+  }
 
   /*
    * A run that found nothing at all did not succeed — it failed to reach the

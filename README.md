@@ -103,6 +103,11 @@ address never scores as `verified` unless the domain is live **and** a pattern w
   POC-fit score and reason, and a source link for every person.
 - **Filter & search** — free-text search across every field, verification filter, department filter,
   points-of-contact-only toggle, company filter, sortable columns.
+- **A shared directory** — the company list is public to every signed-in account: a company one
+  person researched is on file for the next, so nobody pays for the same search twice. Your own
+  research is marked "Yours"; everyone else's is just there to start from.
+- **Fresh by construction** — research older than the freshness window (a month by default) is
+  deleted rather than shown, and the directory only ever holds contacts worth emailing.
 - **Saved companies** — every researched company persists; revisit and compare their directories.
 - **Run history** — every run with its status, pipeline stage count, start time and duration.
 - **CSV export** — 18 columns including verification, confidence, signals, POC flag, relevance score,
@@ -144,7 +149,8 @@ source of every claim one click away.
 - **Netlify AI Gateway** — the reasoning layer for every specialist (Anthropic, OpenAI, Gemini,
   MiniMax via OpenRouter), with MiniMax as the local fallback.
 - **Netlify Database** — Postgres for the accounts, the runs, the companies and the contacts.
-- **Netlify Functions** — one background function runs the research pipeline (up to 15 minutes).
+- **Netlify Functions** — a background function runs the research pipeline (up to 15 minutes) and a
+  scheduled one sweeps stale research out of the shared directory.
 - **AI SDK v7** with an OpenAI-compatible provider, and **Zod v4** for tool argument schemas.
 - **Supabase** (optional) — Auth, Postgres and private Storage, if you would rather point Mono at
   a Supabase project than a Netlify Database.
@@ -163,6 +169,7 @@ mono/
 │  └─ lib/supabase/              # optional Supabase clients
 ├─ netlify/
 │  ├─ functions/mono-research.ts # the background function that runs a research run
+│  ├─ functions/mono-purge.ts    # the daily sweep that removes stale research
 │  └─ database/migrations/       # the Postgres schema, applied on deploy
 ├─ packages/mono-core/src/       # shared types and the Postgres row mapping
 ├─ scripts/                      # build bundling, the research smoke test
@@ -266,6 +273,7 @@ BRAVE_API_KEY=…
 | `MONO_DATA_DIR` | Where research JSON is written in files mode (default `<root>/data`). |
 | `MONO_CONTACT_EMAIL` | Address identifying Mono to APIs and reference sites (used in the user agent). |
 | `MONO_SMTP_CHECK` | Set to `1` to check whether a mail server accepts an address. |
+| `MONO_RESEARCH_TTL_DAYS` | How long research stays in the shared directory, in days (default `30`). Older research is deleted, not shown. |
 
 ---
 
@@ -288,9 +296,9 @@ Gateway**, so the site has to be deployed at least once before the gateway will 
 ### 2. Attach a database
 
 Netlify provisions a Postgres for the site when `@netlify/database` is a dependency — it is — and
-injects `NETLIFY_DB_URL` into the runtime. The migration in
-`netlify/database/migrations/20261202090000_init.sql` creates the `accounts`, `runs`, `companies`
-and `contacts` tables and is applied on deploy.
+injects `NETLIFY_DB_URL` into the runtime. The migrations in `netlify/database/migrations` create
+the `accounts`, `runs`, `companies` and `contacts` tables and then make the company directory
+shared (one row per company, `user_id` kept only as attribution). Both are applied on deploy.
 
 To work on it locally:
 
@@ -328,6 +336,16 @@ The research that ships with the repository is bundled at build time into
 `apps/web/lib/mono/bundled.json`, so a fresh deployment opens with a populated dashboard rather
 than empty states. A live run for the same company supersedes the bundled one.
 
+The directory is shared: the company list every signed-in account sees includes research run by
+other accounts, so the second person to look for a company starts from the first person's findings.
+Run history stays private — a run belongs to the account that started it.
+
+Two things keep the directory fresh. The pipeline runs a sweep after every research run, and a
+scheduled Netlify function (`mono-purge`, once a day) runs the same sweep: research older than
+`MONO_RESEARCH_TTL_DAYS` — a month by default — is deleted, along with its contacts and its
+expired runs. The scheduled function needs a plan that allows cron; the pipeline's own sweep
+runs either way.
+
 ---
 
 ## The store: three backends, one interface
@@ -341,7 +359,7 @@ Mono has three ways to keep its state, and every page reads through one facade
 | Accounts | Mono's own — `data/accounts.json`, scrypt | the `accounts` table | Supabase Auth |
 | Session | `mono_session` cookie, HMAC-SHA256 signed | the same cookie | Supabase session, refreshed by the proxy |
 | Research store | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
-| Row ownership | the account's own directory | `user_id` on every row | `auth.uid() = user_id`, enforced by RLS |
+| Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | **shared** — copies are folded on read, `auth.uid() = user_id` still applies to runs |
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
 | Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
 
@@ -368,12 +386,14 @@ states. It is **not** research output: every row taken from it is tagged and sho
 badge in the UI, and its CSV rows are written as `Data source = sample`. A live research run always
 supersedes the sample record for the same company.
 
-`data/` holds the output of live runs, and four real runs are committed there — the ones below are
-what they actually found, and each run's timeline is on its run page:
+`data/` holds the output of live runs, and six completed runs are committed there across five
+companies — the ones below are what they actually found, and each run's timeline is on its run
+page:
 
 | Run | Input | Result |
 | --- | --- | --- |
 | Ghost | `ghost.org/about` + `ghost.org` | Role traced to *Senior Security Engineer* on the Ghost careers site; company profiled from its own pages and the Ghost Foundation record; `evan@ghost.org` read verbatim from a public commit trailer and corroborated by `CODEOWNERS`, plus the published `security@` and `support@` team inboxes. |
+| Clera | a live `getclera.com` posting for a Developer Relations engineer | Profiled as Clera — an AI agent platform whose agents talk to candidates over messaging and voice; four contacts, each cited, led by the three co-founders (CTO, CEO, COO) and the company's published general mailbox. |
 | Sentry | a live `sentry.io/careers/…` posting for *Senior Software Engineer, Billing Platform* | Company profiled as Functional Software, Inc. (SF, 200+ people, $217M raised, Django/ClickHouse); 14 people discovered, 10 verified against MX and the page they were read on, 4 derived from the domain pattern and marked `likely` rather than `verified`. |
 | Cursor | a live `cursor.com/careers/…` posting for *Community Operations Lead* | Profiled as Anysphere, Inc.; 7 contacts from 38 sources, led by the community-programme owner (95) and the community, students and hiring team inboxes. |
 | Diagrid | a live `jobs.ashbyhq.com/diagrid/…` posting for *Developer Advocate* | Profiled as Diagrid (Seattle; cloud-native infrastructure around Dapr and Kubernetes; $24.2M raised); 18 people, each with a cited source — eight of their addresses read verbatim off public `dapr/dapr` commit pages. The top point of contact is the company's own Developer Advocate (91), then the Head of People who owns recruiting (90) and the Dapr runtime team lead (66). |

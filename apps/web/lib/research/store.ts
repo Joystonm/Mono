@@ -1,9 +1,12 @@
 import type { CompanyProfile, CompanyRecord, Contact, ResearchRun } from "@mono/types";
+import { mergeContacts } from "@mono/merge";
 import * as db from "../mono/db";
 import * as files from "../mono/store";
 import * as netlifyDb from "../netlify/db";
 import { isNetlifyDatabaseConfigured } from "../netlify/mode";
 import { isServiceRoleConfigured } from "../supabase/mode";
+
+export { mergeContacts };
 
 /**
  * Where the research pipeline writes.
@@ -51,73 +54,6 @@ export function contactId(companyId: string, email: string): string {
 }
 
 /**
- * Titles that mean "we did not find a title".
- *
- * A person read off a commit page has a name and an address but no job, so
- * the specialist gives them the plainest honest title it can. That is the
- * right thing to write down, but it must not overwrite a title that was read
- * off the company's own team page in an earlier run.
- */
-const GENERIC_TITLES = new Set([
-  "engineer",
-  "software engineer",
-  "developer",
-  "employee",
-  "team member",
-  "staff member",
-  "member",
-  "worker",
-  "unknown",
-  "none",
-  "n/a",
-]);
-
-/** The title worth keeping when two runs disagree. */
-function betterTitle(existing: string | undefined, incoming: string | undefined): string | undefined {
-  if (!incoming) return existing;
-  if (!existing) return incoming;
-  const before = existing.trim().toLowerCase();
-  const after = incoming.trim().toLowerCase();
-  if (before === after) return incoming;
-  if (GENERIC_TITLES.has(after) && !GENERIC_TITLES.has(before)) return existing;
-  return incoming;
-}
-
-/** Merge newly discovered contacts into a saved company, keeping the best data. */
-export function mergeContacts(existing: Contact[], incoming: Contact[]): Contact[] {
-  const byEmail = new Map<string, Contact>();
-  for (const contact of existing) byEmail.set(contact.email.toLowerCase(), contact);
-
-  for (const contact of incoming) {
-    const key = contact.email.toLowerCase();
-    const current = byEmail.get(key);
-    if (!current) {
-      byEmail.set(key, contact);
-      continue;
-    }
-    byEmail.set(key, {
-      ...current,
-      ...Object.fromEntries(
-        Object.entries(contact).filter(([, value]) => value !== undefined && value !== "" && value !== null),
-      ),
-      // A later run must not replace a title that was read off the company's
-      // own pages with the placeholder a commit page can support.
-      title: betterTitle(current.title, contact.title),
-      // Never downgrade a confirmed address.
-      confidence: Math.max(current.confidence ?? 0, contact.confidence ?? 0),
-      verification:
-        current.verification === "verified" || contact.verification === "verified"
-          ? "verified"
-          : (contact.verification ?? current.verification),
-      signals: [...new Set([...(current.signals ?? []), ...(contact.signals ?? [])])],
-      discoveredAt: current.discoveredAt ?? contact.discoveredAt,
-    });
-  }
-
-  return [...byEmail.values()].sort((a, b) => (b.relevanceScore ?? 0) - (a.relevanceScore ?? 0));
-}
-
-/**
  * The record as it stands now.
  *
  * Both tiers are read and merged: the file workspace may hold research from
@@ -129,11 +65,13 @@ export async function readCompanyRecord(
 ): Promise<CompanyRecord | null> {
   const onDisk = files.readCompany(id, userId);
 
+  // The directory is shared, so the database is read whoever researched the
+  // company: a run merges its findings with what is already on file.
   let inDatabase: CompanyRecord | null = null;
-  if (userId && isServiceRoleConfigured()) {
-    inDatabase = await db.dbReadCompany(userId, id);
-  } else if (userId && isNetlifyDatabaseConfigured()) {
-    inDatabase = await netlifyDb.dbReadCompany(userId, id);
+  if (isServiceRoleConfigured()) {
+    inDatabase = await db.dbReadCompany(id);
+  } else if (isNetlifyDatabaseConfigured()) {
+    inDatabase = await netlifyDb.dbReadCompany(id);
   }
 
   if (!onDisk && !inDatabase) return null;
@@ -171,7 +109,7 @@ export async function saveCompanyRecord(
   if (userId && isServiceRoleConfigured()) {
     await db.dbSaveCompany(userId, record);
     savedTo = "database";
-  } else if (userId && isNetlifyDatabaseConfigured()) {
+  } else if (isNetlifyDatabaseConfigured()) {
     await netlifyDb.dbSaveCompany(userId, record);
     savedTo = "database";
   }

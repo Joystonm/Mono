@@ -14,7 +14,8 @@
     "allowImportingTsExtensions": true,
     "types": ["node"],
     "paths": {
-      "@mono/*": ["./packages/mono-core/src/*"]
+      "@mono/*": ["./packages/mono-core/src/*"],
+      "@/*": ["./apps/web/*"]
     }
   },
   "include": ["packages/**/*.ts", "netlify/**/*.ts", "scripts/**/*.ts"],

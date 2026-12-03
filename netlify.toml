@@ -40,3 +40,9 @@
 # minutes, which is what a real research run needs.
 [functions.mono-research]
   background = true
+
+# The freshness sweep: research older than the freshness window is deleted,
+# once a day. The pipeline runs the same sweep whenever new research
+# arrives, so a busy site never keeps a stale record.
+[functions.mono-purge]
+  schedule = "17 4 * * *"

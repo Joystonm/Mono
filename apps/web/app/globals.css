@@ -836,6 +836,21 @@ input[type="file"].input::file-selector-button {
   display: none;
 }
 
+/*
+ * Marks the research this account brought to the shared directory. The same
+ * hairline box as the sample badge, in the accent colour.
+ */
+.badge-mine {
+  color: var(--accent);
+  border: 1px solid var(--rule-2);
+  border-radius: 2px;
+  padding: 1px 6px;
+}
+
+.badge-mine::before {
+  display: none;
+}
+
 /* ── chips ─────────────────────────────────────────────────── */
 
 .chip {

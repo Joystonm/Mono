@@ -36,37 +36,40 @@ async function ownerId(explicit?: string): Promise<string | null> {
   return user?.id ?? null;
 }
 
+/**
+ * Every company on file, whoever researched it.
+ *
+ * The directory is shared: a company one account researched is on file for
+ * every account, so nobody has to research it twice. The runs are not shared —
+ * a run belongs to the account that started it.
+ */
 export async function listCompanies(userId?: string): Promise<CompanyRecord[]> {
   const mode = storeMode();
   const id = await ownerId(userId);
 
   if (mode === "supabase") {
-    if (!id) return [];
-    return db.dbListCompanies(id);
+    return db.dbListCompanies();
   }
 
   if (mode === "netlify") {
-    if (!id) return [];
-    return mergeCompanies(await netlifyDb.dbListCompanies(id));
+    return mergeCompanies(await netlifyDb.dbListCompanies());
   }
 
   return files.listCompanies(id);
 }
 
+/** One company, whoever researched it. */
 export async function readCompany(id: string, userId?: string): Promise<CompanyRecord | null> {
   const mode = storeMode();
   const owner = await ownerId(userId);
 
   if (mode === "supabase") {
-    if (!owner) return null;
-    return db.dbReadCompany(owner, id);
+    return db.dbReadCompany(id);
   }
 
   if (mode === "netlify") {
-    if (owner) {
-      const own = await netlifyDb.dbReadCompany(owner, id);
-      if (own) return own;
-    }
+    const shared = await netlifyDb.dbReadCompany(id);
+    if (shared) return shared;
     return findBundledCompany(id);
   }
 
@@ -157,6 +160,40 @@ export async function writeRun(run: ResearchRun, userId?: string): Promise<void>
   }
 
   files.writeRun(run, owner);
+}
+
+/**
+ * How long research stays in the directory.
+ *
+ * A contact directory is only worth reading while it is current, so research
+ * older than this is deleted rather than shown. A month is the default; a
+ * deployment can set it with `MONO_RESEARCH_TTL_DAYS`.
+ */
+export function researchTtlDays(): number {
+  const raw = Number(process.env.MONO_RESEARCH_TTL_DAYS);
+  if (!Number.isFinite(raw) || raw <= 0) return 30;
+  return Math.floor(raw);
+}
+
+/**
+ * Deletes research that has gone stale.
+ *
+ * Called after a run is saved and by the scheduled function, so the directory
+ * only ever holds what is still worth sending email to.
+ */
+export async function purgeExpiredResearch(): Promise<{
+  companies: number;
+  contacts: number;
+  runs: number;
+}> {
+  const mode = storeMode();
+  const ttl = researchTtlDays();
+
+  if (mode === "supabase") return db.dbPurgeExpired(ttl);
+  if (mode === "netlify") return netlifyDb.dbPurgeExpired(ttl);
+
+  const purged = files.purgeExpired(ttl);
+  return { companies: purged.companies, contacts: 0, runs: purged.runs };
 }
 
 export { db };

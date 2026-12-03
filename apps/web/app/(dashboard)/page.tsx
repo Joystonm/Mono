@@ -6,7 +6,7 @@ import { VerificationBadge } from "@/components/VerificationBadge";
 import type { CompanyRecord } from "@mono/types";
 import { listCompanies, listRuns } from "@/lib/mono/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { formatDate, formatDateTime, formatDuration } from "@/lib/mono/format";
+import { formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
 
@@ -204,7 +204,6 @@ export default async function Home() {
                   <th className="num">Contacts</th>
                   <th className="num">POCs</th>
                   <th className="num">Verified</th>
-                  <th>Updated</th>
                   <th />
                 </tr>
               </thead>
@@ -233,9 +232,6 @@ export default async function Home() {
                       <td className="num">{record.contacts.length}</td>
                       <td className="num">{pocCount}</td>
                       <td className="num">{verifiedCount}</td>
-                      <td className="hint" style={{ whiteSpace: "nowrap" }}>
-                        {formatDate(company.updatedAt)}
-                      </td>
                       <td>
                         <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
                           <Link className="btn btn-ghost btn-sm" href={`/companies/${company.id}/contacts`}>

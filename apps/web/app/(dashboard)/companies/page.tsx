@@ -1,5 +1,6 @@
 import { CompaniesTable, type CompanyRow } from "@/components/CompaniesTable";
 import { ImportButton } from "@/components/ImportButton";
+import { getCurrentUser } from "@/lib/auth/user";
 import { listCompanies } from "@/lib/mono/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
 
@@ -7,6 +8,7 @@ export const dynamic = "force-dynamic";
 
 export default async function CompaniesPage() {
   const records = await listCompanies();
+  const user = await getCurrentUser();
   const hasSamples = records.some((record) => record.sample);
   const importable = isSupabaseConfigured() && records.length === 0;
 
@@ -22,7 +24,7 @@ export default async function CompaniesPage() {
       contacts: record.contacts.length,
       pocs: record.contacts.filter((contact) => contact.pocRelevant).length,
       verified: record.contacts.filter((contact) => contact.verification === "verified").length,
-      updatedAt: company.updatedAt,
+      mine: Boolean(user && record.researchedBy === user.id),
       sample: Boolean(record.sample),
     };
   });
@@ -43,8 +45,9 @@ export default async function CompaniesPage() {
         <div className="eyebrow">Saved companies</div>
         <h1 className="page-title">Companies</h1>
         <p className="page-sub">
-          Every company Mono has researched, with the contact directory it produced. Open one to see
-          the profile, the analysed role and the ranked points of contact.
+          The shared directory: every company Mono has researched, whoever ran the scan. Start from
+          what is already on file instead of running the same search again — open one to see the
+          profile, the analysed role and the ranked points of contact.
         </p>
       </div>
 

@@ -97,6 +97,10 @@ Both primitives need a **credit-based Netlify plan**. The free tier has neither.
    with no `Sample` badge — that badge only ever appears on the bundled sample dataset.
 4. Open **Contacts** and check that the new addresses are there with a verification status and a
    source link.
+5. The company list is **shared**: sign in with a second account and the company you just
+   researched is already there, marked "Yours" for the account that ran it. Nobody searches twice.
+6. Nothing in the directory shows a date. Research older than a month is deleted rather than
+   shown, and the sweep runs after every research run and once a day on a schedule.
 
 ---
 
@@ -115,8 +119,9 @@ Both primitives need a **credit-based Netlify plan**. The free tier has neither.
 6. **The evidence** — open a contact's source link and the verification badge's tooltip.
 7. **The export** — download the CSV.
 8. **The run history** — `/runs`, every run with its status and duration.
-9. *(Optional)* **The accounts** — `/signup`, sign in, and the dashboard showing only that
-   account's research.
+9. *(Optional)* **The accounts** — `/signup`, sign in with a second account, and the shared
+   directory: the first account's research is already there to start from, marked "Yours" for
+   whoever ran it.
 
 **Start the run before you record.** A run takes a few minutes because the agents read real pages.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
@@ -136,6 +141,9 @@ in the video, in one sentence each:
   from one endpoint, so the model is a deployment setting, not a code change."**
 - **"The accounts, the runs, the companies and the contacts live in the Netlify Database —
   Postgres that Netlify provisions and migrates on deploy."**
+- **"The company directory is one row per company, shared across accounts — so the research one
+  person did is already on file for the next person. A scheduled function sweeps out anything
+  older than a month, so it never goes stale."**
 
 ---
 
@@ -159,6 +167,11 @@ in the video, in one sentence each:
 >
 > Every contact ships with a source URL, a verification status and a confidence score, so you can
 > check the work before you send the first email. Filter, search, rank, export to CSV.
+>
+> The company directory is shared: a company one account researched is on file for every account,
+> so the second person to look starts from the first person's findings instead of paying for the
+> same search again. Run history stays private. Research older than a month is deleted rather than
+> shown — a daily scheduled sweep and a sweep after every run keep the directory current.
 
 ## 6. X post
 

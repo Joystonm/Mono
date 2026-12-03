@@ -16,7 +16,14 @@ import type {
  */
 
 export interface CompanyRow {
-  user_id: string;
+  /**
+   * The account whose research this row holds.
+   *
+   * The directory is shared, so this is attribution rather than ownership:
+   * every account can read the row, and the account that researched it last
+   * is the one named here.
+   */
+  user_id: string | null;
   id: string;
   name: string;
   website: string | null;
@@ -41,7 +48,8 @@ export interface CompanyRow {
 }
 
 export interface ContactRow {
-  user_id: string;
+  /** The account whose research this row holds. Attribution, not ownership. */
+  user_id: string | null;
   id: string;
   company_id: string;
   name: string;
@@ -95,7 +103,11 @@ export function asString(value: unknown): string | undefined {
 
 /* ── mapping ────────────────────────────────────────────────── */
 
-export function companyToRow(company: CompanyProfile, userId: string, sample: boolean): CompanyRow {
+export function companyToRow(
+  company: CompanyProfile,
+  userId: string | null,
+  sample: boolean,
+): CompanyRow {
   return {
     user_id: userId,
     id: company.id,
@@ -147,7 +159,11 @@ export function rowToCompany(row: CompanyRow): CompanyProfile {
   };
 }
 
-export function contactToRow(contact: Contact, userId: string, sample: boolean): ContactRow {
+export function contactToRow(
+  contact: Contact,
+  userId: string | null,
+  sample: boolean,
+): ContactRow {
   return {
     user_id: userId,
     id: contact.id,

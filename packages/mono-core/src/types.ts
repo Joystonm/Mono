@@ -135,6 +135,14 @@ export interface CompanyRecord {
    * mistaken for findings the agent actually produced.
    */
   sample?: boolean;
+  /**
+   * The account that researched the company, when the store knows it.
+   *
+   * The directory is shared — a company researched by one account is on file
+   * for every account — so this says whose research is on file, not who may
+   * see it.
+   */
+  researchedBy?: string | null;
 }
 
 /** A single web-search result. */

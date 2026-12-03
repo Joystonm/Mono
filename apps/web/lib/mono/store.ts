@@ -1,6 +1,15 @@
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  unlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { join, resolve } from "node:path";
 import type { CompanyRecord, ResearchRun } from "@mono/types";
+import { mergeCompanyRecords } from "@mono/merge";
 
 /**
  * Read-side access to the store the research pipeline writes to.
@@ -134,39 +143,57 @@ function isShadowed(sample: CompanyRecord, live: CompanyRecord[]): boolean {
   });
 }
 
-/** The account's own research plus the research that ships with the repo. */
-function liveCompanies(userId?: string | null): CompanyRecord[] {
-  const own = readCompanyDir(companiesDir(userId));
-  const shared = userId ? readCompanyDir(join(dataDir(), "companies")) : [];
-  return [...own, ...shared];
+/**
+ * The accounts that have research on this machine.
+ */
+function accountIds(): string[] {
+  const root = join(dataDir(), "accounts");
+  if (!existsSync(root)) return [];
+  try {
+    return readdirSync(root, { withFileTypes: true })
+      .filter((entry) => entry.isDirectory())
+      .map((entry) => entry.name);
+  } catch {
+    // A machine without readable account directories still has the shared tier.
+    return [];
+  }
+}
+
+/**
+ * Every company on file, whoever researched it.
+ *
+ * The directory is shared: an account's research is on file for every
+ * account, so all the tiers are read and the copies of the same company are
+ * folded into one record.
+ */
+function liveCompanies(): CompanyRecord[] {
+  const shared = readCompanyDir(join(dataDir(), "companies"));
+  const own = accountIds().flatMap((account) =>
+    readCompanyDir(join(dataDir(), "accounts", account, "companies")),
+  );
+  return mergeCompanyRecords([...shared, ...own]);
 }
 
 export function listCompanies(userId?: string | null): CompanyRecord[] {
-  const live = liveCompanies(userId);
+  const live = liveCompanies();
   const samples = readCompanyDir(join(seedDir(), "companies"))
     .filter((record) => !isShadowed(record, live))
     .map((record) => ({ ...record, sample: true }));
 
-  return [...live, ...samples].sort((a, b) =>
-    (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""),
-  );
+  return mergeCompanyRecords([...live, ...samples]);
 }
 
 export function readCompany(id: string, userId?: string | null): CompanyRecord | null {
-  if (userId) {
-    const own = readJson<CompanyRecord>(join(companiesDir(userId), `${id}.json`));
-    if (own?.company) return own;
-  }
-
-  const live = readJson<CompanyRecord>(join(dataDir(), "companies", `${id}.json`));
-  if (live?.company) return live;
+  const live = liveCompanies();
+  const direct = live.find((record) => record.company.id === id);
+  if (direct) return direct;
 
   const sample = readJson<CompanyRecord>(join(seedDir(), "companies", `${id}.json`));
   if (!sample?.company) return null;
 
   // The company has been researched for real: show the live record, not the
   // sample it replaces.
-  const shadow = liveCompanies(userId).find((record) => isShadowed(sample, [record]));
+  const shadow = live.find((record) => isShadowed(sample, [record]));
   if (shadow) return shadow;
 
   return { ...sample, sample: true };
@@ -247,4 +274,52 @@ export function writeRun(run: ResearchRun, userId?: string | null): void {
   const temp = `${file}.${process.pid}.tmp`;
   writeFileSync(temp, JSON.stringify(run, null, 2), "utf8");
   renameSync(temp, file);
+}
+
+/**
+ * Removes research that has gone stale.
+ *
+ * A contact directory is only worth reading while it is current: people move
+ * on, and an address that was right a year ago is worse than no address. So
+ * research older than the freshness window is deleted.
+ *
+ * The shared tier is left alone — it holds the research that ships with the
+ * repository, which is evidence rather than a live directory.
+ */
+export function purgeExpired(ttlDays: number): { companies: number; runs: number } {
+  const cutoff = Date.now() - ttlDays * 86_400_000;
+  let companies = 0;
+  let runs = 0;
+
+  for (const account of accountIds()) {
+    const base = join(dataDir(), "accounts", account);
+    companies += purgeDir(join(base, "companies"), cutoff);
+    runs += purgeDir(join(base, "runs"), cutoff);
+  }
+
+  return { companies, runs };
+}
+
+/** Deletes the records in a directory that are older than the cutoff. */
+function purgeDir(dir: string, cutoff: number): number {
+  if (!existsSync(dir)) return 0;
+  let removed = 0;
+
+  try {
+    for (const file of readdirSync(dir)) {
+      if (!file.endsWith(".json")) continue;
+      const path = join(dir, file);
+      const record = readJson<{ updatedAt?: string; createdAt?: string }>(path);
+      const at = record?.updatedAt ?? record?.createdAt;
+      if (!at) continue;
+      if (new Date(at).getTime() < cutoff) {
+        unlinkSync(path);
+        removed += 1;
+      }
+    }
+  } catch {
+    // A directory that cannot be pruned is left as it is.
+  }
+
+  return removed;
 }

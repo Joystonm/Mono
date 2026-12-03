@@ -1,4 +1,5 @@
 import type { CompanyRecord, Contact, ResearchRun } from "@mono/types";
+import { mergeCompanyRecords } from "@mono/merge";
 import {
   companyToRow,
   contactToRow,
@@ -18,6 +19,11 @@ import {
  * does (`lib/mono/db.ts`), written in plain SQL. The row shapes are the ones
  * in `packages/mono-core/src/rows`, one for one, so nothing above this file
  * knows that a database is involved.
+ *
+ * The directory is shared. A company researched by one account is on file for
+ * every account — there is one row per company, and `user_id` says whose
+ * research is on file rather than who may see it. The runs are different: a
+ * run belongs to the account that started it.
  *
  * The client is loaded on demand: `@netlify/database` is only needed on a
  * deployment that has a database attached, and a laptop running `npm run dev`
@@ -56,74 +62,77 @@ export async function dbQuery<T = Record<string, unknown>>(
 
 /* ── reads ──────────────────────────────────────────────────── */
 
-/**
- * A live record replaces the sample record for the same company.
- *
- * The bundled sample calls Ghost `ghost` while a real run calls it
- * `ghost.org`, but they agree on the domain — the company's actual identity
- * — so the domain is what decides.
- */
-function isShadowed(row: CompanyRow, live: CompanyRow[]): boolean {
-  const domain = row.domain?.trim().toLowerCase();
-  const id = row.id?.trim().toLowerCase();
-  return live.some((other) => {
-    if (id && other.id?.trim().toLowerCase() === id) return true;
-    return Boolean(domain) && other.domain?.trim().toLowerCase() === domain;
-  });
-}
-
-export async function dbListCompanies(userId: string): Promise<CompanyRecord[]> {
-  const companyRows = await dbQuery<CompanyRow>(
-    "select * from companies where user_id = $1",
-    [userId],
-  );
-  const contactRows = await dbQuery<ContactRow>(
-    "select * from contacts where user_id = $1",
-    [userId],
-  );
-
-  const live = companyRows.filter((row) => !row.sample);
+/** The contacts of a set of companies, keyed by the company they belong to. */
+async function contactsByCompany(companyIds: string[]): Promise<Map<string, Contact[]>> {
   const byCompany = new Map<string, Contact[]>();
+  if (companyIds.length === 0) return byCompany;
+
+  const contactRows = await dbQuery<ContactRow>(
+    "select * from contacts where company_id = any($1)",
+    [companyIds],
+  );
+
   for (const contact of contactRows) {
     const list = byCompany.get(contact.company_id) ?? [];
     list.push(rowToContact(contact));
     byCompany.set(contact.company_id, list);
   }
+  return byCompany;
+}
 
-  return companyRows
-    .filter((row) => !row.sample || !isShadowed(row, live))
-    .map((row) => ({
+/**
+ * Every company on file, whoever researched it.
+ *
+ * One row per company, so the list is the directory: a company that one
+ * account researched is here for all of them.
+ */
+export async function dbListCompanies(): Promise<CompanyRecord[]> {
+  const companyRows = await dbQuery<CompanyRow>("select * from companies");
+  const byCompany = await contactsByCompany(companyRows.map((row) => row.id));
+
+  return mergeCompanyRecords(
+    companyRows.map((row) => ({
       company: rowToCompany(row),
       contacts: byCompany.get(row.id) ?? [],
       sample: row.sample || undefined,
-    }))
-    .sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
+      researchedBy: row.user_id ?? null,
+    })),
+  );
 }
 
-export async function dbReadCompany(userId: string, id: string): Promise<CompanyRecord | null> {
-  const rows = await dbQuery<CompanyRow>(
-    "select * from companies where user_id = $1",
-    [userId],
+/**
+ * One company, whoever researched it.
+ *
+ * The id is the domain, and the shipped dataset may file the same company
+ * under a different id — the sample calls Ghost `ghost`, a real run calls it
+ * `ghost.org` — so the copies for the same domain are folded together.
+ */
+export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
+  const direct = await dbQuery<CompanyRow>("select * from companies where id = $1", [id]);
+  if (direct.length === 0) return null;
+
+  const domain = direct[0]!.domain?.trim().toLowerCase();
+  const twins = domain
+    ? await dbQuery<CompanyRow>("select * from companies where lower(domain) = $1", [domain])
+    : [];
+
+  const rows = [
+    ...direct,
+    ...twins.filter((row) => !direct.some((other) => other.id === row.id)),
+  ];
+
+  const byCompany = await contactsByCompany(rows.map((row) => row.id));
+
+  const merged = mergeCompanyRecords(
+    rows.map((row) => ({
+      company: rowToCompany(row),
+      contacts: byCompany.get(row.id) ?? [],
+      sample: row.sample || undefined,
+      researchedBy: row.user_id ?? null,
+    })),
   );
 
-  const direct = rows.find((row) => row.id === id);
-  const domain = direct?.domain?.trim().toLowerCase();
-  const twin = domain
-    ? rows.find((row) => row.domain?.trim().toLowerCase() === domain && !row.sample)
-    : undefined;
-  const row = twin ?? direct;
-  if (!row) return null;
-
-  const contactRows = await dbQuery<ContactRow>(
-    "select * from contacts where user_id = $1 and company_id = $2",
-    [userId, row.id],
-  );
-
-  return {
-    company: rowToCompany(row),
-    contacts: contactRows.map(rowToContact),
-    sample: row.sample || undefined,
-  };
+  return merged[0] ?? null;
 }
 
 export async function dbListRuns(userId: string, limit = 20): Promise<ResearchRun[]> {
@@ -184,7 +193,14 @@ export async function dbWriteRun(userId: string, run: ResearchRun): Promise<void
   );
 }
 
-export async function dbSaveCompany(userId: string, record: CompanyRecord): Promise<void> {
+/**
+ * Writes the company and its contacts.
+ *
+ * There is one row per company, so a second account researching the same
+ * company refreshes it rather than adding a copy — which is what keeps the
+ * shared directory fresh rather than full of near-duplicates.
+ */
+export async function dbSaveCompany(userId: string | null, record: CompanyRecord): Promise<void> {
   const sample = record.sample ?? false;
   const row = companyToRow(record.company, userId, sample);
 
@@ -195,7 +211,8 @@ export async function dbSaveCompany(userId: string, record: CompanyRecord): Prom
                             created_at, updated_at)
      values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb, $14::jsonb,
              $15::jsonb, $16::jsonb, $17, $18, $19::jsonb, $20, $21, $22)
-     on conflict (user_id, id) do update set
+     on conflict (id) do update set
+       user_id = excluded.user_id,
        name = excluded.name,
        website = excluded.website,
        domain = excluded.domain,
@@ -243,10 +260,7 @@ export async function dbSaveCompany(userId: string, record: CompanyRecord): Prom
 
   // The pipeline merges before it saves, so replacing the company's contacts
   // wholesale keeps the row set exactly what was researched.
-  await dbQuery("delete from contacts where user_id = $1 and company_id = $2", [
-    userId,
-    record.company.id,
-  ]);
+  await dbQuery("delete from contacts where company_id = $1", [record.company.id]);
 
   for (const contact of record.contacts) {
     const contactRow = contactToRow(contact, userId, sample);
@@ -256,7 +270,8 @@ export async function dbSaveCompany(userId: string, record: CompanyRecord): Prom
                              poc_relevant, relevance_score, relevance_reason, sample, discovered_at)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15, $16, $17,
                $18, $19)
-       on conflict (user_id, id) do update set
+       on conflict (id) do update set
+         user_id = excluded.user_id,
          name = excluded.name,
          title = excluded.title,
          email = excluded.email,
@@ -296,4 +311,39 @@ export async function dbSaveCompany(userId: string, record: CompanyRecord): Prom
       ],
     );
   }
+}
+
+/* ── freshness ──────────────────────────────────────────────── */
+
+/**
+ * Removes research that has gone stale.
+ *
+ * A contact directory is only worth reading while it is current: people move
+ * on, and an address that was right a year ago is worse than no address. So
+ * research older than the freshness window is deleted, and the directory only
+ * ever holds what is still worth sending email to.
+ */
+export async function dbPurgeExpired(ttlDays: number): Promise<{ companies: number; contacts: number; runs: number }> {
+  const cutoff = new Date(Date.now() - ttlDays * 86_400_000).toISOString();
+
+  const contacts = await dbQuery<{ id: string }>(
+    "delete from contacts where company_id in (select id from companies where updated_at < $1)",
+    [cutoff],
+  );
+
+  const companies = await dbQuery<{ id: string }>(
+    "delete from companies where updated_at < $1",
+    [cutoff],
+  );
+
+  const runs = await dbQuery<{ id: string }>(
+    "delete from runs where created_at < $1",
+    [cutoff],
+  );
+
+  return {
+    companies: companies.length,
+    contacts: contacts.length,
+    runs: runs.length,
+  };
 }

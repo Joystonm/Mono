@@ -1,4 +1,5 @@
 import type { CompanyRecord, Contact, ResearchRun, RunStep } from "@mono/types";
+import { mergeCompanyRecords } from "@mono/merge";
 import {
   asArray,
   asObject,
@@ -19,44 +20,39 @@ import { adminClient } from "../supabase/admin";
  * Mono's Postgres store.
  *
  * The same job the file store does in `store.ts`, against a database:
- * companies, contacts and runs, each row owned by the user who asked for
- * the research. The row shapes mirror the domain types one-for-one, so
- * nothing above this file has to know that a database is involved.
+ * companies, contacts and runs. The row shapes mirror the domain types
+ * one-for-one, so nothing above this file has to know that a database is
+ * involved.
  *
- * Reads and writes use the service-role client and always filter on
- * `user_id`: the row-level security policies in `supabase/schema.sql` are
- * the second line of defence, not the only one.
+ * The directory is shared: a company researched by one account is on file
+ * for every account, so the company and contact reads do not filter on
+ * `user_id`. The runs do — a run belongs to the account that started it.
+ *
+ * Reads and writes use the service-role client, which bypasses the
+ * row-level security policies in `supabase/schema.sql`; those policies are
+ * the second line of defence for anything that talks to Supabase directly,
+ * not the only one.
  */
 
 /* ── reads ──────────────────────────────────────────────────── */
 
 /**
- * A live record replaces the sample record for the same company.
+ * Every company on file, whoever researched it.
  *
- * The bundled sample calls Ghost `ghost` while a real run calls it
- * `ghost.org`, but they agree on the domain — the company's actual
- * identity — so the domain is what decides.
+ * Each account keeps its own copy of a company it researched, so the copies
+ * are folded into one record here: the freshest profile wins and the
+ * contacts of every copy are merged into one directory.
  */
-function isShadowed(row: CompanyRow, live: CompanyRow[]): boolean {
-  const domain = row.domain?.trim().toLowerCase();
-  const id = row.id?.trim().toLowerCase();
-  return live.some((other) => {
-    if (id && other.id?.trim().toLowerCase() === id) return true;
-    return Boolean(domain) && other.domain?.trim().toLowerCase() === domain;
-  });
-}
-
-export async function dbListCompanies(userId: string): Promise<CompanyRecord[]> {
+export async function dbListCompanies(): Promise<CompanyRecord[]> {
   const supabase = adminClient();
   if (!supabase) return [];
 
   const [{ data: companyRows }, { data: contactRows }] = await Promise.all([
-    supabase.from("companies").select("*").eq("user_id", userId),
-    supabase.from("contacts").select("*").eq("user_id", userId),
+    supabase.from("companies").select("*"),
+    supabase.from("contacts").select("*"),
   ]);
 
   const rows = (companyRows ?? []) as CompanyRow[];
-  const live = rows.filter((row) => !row.sample);
   const contacts = (contactRows ?? []) as ContactRow[];
 
   const byCompany = new Map<string, Contact[]>();
@@ -66,42 +62,55 @@ export async function dbListCompanies(userId: string): Promise<CompanyRecord[]> 
     byCompany.set(contact.company_id, list);
   }
 
-  return rows
-    .filter((row) => !row.sample || !isShadowed(row, live))
-    .map((row) => ({
+  return mergeCompanyRecords(
+    rows.map((row) => ({
       company: rowToCompany(row),
       contacts: byCompany.get(row.id) ?? [],
       sample: row.sample || undefined,
-    }))
-    .sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
+      researchedBy: row.user_id ?? null,
+    })),
+  );
 }
 
-export async function dbReadCompany(userId: string, id: string): Promise<CompanyRecord | null> {
+/** One company, whoever researched it. */
+export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
   const supabase = adminClient();
   if (!supabase) return null;
 
-  const { data } = await supabase.from("companies").select("*").eq("user_id", userId);
+  const { data } = await supabase.from("companies").select("*");
   const rows = (data ?? []) as CompanyRow[];
 
   const direct = rows.find((row) => row.id === id);
-  const domain = direct?.domain?.trim().toLowerCase();
-  const twin = domain
-    ? rows.find((row) => row.domain?.trim().toLowerCase() === domain && !row.sample)
-    : undefined;
-  const row = twin ?? direct;
-  if (!row) return null;
+  if (!direct) return null;
+
+  const domain = direct.domain?.trim().toLowerCase();
+  const twins = domain
+    ? rows.filter((row) => row.domain?.trim().toLowerCase() === domain)
+    : [];
+  const group = [direct, ...twins.filter((row) => row.id !== direct.id)];
 
   const { data: contactRows } = await supabase
     .from("contacts")
     .select("*")
-    .eq("user_id", userId)
-    .eq("company_id", row.id);
+    .in("company_id", group.map((row) => row.id));
 
-  return {
-    company: rowToCompany(row),
-    contacts: ((contactRows ?? []) as ContactRow[]).map(rowToContact),
-    sample: row.sample || undefined,
-  };
+  const byCompany = new Map<string, Contact[]>();
+  for (const contact of (contactRows ?? []) as ContactRow[]) {
+    const list = byCompany.get(contact.company_id) ?? [];
+    list.push(rowToContact(contact));
+    byCompany.set(contact.company_id, list);
+  }
+
+  const merged = mergeCompanyRecords(
+    group.map((row) => ({
+      company: rowToCompany(row),
+      contacts: byCompany.get(row.id) ?? [],
+      sample: row.sample || undefined,
+      researchedBy: row.user_id ?? null,
+    })),
+  );
+
+  return merged[0] ?? null;
 }
 
 export async function dbListRuns(userId: string, limit = 20): Promise<ResearchRun[]> {
@@ -191,3 +200,33 @@ export async function dbPushRunStep(userId: string, runId: string, step: RunStep
 }
 
 export { asArray, asObject, asString };
+
+/**
+ * Removes research that has gone stale.
+ *
+ * A contact directory is only worth reading while it is current: people move
+ * on, and an address that was right a year ago is worse than no address. So
+ * research older than the freshness window is deleted, and the directory only
+ * ever holds what is still worth sending email to.
+ */
+export async function dbPurgeExpired(
+  ttlDays: number,
+): Promise<{ companies: number; contacts: number; runs: number }> {
+  const supabase = adminClient();
+  const empty = { companies: 0, contacts: 0, runs: 0 };
+  if (!supabase) return empty;
+
+  const cutoff = new Date(Date.now() - ttlDays * 86_400_000).toISOString();
+
+  const [{ data: companies }, { data: contacts }, { data: runs }] = await Promise.all([
+    supabase.from("companies").delete().lt("updated_at", cutoff).select("id"),
+    supabase.from("contacts").delete().lt("discovered_at", cutoff).select("id"),
+    supabase.from("runs").delete().lt("created_at", cutoff).select("id"),
+  ]);
+
+  return {
+    companies: companies?.length ?? 0,
+    contacts: contacts?.length ?? 0,
+    runs: runs?.length ?? 0,
+  };
+}

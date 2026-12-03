@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useMemo, useState } from "react";
 import { ArrowIcon, DownloadIcon, ExternalIcon, SearchIcon } from "./Icons";
 import { SampleBadge } from "./SampleBadge";
-import { formatDate } from "@/lib/mono/format";
 
 export type CompanyRow = {
   id: string;
@@ -16,7 +15,8 @@ export type CompanyRow = {
   contacts: number;
   pocs: number;
   verified: number;
-  updatedAt: string;
+  /** True when this account is the one whose research is on file. */
+  mine: boolean;
   sample: boolean;
 };
 
@@ -86,7 +86,6 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                 <th className="num">Contacts</th>
                 <th className="num">POCs</th>
                 <th className="num">Verified</th>
-                <th>Updated</th>
                 <th />
               </tr>
             </thead>
@@ -102,6 +101,14 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                             {row.name}
                           </Link>
                           {row.sample ? <SampleBadge /> : null}
+                          {row.mine ? (
+                            <span
+                              className="badge badge-mine"
+                              title="Your research — the directory is shared, so this is the copy you brought"
+                            >
+                              Yours
+                            </span>
+                          ) : null}
                         </div>
                         <a
                           className="hint row"
@@ -137,9 +144,6 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                   <td className="num">{row.contacts}</td>
                   <td className="num">{row.pocs}</td>
                   <td className="num">{row.verified}</td>
-                  <td className="hint" style={{ whiteSpace: "nowrap" }}>
-                    {formatDate(row.updatedAt)}
-                  </td>
                   <td>
                     <div className="row" style={{ gap: 6, justifyContent: "flex-end" }}>
                       <a
