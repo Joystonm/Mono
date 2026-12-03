@@ -9,7 +9,7 @@ import {
 } from "node:fs";
 import { join, resolve } from "node:path";
 import type { CompanyRecord, ResearchRun } from "@mono/types";
-import { mergeCompanyRecords } from "@mono/merge";
+import { mergeCompanyRecords } from "../../packages/mono-core/src/merge";
 
 /**
  * Read-side access to the store the research pipeline writes to.

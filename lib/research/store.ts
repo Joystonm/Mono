@@ -1,5 +1,5 @@
 import type { CompanyProfile, CompanyRecord, Contact, ResearchRun } from "@mono/types";
-import { mergeContacts } from "@mono/merge";
+import { mergeContacts } from "../../packages/mono-core/src/merge";
 import * as db from "../mono/db";
 import * as files from "../mono/store";
 import * as netlifyDb from "../netlify/db";

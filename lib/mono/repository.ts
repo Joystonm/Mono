@@ -1,5 +1,5 @@
 import type { CompanyRecord, ResearchRun } from "@mono/types";
-import { getCurrentUser } from "@/lib/auth/user";
+import { getCurrentUser } from "../auth/user";
 import * as netlifyDb from "../netlify/db";
 import { findBundledCompany, findBundledRun, mergeCompanies, mergeRuns } from "./bundled";
 import * as db from "./db";

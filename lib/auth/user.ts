@@ -3,10 +3,10 @@ import {
   authenticate as databaseAuthenticate,
   createAccount as databaseCreateAccount,
   readAccount,
-} from "@/lib/netlify/accounts";
-import { isNetlifyDatabaseConfigured } from "@/lib/netlify/mode";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
-import { createClient as supabaseServerClient, getUser as supabaseUser } from "@/lib/supabase/server";
+} from "../netlify/accounts";
+import { isNetlifyDatabaseConfigured } from "../netlify/mode";
+import { isSupabaseConfigured } from "../supabase/mode";
+import { createClient as supabaseServerClient, getUser as supabaseUser } from "../supabase/server";
 import { authenticate, createAccount, readAccounts } from "./accounts";
 import { SESSION_COOKIE, SESSION_TTL_SECONDS, createToken, readToken } from "./session";
 

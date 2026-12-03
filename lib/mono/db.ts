@@ -1,5 +1,5 @@
 import type { CompanyRecord, Contact, ResearchRun, RunStep } from "@mono/types";
-import { mergeCompanyRecords } from "@mono/merge";
+import { mergeCompanyRecords } from "../../packages/mono-core/src/merge";
 import {
   asArray,
   asObject,
