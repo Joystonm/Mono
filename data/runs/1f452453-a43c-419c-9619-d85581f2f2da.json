@@ -1,0 +1,62 @@
+{
+  "id": "1f452453-a43c-419c-9619-d85581f2f2da",
+  "jobUrl": "https://jobs.ashbyhq.com/diagrid/4b1828b2-2265-4610-8f3c-5c4fcaed0b2c",
+  "companyUrl": "https://www.diagrid.io/",
+  "status": "completed",
+  "createdAt": "2026-12-03T07:13:45.867Z",
+  "updatedAt": "2026-12-03T07:20:27.046Z",
+  "steps": [
+    {
+      "label": "Run accepted",
+      "at": "2026-12-03T07:13:45.867Z",
+      "note": "end-to-end check"
+    },
+    {
+      "label": "Model ready",
+      "note": "MiniMax · MiniMax-M3.1-Flash",
+      "at": "2026-12-03T07:13:45.875Z"
+    },
+    {
+      "label": "Reading the job listing",
+      "note": "https://jobs.ashbyhq.com/diagrid/4b1828b2-2265-4610-8f3c-5c4fcaed0b2c",
+      "at": "2026-12-03T07:13:45.877Z"
+    },
+    {
+      "label": "Job analysed",
+      "note": "Developer Advocate · Marketing",
+      "at": "2026-12-03T07:14:12.754Z"
+    },
+    {
+      "label": "Researching the company",
+      "note": "diagrid.io",
+      "at": "2026-12-03T07:14:12.756Z"
+    },
+    {
+      "label": "Company researched",
+      "note": "Diagrid",
+      "at": "2026-12-03T07:15:50.224Z"
+    },
+    {
+      "label": "Looking for people",
+      "note": "Target: 12 cited contacts",
+      "at": "2026-12-03T07:15:50.228Z"
+    },
+    {
+      "label": "Contacts found",
+      "note": "13 people with a source",
+      "at": "2026-12-03T07:19:44.447Z"
+    },
+    {
+      "label": "Ranking points of contact",
+      "note": "Developer Advocate",
+      "at": "2026-12-03T07:19:44.474Z"
+    },
+    {
+      "label": "Research saved",
+      "note": "18 contacts for Diagrid",
+      "at": "2026-12-03T07:20:27.046Z"
+    }
+  ],
+  "companyId": "diagrid.io",
+  "companyName": "Diagrid"
+}

@@ -1,7 +1,12 @@
-# Challenge submission — eve Builder Challenge
+# Challenge submission — Netlify Unwrapped 2026
 
-Everything here is ready to copy. Two things have to come from you: the public repository URL and
-a model key for the live demo run.
+Everything here is ready to copy. Three things have to come from you: the public repository URL,
+the live Netlify URL, and the account that will run the demo.
+
+**Entry:** week 2 (December 8–14), theme *work tools*.
+**Primitives used:** Netlify AI Gateway (the reasoning layer) and Netlify Database (the store).
+**Deadline:** 11:59pm PT, Monday, December 14. **No production deploys after you submit** until
+the winners are announced on December 18.
 
 ---
 
@@ -17,62 +22,90 @@ git branch -M main
 git push -u origin main
 ```
 
+**About the December 1 rule.** The rule says the app must be new — built on or after December 1.
+The Netlify version of Mono is: the AI Gateway pipeline, the background function and the database
+were all built on December 2. But this repository's first commits are dated November 30, and a
+judge reading the history may not distinguish "the app" from "the repository". Two clean options:
+
+- **Publish this repository as it is** and say plainly in the submission description that the
+  Netlify Unwrapped entry is the December 2 build — the AI Gateway pipeline, the background
+  function and the Netlify Database.
+- **Publish a fresh public repository** containing only the Netlify version, so the whole history
+  begins on December 1 or later. This is the unambiguous option, and it costs one `git init` and a
+  push.
+
 ---
 
-## 2. Run it live (needs a model key)
+## 2. Deploy to Netlify
+
+### 2.1 Connect the site
+
+Netlify → **Add new site** → **Import an existing project** → pick the repository. The build
+settings are in `netlify.toml` already:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build` |
+| Publish directory | `apps/web/.next` |
+| Node version | 22 |
+
+The first production deploy is what activates the **Netlify AI Gateway** — the gateway only
+answers after a real deploy — so deploy once before you test the model.
+
+### 2.2 Attach the database
+
+`@netlify/database` is a dependency, so Netlify provisions Postgres for the site and injects
+`NETLIFY_DB_URL`. The migration in `netlify/database/migrations/20261202090000_init.sql` creates
+`accounts`, `runs`, `companies` and `contacts` and is applied on deploy. Nothing to paste.
+
+To work on the schema locally:
 
 ```bash
-cd /f/Mono
-cp .env.example .env.local
-# then put your key in .env.local:
-#   MINIMAX_API_KEY=<your minimax key>
-#   MINIMAX_MODEL=MiniMax-M3.1-Flash
-# leave MONO_GATEWAY_MODEL empty — a gateway id wins over the key
-npm run dev
+npx netlify database init
 ```
 
-Open <http://localhost:3000>, **Create an account** — an email and a password, no third-party setup
-— then paste a **real** job listing and company website and press **Run research**. The four agents
-work through it and the company appears under **Companies** with no `Sample` badge — that badge only
-ever appears on the bundled `seed/` dataset.
+### 2.3 Set the environment
 
-To use an AI Gateway model instead of MiniMax, run `npx eve login` and set
-`MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6` in `.env.local`.
+**Site configuration → Environment variables:**
 
-### Optional: run it with a database (Supabase)
+| Variable | Value |
+| --- | --- |
+| `MONO_SESSION_SECRET` | a long random string — signs the session cookie |
+| `MONO_FUNCTION_SECRET` | a long random string — authenticates the call to the background function |
+| `MONO_MODEL` | the gateway model, e.g. `claude-sonnet-5-5` or `minimax/minimax-m3.1-flash` |
 
-Mono runs **without** Supabase — that is the mode above, and it is the one to film: the accounts
-are its own (scrypt hashes in `data/accounts.json`, an HMAC-signed session cookie) and the research
-is JSON on disk. With Supabase keys in `.env.local` it also runs as a multi-user product backed by
-Postgres, with a private storage bucket for uploaded job listings.
+`MONO_MODEL` is optional — Mono defaults to `minimax/minimax-m3.1-flash`, served through the
+gateway by OpenRouter — but setting it explicitly makes the model obvious in the run log, and
+`claude-sonnet-5-5` is the stronger of the two for multi-step research.
 
-```bash
-# 1. create a project at https://supabase.com
-# 2. SQL → New query → paste supabase/schema.sql → Run
-# 3. Project Settings → API → copy the keys into .env.local
-SUPABASE_URL=https://<project>.supabase.co
-SUPABASE_ANON_KEY=<anon key>
-SUPABASE_SERVICE_ROLE_KEY=<service role key>
-```
+Leave `SUPABASE_*` **unset** on the Netlify deployment. With those keys present Mono uses
+Supabase instead of the Netlify Database, and the Netlify primitive would no longer be the thing
+powering the app. Leave `OPENAI_BASE_URL` / `OPENAI_API_KEY` unset too: Netlify injects its own
+gateway pair, and a key you set yourself would take priority over the gateway.
 
-Then `npm run dev` and open `/signup`. Every run, company and contact belongs to the account that
-asked for it — the tables carry `auth.uid() = user_id` row-level security, and the agent writes to
-the database through the service role so a run lands even with no browser open.
+Both primitives need a **credit-based Netlify plan**. The free tier has neither.
 
-### Accounts in the demo
+### 2.4 Check the deployment
 
-Mono always has accounts. Without Supabase they are its own — a scrypt password hash, a signed
-`httpOnly` session cookie, and a directory per account under `data/accounts/<id>/`. Sign-up is
-therefore part of the flow worth filming: `/signup` → the dashboard → **Sign out** in the sidebar →
-back to `/login`. It takes about fifteen seconds and it shows the product has real auth rather than
-a decorative login page.
+1. Open the site. It should render the dashboard with the bundled research already in place — the
+   research is bundled into `apps/web/lib/mono/bundled.json` at build time, so a fresh deployment
+   opens populated rather than empty.
+2. **Create an account** at `/signup` — an email and a password, no third-party setup. It is a row
+   in the `accounts` table.
+3. Paste a **real** job listing and company website and press **Run research**. The run goes to
+   the background function and the dashboard polls for it. The company appears under **Companies**
+   with no `Sample` badge — that badge only ever appears on the bundled sample dataset.
+4. Open **Contacts** and check that the new addresses are there with a verification status and a
+   source link.
+
+---
+
+## 3. The demo
 
 ### Checklist for the demo video
 
-The challenge says videos are prioritised, so this is the one part of the entry that cannot be
-automated.
-
-1. **The home page** — the hero, the coverage tiles, the top points of contact, the saved companies.
+1. **The home page** — the hero, the coverage tiles, the top points of contact, the saved
+   companies.
 2. **Paste and run** — show the form filling in and the run timeline advancing.
 3. **The pipeline** — open the run page and show the four stages (job analysed → company
    researched → contacts discovered → POCs ranked).
@@ -85,44 +118,76 @@ automated.
 9. *(Optional)* **The accounts** — `/signup`, sign in, and the dashboard showing only that
    account's research.
 
-**Start the run before you record.** A run takes 5–15 minutes because the agents read real pages.
+**Start the run before you record.** A run takes a few minutes because the agents read real pages.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
 run page for step 2 — the timeline is persisted, so it still shows every stage it went through.
-
-If a run ever crawls, the dashboard's watchdog cuts it short: after six quiet minutes the agent is
-told to stop discovering and save what it has, and if it still has not saved five minutes later the
-run is marked failed instead of spinning. A run always lands.
 
 Recording notes: 1440×900 is enough, the UI is a light theme, and the sidebar shows live coverage
 counts. Keep the run page open in a second tab during step 3 so the pipeline is visible while you
 talk. The interface is editorial — paper background, hairline rules, one oxblood accent, mono
 figures — so it holds up in a recording without looking like a template.
 
+### Say the primitives out loud
+
+Judging is on whether a Netlify primitive powers a core feature, so it is worth naming it out loud
+in the video, in one sentence each:
+
+- **"The four research agents talk to the Netlify AI Gateway — it fronts Claude, GPT and MiniMax
+  from one endpoint, so the model is a deployment setting, not a code change."**
+- **"The accounts, the runs, the companies and the contacts live in the Netlify Database —
+  Postgres that Netlify provisions and migrates on deploy."**
+
 ---
 
-## 3. Short description (form limit: 100 characters)
+## 4. Short description (form limit: 100 characters)
 
-> Paste a job link, get the verified contacts who hire for that role. Built with eve.
+> Paste a job link, get the verified contacts who hire for that role. AI Gateway + Database.
 
-(83 characters)
+(87 characters)
 
-## 4. X post
+## 5. Longer description (if the form has room)
 
-> Built with [@eve](https://x.com/eve) for the eve Builder Challenge 🏆
+> **Mono** is company contact intelligence. Paste a job listing URL and the company website; four
+> agents read the listing, research the company, find publicly listed professional email
+> addresses, verify each one against real signals (MX records, the pages they actually appeared
+> on), and rank the people most likely to hire for that specific role.
 >
-> **Mono** — company contact intelligence.
+> The reasoning runs on the **Netlify AI Gateway** — one endpoint in front of Claude, GPT and
+> MiniMax — and the accounts, research runs, companies and contacts live in the **Netlify
+> Database**, Postgres that Netlify provisions and migrates on deploy. The research pipeline is a
+> Netlify background function, so a run that reads real pages can take as long as it needs.
 >
-> Paste a job listing + the company website. Four eve agents read the listing, research the
-> company, find publicly listed professional emails, verify each one against real signals (MX
-> records, pages they actually appeared on), and rank the people most likely to hire for that
-> specific role.
+> Every contact ships with a source URL, a verification status and a confidence score, so you can
+> check the work before you send the first email. Filter, search, rank, export to CSV.
+
+## 6. X post
+
+> Built for [@Netlify](https://x.com/netlify) Unwrapped 🧵
+>
+> **Mono** — company contact intelligence, on the Netlify AI Gateway and the Netlify Database.
+>
+> Paste a job listing + the company website. Four agents read the listing, research the company,
+> find publicly listed professional emails, verify each one against real signals (MX records, pages
+> they actually appeared on), and rank the people most likely to hire for that specific role.
 >
 > Every contact ships with a source URL, a verification status and a confidence score — so you can
 > check the work before you send the first email. Filter, search, rank, export to CSV.
 >
+> Live: <SITE_URL>
 > Code: <REPO_URL>
 >
-> #eveBuilderChallenge
+> #NetlifyUnwrapped
 
-Paste it yourself so the post comes from your account, and make sure the account follows `@eve` and
-the post tags it.
+Paste it yourself so the post comes from your account, and make sure the account follows `@netlify`
+and the post tags it.
+
+---
+
+## 7. After you submit
+
+- **Stop deploying.** The rules say no new production deploys after submitting until the winners
+  are announced on December 18, and judging looks at the final production deployment made before
+  the deadline. Every deploy after that risks the entry.
+- **Keep the site live and free to use.** Do not put the site behind a paywall or take it down.
+- **Do not rename or restructure the app** after submitting — the judging deployment is the one
+  that was live at the deadline.

@@ -1,85 +1,92 @@
-# eve Builder Challenge — Analysis
+# Netlify Unwrapped 2026 — Analysis
 
-**Source:** https://eve.dev/challenge
-**Deadline:** December 11, 2026
+**Source:** the Netlify Unwrapped brief (December 1–14, 2026)
 **Project:** Mono — AI-powered company contact intelligence platform
+**Entry:** Week 2 (December 8–14) · theme **“Work tools”**
 
-## Goal
-> "Build an agent with eve. Give it a real task to do."
+## The brief
 
-Possible projects include agents, extensions, integrations, and applications.
-"Agents, extensions, integrations, and apps built with eve are all welcome."
+> Pick a theme, build with a Netlify primitive, ship.
 
-Suggested concepts: turn Slack discussions into weekly summaries, voice-based question interface.
+Three rules, and all three have to be true:
 
-## Requirements & eligibility
-- Build something useful with the **eve** framework.
-- Select a concrete task and "build an agent that can do it."
-- **Publish your code in a public repository.**
-- "Any project built with the eve framework counts, including agents, extensions, integrations, and applications."
+1. **Pick a theme.** The app must be new — built on or after December 1 — and
+   only one app per theme.
+2. **Build with a Netlify primitive.** The app has to use one of that week’s
+   featured primitives to power a core feature. That is what qualifies it.
+3. **Ship it.** Submit the live Netlify site by **11:59pm PT Monday, December 7**
+   (week 1) or **11:59pm PT Monday, December 14** (week 2). The site stays live
+   and free to use, **no new production deploys after submitting** until the
+   winners are announced on **December 18**, and judging looks at the final
+   production deployment made before the deadline.
 
-## Tech stack
-No particular language, model, hosting provider, or individual Vercel product is mandatory.
-The **only stated technical condition is using eve**.
+## The two weeks
 
-Promoted stack: AI SDK, AI Gateway, Sandbox, Workflows, Connect, Passport, eve.
-Optional starting points: Voice Agent, eve Web Chat, eve Coding Agent templates.
+| Week | Theme | Featured primitives | Deadline |
+| --- | --- | --- | --- |
+| 1 (Dec 1–7) | Gifting or games | Netlify Server, Netlify Agent Runners | Dec 7, 11:59pm PT |
+| 2 (Dec 8–14) | Work tools or year in review | **Netlify AI Gateway, Netlify Database** | Dec 14, 11:59pm PT |
 
-## Submission process
-1. Complete and publish the project in a public repository.
-2. Optionally record a demonstration video and provide its YouTube link.
-3. Submit the repository URL and description through the challenge form.
-   - Form asks for: repository URL, short description with a "0 / 100" counter, optional YouTube video.
-4. Publish a public X post that follows and tags `@eve`, names the Builder Challenge,
-   describes the project, and includes the repository link.
-   - The eve team monitors public posts that tag the account and mention the challenge.
+## Why Mono enters in week 2
 
-## Demo video
-- **Not compulsory**, but "Projects with a video will be prioritized in judging."
-- The video should demonstrate what the project does and how it works.
+Mono is a **work tool** — a research desk for outbound recruiting — and both
+of week 2’s primitives do real work in it:
 
-## Evaluation & judging
-The eve team evaluates submissions on three criteria:
-- **Technical complexity**
-- **Usefulness**
-- **Creativity**
+- **Netlify AI Gateway** powers the core feature. The research pipeline is
+  four specialists that read a job listing, crawl a company site, search the
+  public web, verify addresses and rank the people who hire for the role.
+  Every one of those model calls goes through the gateway, which fronts
+  Anthropic, OpenAI, Gemini and — through OpenRouter — MiniMax. The gateway
+  is not a wrapper around the app: it *is* the app’s reasoning layer, and
+  the model id is a deployment setting rather than a hard-coded choice.
+- **Netlify Database** stores the product’s state: the accounts, the research
+  runs, the companies and the contacts. It is Postgres, provisioned by the
+  platform and reachable through `NETLIFY_DB_URL`, so a deployment needs no
+  third-party database and no setup step of its own.
 
-Entries featuring a demo video receive priority in review. No scoring weights specified.
+A week-1 entry would have to be a gifting or games app built on Netlify
+Server or Agent Runners, which is not what Mono is. The week-2 theme is the
+one that fits, and the primitives of that week are the ones the product
+actually needs.
 
-## Prizes
-- **10 winners**, each receives:
-  - **$100 in Vercel AI Gateway credits**
-  - **Limited-edition eve swag**
+## Requirements Mono satisfies
 
-## Timeline
-- Submission deadline: **December 11, 2026**
-- No other milestone or winner-announcement date given. Winners contacted on X.
+- **New.** The Netlify version of Mono — the AI Gateway pipeline, the
+  background function, the database — is built on December 2, 2026.
+- **A Netlify primitive powers a core feature.** Both of them do (above).
+- **Shipped as a live Netlify site**, free to use, with the final production
+  deployment made before December 14.
+- **One app per theme.** One app: Mono.
 
-## Help
-Questions: tag `@eve` on X, or open a discussion in the `vercel/eve` GitHub repository.
+## The project
 
----
+Users paste a **job listing URL** and the **company website**. Mono then:
 
-## Project brief: Mono
+1. Analyses the job description into a structured role profile.
+2. Researches the company — its own pages first, then the public web,
+   Wikipedia and the SEC archive.
+3. Discovers publicly available professional email addresses.
+4. Identifies the relevant POCs (hiring managers, recruiters, engineering
+   managers, department leads) and ranks them for that specific role.
 
-Users paste a **job listing URL** and the **company website**. Mono uses AI agents to:
-1. Analyse the job description.
-2. Research the company.
-3. Discover publicly available professional email addresses.
-4. Identify relevant POCs (hiring managers, recruiters, engineering managers, department leads).
-
-### Dashboard requirements
-- View company profiles and research results.
-- Browse all discovered company contacts.
-- See names, job titles, emails, departments, and source links.
-- View email verification status and confidence.
-- Filter and search contacts.
-- Identify the most relevant POCs for a specific job.
-- Save multiple companies and revisit their contact directories.
-- Export contacts to CSV.
+The dashboard shows company profiles and research results, the whole contact
+directory with names, titles, emails, departments, source links, verification
+status and confidence, search and filters, the ranked points of contact, saved
+companies with their own directories, and a CSV export.
 
 ### Constraints from the brief
-- Use **eve** for agent orchestration and research workflows.
-- Agents must **actually perform research** — no mock data.
-- Polished, minimal, professional UI; **light theme**; intuitive navigation; functional end-to-end experience.
-- AI: **MiniMax** is acceptable (user has a MiniMax token plan).
+
+- The agents must **actually perform research** — no mock data.
+- Polished, minimal, professional UI; **light theme**; intuitive navigation;
+  a functional end-to-end experience.
+- The app must be **free to use** and stay live.
+
+## What still has to happen before December 14
+
+1. Connect the repository to Netlify and deploy it.
+2. Attach a Netlify Database (the platform provisions it) and let the
+   migrations run.
+3. Set `MONO_SESSION_SECRET` and `MONO_FUNCTION_SECRET` in the Netlify
+   environment.
+4. Do a real research run against a live listing on the deployed site.
+5. Record the demo, submit the live URL, and stop deploying.

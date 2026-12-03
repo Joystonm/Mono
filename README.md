@@ -3,22 +3,23 @@
 Mono turns **a job listing URL + a company website** into a **verified contact directory** and a
 **ranked list of the people most likely to hire for that role**.
 
-It is built on [eve](https://eve.dev) — the filesystem-first framework for durable AI agents — and
-the agents do the research for real: they fetch the listing, crawl the company site, search the
+The agents do the research for real: they fetch the listing, crawl the company site, search the
 public web, extract email addresses, verify them against independent signals, and write the result
-to disk. The product replays no fixtures: the only records that are not research output are the two
-clearly-labelled sample companies in `seed/`, and a live run replaces them.
+to the database. The product replays no fixtures — the only records that are not research output
+are the clearly-labelled sample companies, and a live run replaces them.
 
-Mono runs in **two modes**. With no Supabase keys it is entirely local — the research is JSON on
-disk, the accounts are Mono's own, and a fresh clone runs with `npm install && npm run dev`. With
-Supabase keys it becomes a multi-user app: Supabase accounts, Postgres for the research, and a
-private Storage bucket for uploaded job listings. Either way there is a sign-in, and every page
-reads through one facade, so the two modes look and behave the same.
+Mono is a **Netlify Unwrapped 2026** entry (week 2, theme *work tools*), built on two Netlify
+primitives:
+
+- **Netlify AI Gateway** — every model call in the research pipeline goes through the gateway, so
+  the reasoning layer can be Anthropic, OpenAI, Gemini or MiniMax without a line of code changing.
+- **Netlify Database** — the accounts, the research runs, the companies and the contacts live in
+  the Postgres that Netlify provisions for the site.
 
 ```
 job listing URL ─┐
-                 ├─► eve agent ─► job-analyst ─► company-researcher ─► contact-scout ─► poc-ranker ─► data/*.json ─► dashboard
-company website ─┘                └─────────────── one research run, four specialists ───────────────┘
+                 ├─► research pipeline ─► job-analyst ─► company-researcher ─► contact-scout ─► poc-ranker ─► Postgres ─► dashboard
+company website ─┘                      └─────────────── one run, four specialists ───────────────┘
 ```
 
 ---
@@ -38,8 +39,8 @@ before they send the first email.
 
 ## What the agents actually do
 
-Mono runs **one research run** as a team of four eve subagents. The root agent owns the run; each
-specialist is a separate agent with its own instructions and its own tool set.
+One research run is a team of four specialists. Each one has its own instructions and its own tool
+set, and each one calls the model through the **Netlify AI Gateway**.
 
 ### 1. `job-analyst`
 Fetches the listing URL and turns it into a structured `JobProfile` — title, seniority, department,
@@ -55,15 +56,19 @@ funding, products, tech stack, hiring team, news — each fact paired with a sou
 ### 3. `contact-scout`
 Crawls the company site for addresses (including `name [at] domain [dot] com` obfuscation and
 Cloudflare `mailto` encoding), pairs them with people found on team/leadership pages, and asks the
-web for professionals at the company. Then it **verifies** every candidate address — see below.
+web for professionals at the company. Company sites often list names and titles but publish no
+address at all, so the scout also reads **public GitHub commit metadata** — the author, the
+committer and the `Co-authored-by:` trailers — where a developer's professional address is printed
+next to their name, and the commit page is the source. Then it **verifies** every candidate
+address — see below.
 
 ### 4. `poc-ranker`
 Scores each contact from 0–100 on how likely they are to be the hiring decision-maker for the
 *specific* analysed role, and explains each score in one sentence. The top matches become the
 company's **points of contact**.
 
-The run then calls `save_research`, which writes `data/companies/<id>.json` and marks the run
-complete. The dashboard reads those same files — there is no second source of truth.
+The run then saves the research: one row per company, one row per contact, one row for the run
+itself. The dashboard reads those same rows — there is no second source of truth.
 
 ---
 
@@ -135,90 +140,54 @@ source of every claim one click away.
 
 ## Tech
 
-- **[eve](https://eve.dev) v1.6** — agent orchestration, subagents, skills, tools.
 - **Next.js 16 + React 19** — the dashboard (`apps/web`).
-- **AI SDK v7** with an OpenAI-compatible provider — MiniMax by default, any gateway model via env.
-- **Supabase** (optional) — Auth, Postgres and private Storage; off by default, on when the keys are set.
-- **Zod v4** — tool argument schemas.
+- **Netlify AI Gateway** — the reasoning layer for every specialist (Anthropic, OpenAI, Gemini,
+  MiniMax via OpenRouter), with MiniMax as the local fallback.
+- **Netlify Database** — Postgres for the accounts, the runs, the companies and the contacts.
+- **Netlify Functions** — one background function runs the research pipeline (up to 15 minutes).
+- **AI SDK v7** with an OpenAI-compatible provider, and **Zod v4** for tool argument schemas.
+- **Supabase** (optional) — Auth, Postgres and private Storage, if you would rather point Mono at
+  a Supabase project than a Netlify Database.
 - **TypeScript 5.9**, shared types and the Postgres row mapping in `packages/mono-core`.
 
 ### Layout
 
 ```
 mono/
-├─ agent/                    # the eve agent
-│  ├─ agent.ts               # root agent definition
-│  ├─ instructions.md        # Mono's operating rules
-│  ├─ skills/mono-pipeline.md
-│  ├─ tools/                 # fetch_page, search_web, company_facts, crawl_company,
-│  │                         # verify_email, save_research, record_progress, list_saved_companies
-│  ├─ subagents/             # job-analyst, company-researcher, contact-scout, poc-ranker
-│  └─ lib/                   # http, search, dns, verify, store, supabase, model
-├─ apps/web/                 # the dashboard
-│  ├─ app/                   # pages + API routes
-│  ├─ components/            # UI
-│  ├─ lib/mono/              # repository (the one way in), db, store, filter, csv, agent client
-│  └─ lib/supabase/          # clients: browser, server, admin, storage, mode
-├─ packages/mono-core/src/   # shared types and the Postgres row mapping
-├─ supabase/schema.sql       # tables, RLS policies, storage bucket
-├─ seed/                     # bundled sample dataset (clearly labelled in the UI)
-└─ data/                     # research output (JSON, git-ignored except .gitkeep)
+├─ apps/web/                     # the dashboard
+│  ├─ app/                       # pages + API routes
+│  ├─ components/                # UI
+│  ├─ lib/mono/                  # repository (the one way in), store, bundled, filter, csv
+│  ├─ lib/netlify/               # database client, account book, mode detection
+│  ├─ lib/research/              # the pipeline: http, crawl, search, dns, verify, tools, prompts
+│  └─ lib/supabase/              # optional Supabase clients
+├─ netlify/
+│  ├─ functions/mono-research.ts # the background function that runs a research run
+│  └─ database/migrations/       # the Postgres schema, applied on deploy
+├─ packages/mono-core/src/       # shared types and the Postgres row mapping
+├─ scripts/                      # build bundling, the research smoke test
+├─ seed/                         # bundled sample dataset (clearly labelled in the UI)
+└─ data/                         # the local research store (files mode)
 ```
 
-### The sample dataset
+### Where a run happens
 
-`seed/` ships with the repository so a fresh clone renders a complete dashboard instead of empty
-states. It is **not** research output: every row taken from it is tagged and shown with a `Sample`
-badge in the UI, and its CSV rows are written as `Data source = sample`. A live research run writes
-to `data/` and always takes precedence over a sample record for the same company.
-
-`data/` holds the output of the live runs, and the three runs described below are committed there.
-A new run adds its own file to the same directory.
-
-### What a live run looks like
-
-A run is four agents doing real work, not a fixture replay. Three real runs have been run against
-this codebase — the results below are what they found, and the run timeline of each is on its run
-page:
-
-| Run | Input | Result |
+| | Local | Netlify |
 | --- | --- | --- |
-| Ghost | `ghost.org/about` + `ghost.org` | Role traced to *Senior Security Engineer* on the Ghost careers site; company profiled from its own pages and the Ghost Foundation record; `evan@ghost.org` read verbatim from a public commit trailer and corroborated by `CODEOWNERS`, plus the published `security@` and `support@` team inboxes. |
-| Sentry | a live `sentry.io/careers/…` posting for *Senior Software Engineer, Billing Platform* | Company profiled as Functional Software, Inc. (SF, 200+ people, $217M raised, Django/ClickHouse); 14 people discovered, 10 verified against MX and the page they were read on, 4 derived from the domain pattern and marked `likely` rather than `verified`. |
-| Cursor | a live `cursor.com/careers/…` posting for *Community Operations Lead* | Profiled as Anysphere, Inc.; 7 contacts from 38 sources, led by the community-programme owner (95) and the community, students and hiring team inboxes. |
+| The pipeline runs | in-process, fire-and-forget | `netlify/functions/mono-research.ts`, a **background function** |
+| The store | JSON under `data/` | Postgres (Netlify Database) |
+| The model | MiniMax, with your own key | Netlify AI Gateway |
 
-Those three runs are committed under `data/` — the directory the agent writes to — so a clone of the
-repository shows the product working on real companies: real contacts, real verification signals,
-real source links. The bundled `seed/` dataset is a smaller, clearly-labelled sample covering the
-cases a live run has not; a live run always supersedes the sample for the same company.
-
-**A run takes 5–15 minutes**, because it reads real pages: the listing, the company's own team and
-about pages, search results, mail routing and Gravatar. The pipeline is deliberately bounded — the
-scout stops at a dozen cited people or about twenty tool calls.
-
-### The watchdog
-
-A run that reads real pages can crawl, and a crawl that never saves is a crawl the user waits on
-for nothing. So the dashboard watches the runs on disk: when a run has gone quiet for six minutes
-without recording a step, the agent is told to stop discovering and save what it already has. Five
-minutes later, if it still has not saved, the run is marked failed rather than left spinning
-forever.
-
-The check rides the dashboard's own polling, so it works in development and in production without a
-background worker. The nudge it sends is the same one the run page's **Nudge the agent** button
-sends, and like that button it is worth knowing about: the session id travels in the URL, because
-eve rejects a request body carrying a field it does not know.
+The background function is what makes a real run possible on Netlify: an ordinary function is
+capped at ten seconds, and a run that reads real pages needs five to fifteen minutes. The dashboard
+invokes it over the site's own origin at `/.netlify/functions/mono-research`, guarded by
+`MONO_FUNCTION_SECRET`.
 
 ---
 
-## Quickstart
+## Quickstart (local)
 
-**Requires Node ≥ 24** (eve's requirement).
-
-If the machine's default node is older, the npm scripts find a Node 24 by themselves: `npm run
-dev` prints the one it picked and runs everything under it. It looks in `MONO_NODE24`, in
-`~/.local/node24`, and in the nvm-windows, fnm, nvm and Volta directories. Point `MONO_NODE24` at a
-node 24 executable if it cannot find one.
+**Requires Node ≥ 22.**
 
 ```bash
 npm install
@@ -226,7 +195,7 @@ npm install
 
 ### 1. Add a model key
 
-Mono uses any OpenAI-compatible model. MiniMax works out of the box:
+Locally Mono talks to MiniMax, which speaks the OpenAI-compatible protocol:
 
 ```bash
 # .env.local
@@ -236,14 +205,14 @@ MINIMAX_MODEL=MiniMax-M3.1-Flash
 MINIMAX_BASE_URL=https://api.minimax.io/v1
 ```
 
-Or point at an AI Gateway model instead:
+You can also point at any OpenAI-compatible endpoint you already pay for:
 
 ```bash
-MONO_GATEWAY_MODEL=anthropic/claude-sonnet-4.6
+MONO_PROVIDER=byo
+OPENAI_BASE_URL=https://your-endpoint/v1
+OPENAI_API_KEY=your-key
+OPENAI_MODEL=your-model
 ```
-
-A gateway id wins over a MiniMax key when both are set, so leave `MONO_GATEWAY_MODEL` empty
-while you are using a MiniMax key.
 
 ### 2. Run it
 
@@ -251,13 +220,12 @@ while you are using a MiniMax key.
 npm run dev
 ```
 
-`next dev apps/web` starts the dashboard **and** the eve agent together. Open
-<http://localhost:3000>, **Create an account** (it takes an email and a password — the accounts are
-Mono's own unless you configure Supabase), then paste a job listing URL and a company website and
-press **Run research**.
+`next dev apps/web` starts the dashboard. Open <http://localhost:3000>, **Create an account** (an
+email and a password — the accounts are Mono's own unless you configure a database backend), then
+paste a job listing URL and a company website and press **Run research**.
 
-The agent runs in the background; you can leave the page open and watch the pipeline timeline, or
-come back to the run later — it is persisted.
+The run happens in the background; leave the page open and watch the pipeline timeline, or come
+back to the run later — it is persisted.
 
 The dashboard has five pages:
 
@@ -270,9 +238,8 @@ The dashboard has five pages:
 | `/runs` | Every research run with its status, stages and duration. |
 
 ```bash
-npm run build      # eve build + next build
-npm run typecheck  # tsc --noEmit
-npm run dev:agent  # the agent alone, on :4274
+npm run build      # bundle the shipped research, then next build
+npm run typecheck  # tsc --noEmit, both projects
 npm run smoke      # exercise the live research primitives (no LLM needed)
 ```
 
@@ -288,97 +255,145 @@ EXA_API_KEY=…
 BRAVE_API_KEY=…
 ```
 
-### Other environment variables
+### Environment variables
 
 | Variable | Purpose |
 | --- | --- |
-| `MONO_DATA_DIR` | Where research JSON is written (default `<root>/data`). |
-| `MONO_ROOT` | Explicit project root, if the layout is unusual. |
-| `MONO_AGENT_URL` | Base URL of the eve agent (default: the port eve publishes in `.eve/next-dev-server.json`, then the dashboard's own origin, then `http://127.0.0.1:4274`). |
-| `MONO_CONTEXT_WINDOW_TOKENS` | Tokens a conversation may use before eve compacts it (default `200000`). |
+| `MONO_MODEL` | The model id to use. On Netlify this is a gateway id: `claude-sonnet-5-5`, `gpt-4.1-mini`, or `minimax/minimax-m3.1-flash`. |
+| `MONO_PROVIDER` | Force a route: `gateway`, `minimax` or `byo`. Detected automatically when unset. |
+| `MONO_SESSION_SECRET` | Signs the session cookie. Set it on a deployment so sessions survive a restart. |
+| `MONO_FUNCTION_SECRET` | Authenticates the call from the dashboard to the background function. |
+| `MONO_DATA_DIR` | Where research JSON is written in files mode (default `<root>/data`). |
 | `MONO_CONTACT_EMAIL` | Address identifying Mono to APIs and reference sites (used in the user agent). |
+| `MONO_SMTP_CHECK` | Set to `1` to check whether a mail server accepts an address. |
 
 ---
 
-## Accounts, database and storage
+## Deploying to Netlify
 
-Mono always has accounts. There are two backends for the same sign-in, and one interface above
-them, so nothing in the product knows which is in play.
+### 1. Connect the repository
 
-### Local accounts — no setup
+Netlify → **Add new site** → **Import an existing project** → pick the repository. The build
+settings are already in `netlify.toml`:
 
-With no Supabase keys, Mono signs people in itself:
-
-- an email and a **scrypt** password hash in `data/accounts.json`;
-- a session in an **httpOnly cookie**, `mono_session`, signed with HMAC-SHA256 — the key lives in
-  `data/.session-secret` so a restart does not sign everybody out (`MONO_SESSION_SECRET` overrides
-  it);
-- each account's own research under `data/accounts/<id>/`, so two people on one machine never see
-  each other's contacts.
-
-Open <http://localhost:3000>, **Create an account**, and you are in. The research that ships with
-the repository is waiting on the other side — six companies, real contacts, real sources.
-
-### Supabase — Postgres and private storage
-
-Supabase is **optional**. Add the keys and Mono becomes a multi-user product with a database.
-
-#### 1. Create a project
-
-At [supabase.com](https://supabase.com) → **New project**. Then **Project Settings → API** for the
-keys, and **Project Settings → Auth → Sign In / Providers → Email** → enable **Email**.
-
-#### 2. Run the schema
-
-Open **SQL → New query**, paste `supabase/schema.sql` and run it. It creates three tables
-(`runs`, `companies`, `contacts`), the row-level security policies that keep every row private to
-the account that asked for the research, an `updated_at` trigger, and the private `mono-files`
-storage bucket. It is idempotent — running it twice changes nothing.
-
-#### 3. Fill in the keys
-
-```bash
-# .env.local
-SUPABASE_URL=https://<project>.supabase.co
-SUPABASE_ANON_KEY=<anon key>
-SUPABASE_SERVICE_ROLE_KEY=<service role key>   # server only — never ship this to a browser
-SUPABASE_BUCKET=mono-files
+```toml
+[build]
+  command = "npm run build"
+  publish = "apps/web/.next"
 ```
 
-#### 4. Run it
+Node 22 is set for the build. The first production deploy is also what activates the **AI
+Gateway**, so the site has to be deployed at least once before the gateway will answer.
+
+### 2. Attach a database
+
+Netlify provisions a Postgres for the site when `@netlify/database` is a dependency — it is — and
+injects `NETLIFY_DB_URL` into the runtime. The migration in
+`netlify/database/migrations/20261202090000_init.sql` creates the `accounts`, `runs`, `companies`
+and `contacts` tables and is applied on deploy.
+
+To work on it locally:
 
 ```bash
-npm run dev
+npx netlify database init
 ```
 
-Open <http://localhost:3000>, **Create an account**, and Mono is yours alone: every run, company
-and contact belongs to the account that asked for it.
+### 3. Set the two secrets
 
-### What changes in Supabase mode
+In **Site configuration → Environment variables**:
 
-| | Local mode | Supabase mode |
+| Variable | Value |
+| --- | --- |
+| `MONO_SESSION_SECRET` | any long random string — it signs the session cookie |
+| `MONO_FUNCTION_SECRET` | any long random string — it authenticates the background function call |
+| `MONO_MODEL` | optional — the gateway model, e.g. `claude-sonnet-5-5` or `minimax/minimax-m3.1-flash` |
+
+Both primitives need a **credit-based Netlify plan**; the AI Gateway and the database are not
+available on the free tier.
+
+Do **not** set `OPENAI_BASE_URL` or `OPENAI_API_KEY`: Netlify injects its own gateway pair, and a
+key you set yourself would take priority over the gateway.
+
+Do **not** set `SUPABASE_*` on the Netlify deployment — with those keys present Mono uses
+Supabase instead of the Netlify Database, and the Netlify primitive would no longer be what is
+powering the app.
+
+### 4. Deploy and use it
+
+Open the site, **Create an account** (it is a row in the `accounts` table), paste a job listing URL
+and a company website, and press **Run research**. The run goes to the background function; the
+dashboard polls for it.
+
+The research that ships with the repository is bundled at build time into
+`apps/web/lib/mono/bundled.json`, so a fresh deployment opens with a populated dashboard rather
+than empty states. A live run for the same company supersedes the bundled one.
+
+---
+
+## The store: three backends, one interface
+
+Mono has three ways to keep its state, and every page reads through one facade
+(`apps/web/lib/mono/repository.ts`), so nothing in the product knows which is in play.
+
+| | Files mode | Netlify mode | Supabase mode |
+| --- | --- | --- | --- |
+| When | no database configured | `NETLIFY_DB_URL` is set | `SUPABASE_URL` is set |
+| Accounts | Mono's own — `data/accounts.json`, scrypt | the `accounts` table | Supabase Auth |
+| Session | `mono_session` cookie, HMAC-SHA256 signed | the same cookie | Supabase session, refreshed by the proxy |
+| Research store | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
+| Row ownership | the account's own directory | `user_id` on every row | `auth.uid() = user_id`, enforced by RLS |
+| Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
+| Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
+
+**Files mode** is the zero-configuration default: `npm install && npm run dev` gives a working
+product with no keys at all. The session key lives in `data/.session-secret`, so a restart does not
+sign everybody out.
+
+**Netlify mode** is the deployed one. Accounts are rows in the `accounts` table, the research is
+rows in Postgres, and a deployment has no writable filesystem — so the session key is kept in
+memory unless `MONO_SESSION_SECRET` is set.
+
+**Supabase mode** is optional and unchanged from before: Supabase Auth, Postgres and a private
+Storage bucket for uploaded job listings.
+
+The service-role key, where Supabase is used, is a secret: it belongs in `.env.local` and on the
+server, never in a client component and never in the repository.
+
+---
+
+## The shipped research
+
+`seed/` ships with the repository so a fresh clone renders a complete dashboard instead of empty
+states. It is **not** research output: every row taken from it is tagged and shown with a `Sample`
+badge in the UI, and its CSV rows are written as `Data source = sample`. A live research run always
+supersedes the sample record for the same company.
+
+`data/` holds the output of live runs, and four real runs are committed there — the ones below are
+what they actually found, and each run's timeline is on its run page:
+
+| Run | Input | Result |
 | --- | --- | --- |
-| Accounts | Mono's own — `data/accounts.json`, scrypt | Supabase Auth |
-| Session | `mono_session` cookie, HMAC-signed | Supabase session cookie, refreshed by the proxy |
-| Research store | JSON under `data/`, per account | Postgres, one row per company / contact / run |
-| Row ownership | the account's own directory | `auth.uid() = user_id`, enforced by RLS |
-| Agent writes | `data/accounts/<id>/*.json` | the same files **and** the database (service role) |
-| Job listing | a URL | a URL, or an uploaded `.txt` / `.md` / `.html` file |
-| Share | — | **Share snapshot** stores the CSV and returns a 7-day link |
-| Watchdog | the runs on disk | every active run, across accounts |
-| Sample dataset | shown from `seed/` | imported on request — **Import the bundled research** |
+| Ghost | `ghost.org/about` + `ghost.org` | Role traced to *Senior Security Engineer* on the Ghost careers site; company profiled from its own pages and the Ghost Foundation record; `evan@ghost.org` read verbatim from a public commit trailer and corroborated by `CODEOWNERS`, plus the published `security@` and `support@` team inboxes. |
+| Sentry | a live `sentry.io/careers/…` posting for *Senior Software Engineer, Billing Platform* | Company profiled as Functional Software, Inc. (SF, 200+ people, $217M raised, Django/ClickHouse); 14 people discovered, 10 verified against MX and the page they were read on, 4 derived from the domain pattern and marked `likely` rather than `verified`. |
+| Cursor | a live `cursor.com/careers/…` posting for *Community Operations Lead* | Profiled as Anysphere, Inc.; 7 contacts from 38 sources, led by the community-programme owner (95) and the community, students and hiring team inboxes. |
+| Diagrid | a live `jobs.ashbyhq.com/diagrid/…` posting for *Developer Advocate* | Profiled as Diagrid (Seattle; cloud-native infrastructure around Dapr and Kubernetes; $24.2M raised); 18 people, each with a cited source — eight of their addresses read verbatim off public `dapr/dapr` commit pages. The top point of contact is the company's own Developer Advocate (91), then the Head of People who owns recruiting (90) and the Dapr runtime team lead (66). |
 
-Uploads go to a **private** bucket: the dashboard mints a signed URL and hands that to
-the agent, so an uploaded listing is never a public file — the link is readable by one run and
-expires the next day. The agent writes to Postgres itself, through the service role, so a run lands
-even when nobody is watching the dashboard — ownership is taken from the run, never guessed.
+**A run takes a few minutes**, because it reads real pages: the listing, the company's own team and
+about pages, search results, mail routing and Gravatar. The pipeline is deliberately bounded — the
+scout stops at a dozen cited people or about twenty tool calls, and every stage splits its budget
+between *reading* and *answering*, so a stage that has spent its research window is told to report
+what it found instead of being cut off with nothing. A run always lands inside the fifteen minutes a
+Netlify background function is given.
 
-**Share snapshot** writes the same CSV to the bucket and hands back a link that expires in a
-week, so a directory can be sent to somebody who has no account. The object stays private: only
-the signed link opens it, and the owner's id is the first folder in its path.
+### The watchdog
 
-The service-role key is a secret: it belongs in `.env.local` and on the server, never in a
-client component and never in the repository.
+A run that reads real pages can crawl, and a crawl that never saves is a crawl the user waits on
+for nothing. So the dashboard watches the runs: when one has gone quiet for nine minutes without
+recording a step, it is marked failed rather than left spinning forever, and the run page offers
+**Run the research again**, which redoes the stages and saves over the same company record.
+
+The check rides the dashboard's own polling, so it works in development and in production without
+a background worker.
 
 ---
 
@@ -392,10 +407,10 @@ gets `401`.
 | `POST` | `/api/auth/signup` | Create an account and start a session. Body: `{ email, password }`. |
 | `POST` | `/api/auth/signin` | Start a session. Body: `{ email, password }`. |
 | `POST` | `/api/auth/signout` | Sign out. |
-| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ runId, sessionId }`. |
+| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ runId }`. |
 | `POST` | `/api/job-listings` | Upload a listing. Multipart `file`; returns `{ path }`. |
 | `GET` | `/api/runs/:runId` | Run status and pipeline timeline. |
-| `POST` | `/api/runs/:runId/continue` | Send a follow-up message to a running session. |
+| `POST` | `/api/runs/:runId/continue` | Run the research again for a finished run. |
 | `GET` | `/api/companies` | All saved companies. |
 | `GET` | `/api/companies/:id` | One company with its contacts. |
 | `GET` | `/api/companies/:id/contacts` | One company's contacts. |
@@ -415,23 +430,18 @@ Mono is built to be *checkable*, not impressive:
 2. **Every fact carries its source.** Each contact and each company fact links back to the page it
    came from.
 3. **Verify before saving.** An address is only saved with a status and the signals behind it.
-4. **No invented people.** If a company publishes no named staff, Mono reports no named staff.
+4. **No invented people.** If a company publishes no named staff — on its own pages or in public
+   commit metadata — Mono reports no named staff.
 5. **Shared mailboxes are not people.** They are listed separately and marked `role`.
 
 ---
 
-## Built for the eve challenge
+## Built for Netlify Unwrapped 2026
 
-This project was built for the [eve builder challenge](https://eve.dev/challenge) — it uses eve
-for agent orchestration and research workflows end to end, the agents perform real research rather
-than replaying fixtures, and the dashboard is a functional end-to-end product rather than a mock.
-
-**Requirements**
-
-- Node ≥ 24 (eve requirement).
-- A model key (`MINIMAX_API_KEY` or a gateway model) for the LLM steps. The research primitives —
-  fetching, crawling, searching, DNS, verification — need no keys.
-- Internet access for live research.
+Mono enters week 2 (theme: *work tools*) with both of that week's primitives doing real work: the
+**AI Gateway** is the reasoning layer of the research pipeline, and the **Netlify Database** holds
+the accounts, the runs, the companies and the contacts. See `CHALLENGE.md` for the full analysis
+and `SUBMISSION.md` for the submission checklist.
 
 ## License
 
