@@ -85,6 +85,8 @@ export async function readCompanyRecord(
     company: inDatabase?.company ?? onDisk!.company,
     contacts,
     sample: onDisk?.sample,
+    // Whose research this is, so the shared directory can mark it.
+    researchedBy: inDatabase?.researchedBy ?? onDisk?.researchedBy ?? null,
   };
 }
 

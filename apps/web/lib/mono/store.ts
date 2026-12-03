@@ -169,7 +169,12 @@ function accountIds(): string[] {
 function liveCompanies(): CompanyRecord[] {
   const shared = readCompanyDir(join(dataDir(), "companies"));
   const own = accountIds().flatMap((account) =>
-    readCompanyDir(join(dataDir(), "accounts", account, "companies")),
+    readCompanyDir(join(dataDir(), "accounts", account, "companies")).map((record) => ({
+      ...record,
+      // The directory is shared, so the account a record came from is
+      // attribution: whose research this is, not who may see it.
+      researchedBy: record.researchedBy ?? account,
+    })),
   );
   return mergeCompanyRecords([...shared, ...own]);
 }
@@ -262,7 +267,10 @@ export function writeCompany(record: CompanyRecord, userId?: string | null): voi
   mkdirSync(dir, { recursive: true });
   const file = join(dir, `${record.company.id}.json`);
   const temp = `${file}.${process.pid}.tmp`;
-  writeFileSync(temp, JSON.stringify(record, null, 2), "utf8");
+  // The account that researched the company is recorded with it, so the
+  // shared directory can say whose research this is.
+  const payload = userId ? { ...record, researchedBy: record.researchedBy ?? userId } : record;
+  writeFileSync(temp, JSON.stringify(payload, null, 2), "utf8");
   renameSync(temp, file);
 }
 
