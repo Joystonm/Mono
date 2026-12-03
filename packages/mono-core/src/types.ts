@@ -1,8 +1,8 @@
 /**
  * Shared domain model for Mono.
  *
- * These types are the contract between the eve agent (which performs the
- * research) and the dashboard (which renders it). They are type-only, so
+ * These types are the contract between the research pipeline (which performs
+ * the research) and the dashboard (which renders it). They are type-only, so
  * both sides can import them without sharing any runtime code.
  */
 

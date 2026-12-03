@@ -8,10 +8,11 @@
  *   npm run smoke
  */
 
-import { fetchPage } from "../agent/lib/http.ts";
-import { searchWeb, wikipediaExtract, wikipediaSearch } from "../agent/lib/search.ts";
-import { verifyEmail, deriveCandidates, patternKey } from "../agent/lib/verify.ts";
-import { resolveMailRouting } from "../agent/lib/dns.ts";
+import { crawlCompany } from "../apps/web/lib/research/crawl.ts";
+import { resolveMailRouting } from "../apps/web/lib/research/dns.ts";
+import { fetchPage } from "../apps/web/lib/research/http.ts";
+import { searchWeb, wikipediaExtract, wikipediaSearch } from "../apps/web/lib/research/search.ts";
+import { deriveCandidates, patternKey, verifyEmail } from "../apps/web/lib/research/verify.ts";
 
 const TARGETS = [
   { name: "37signals", site: "https://basecamp.com" },
@@ -36,8 +37,7 @@ async function main() {
 
   // 2. crawl a company site for people + addresses
   for (const target of TARGETS) {
-    const crawl = await import("../agent/tools/crawl_company.ts").then((m) => m.default);
-    const result = await crawl.execute({ website: target.site, maxPages: 6 });
+    const result = await crawlCompany(target.site, 6);
     line(`crawl_company · ${target.name}`, {
       domain: result.domain,
       pagesRead: result.pagesRead,

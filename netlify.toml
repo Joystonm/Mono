@@ -1,0 +1,42 @@
+# ─────────────────────────────────────────────────────────────
+# Mono on Netlify.
+#
+# The site is a Next.js app in apps/web, with one Netlify background
+# function that runs the research pipeline.
+#
+# Two Netlify primitives do the work:
+#
+#   · Netlify AI Gateway  — every model call in the research pipeline
+#   · Netlify Database   — the research, the accounts and the runs
+#
+# The database is provisioned by the platform when `@netlify/database` is a
+# dependency, and `NETLIFY_DB_URL` is injected into the runtime. The
+# migrations in netlify/database/migrations are applied on deploy.
+# ─────────────────────────────────────────────────────────────
+
+[build]
+  command = "npm run build"
+  publish = "apps/web/.next"
+
+[build.environment]
+  NODE_VERSION = "22"
+  NEXT_TELEMETRY_DISABLED = "1"
+
+# The Next.js runtime. appDir points it at the project root of the app,
+# which is not the repository root.
+[[plugins]]
+  package = "@netlify/plugin-nextjs"
+  [plugins.inputs]
+    appDir = "apps/web"
+
+[functions]
+  directory = "netlify/functions"
+  node_bundler = "esbuild"
+  # The Postgres client and its driver are kept as they are: they load
+  # optional native pieces at runtime, which a bundler cannot follow.
+  external_node_modules = ["@netlify/database", "pg", "pg-pool", "waddler", "@neondatabase/serverless"]
+
+# The research pipeline. A background function runs for up to fifteen
+# minutes, which is what a real research run needs.
+[functions.mono-research]
+  background = true

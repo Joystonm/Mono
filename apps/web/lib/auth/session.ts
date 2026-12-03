@@ -39,20 +39,46 @@ function fromBase64Url(value: string): Uint8Array {
   return bytes;
 }
 
+/**
+ * The signing key, held in memory when the host cannot keep one on disk.
+ *
+ * A deployment has a read-only filesystem, so the secret cannot be written
+ * next to the research. It is then kept for the life of the instance, which
+ * means sessions do not survive a restart and do not travel between
+ * instances — set `MONO_SESSION_SECRET` on a deployment to avoid that.
+ */
+let memorySecret: string | null = null;
+
 function secret(): string {
   const fromEnv = process.env.MONO_SESSION_SECRET?.trim();
   if (fromEnv) return fromEnv;
 
   const path = join(dataDir(), ".session-secret");
-  if (existsSync(path)) {
-    const value = readFileSync(path, "utf8").trim();
-    if (value) return value;
+
+  try {
+    if (existsSync(path)) {
+      const value = readFileSync(path, "utf8").trim();
+      if (value) return value;
+    }
+  } catch {
+    // Fall through: the secret is generated below.
   }
 
   const value = toBase64Url(crypto.getRandomValues(new Uint8Array(32)));
-  mkdirSync(dataDir(), { recursive: true });
-  writeFileSync(path, value, { encoding: "utf8", mode: 0o600 });
-  return value;
+
+  try {
+    mkdirSync(dataDir(), { recursive: true });
+    writeFileSync(path, value, { encoding: "utf8", mode: 0o600 });
+  } catch {
+    if (!memorySecret) {
+      console.warn(
+        "[mono] no writable session secret — set MONO_SESSION_SECRET so sessions survive a restart",
+      );
+    }
+    memorySecret ??= value;
+  }
+
+  return memorySecret ?? value;
 }
 
 async function sign(payload: string): Promise<string> {

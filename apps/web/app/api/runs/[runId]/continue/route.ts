@@ -1,17 +1,22 @@
 import { NextResponse } from "next/server";
 import { authorize } from "@/lib/auth/user";
-import { continueAgentSession } from "@/lib/mono/agent";
 import { readRun, writeRun } from "@/lib/mono/repository";
+import { startResearch } from "@/lib/research/start";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 /**
- * A research turn can end before the pipeline finishes — for example if a
- * specialist task is still open. This nudges the agent to keep going.
+ * Runs the research again.
+ *
+ * A run can end before the pipeline finishes — a specialist stage can be cut
+ * short, the host can interrupt it, or the operator may want the directory
+ * rebuilt with a different model or a newer listing. This starts the same
+ * run over: the pipeline redoes the stages and saves over the same company
+ * record, keeping the contacts it already found.
  */
 export async function POST(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ runId: string }> },
 ) {
   const auth = await authorize();
@@ -22,22 +27,50 @@ export async function POST(
   if (!run) {
     return NextResponse.json({ error: `No run found with id ${runId}.` }, { status: 404 });
   }
-  if (!run.sessionId) {
+
+  if (run.status === "running" || run.status === "queued") {
     return NextResponse.json(
-      { error: "This run has no agent session to continue." },
+      { error: "This run is still going. Give it a moment before starting it again." },
       { status: 409 },
     );
   }
 
-  const result = await continueAgentSession(
-    run.sessionId,
-    `Continue Mono research run ${runId}. Finish any remaining pipeline stage (job analysis, company research, contact discovery, POC ranking) and call save_research with runId ${runId}. If the research is already saved, just report that it is done.`,
+  const now = new Date().toISOString();
+  await writeRun(
+    {
+      ...run,
+      status: "running",
+      error: undefined,
+      updatedAt: now,
+      steps: [...(run.steps ?? []), { label: "Run restarted", at: now, note: "Starting the research again" }],
+    },
+    run.userId ?? auth.user.id,
   );
 
-  if (!result.ok) {
-    return NextResponse.json({ error: result.error }, { status: 502 });
+  const started = await startResearch({
+    runId: run.id,
+    jobUrl: run.jobUrl,
+    companyUrl: run.companyUrl,
+    userId: run.userId ?? auth.user.id,
+    origin: new URL(request.url).origin,
+  });
+
+  if (!started.ok) {
+    await writeRun(
+      {
+        ...run,
+        status: "failed",
+        error: started.error,
+        updatedAt: new Date().toISOString(),
+        steps: [
+          ...(run.steps ?? []),
+          { label: "Research could not start", at: new Date().toISOString(), note: started.error },
+        ],
+      },
+      run.userId ?? auth.user.id,
+    );
+    return NextResponse.json({ error: started.error, runId: run.id }, { status: 502 });
   }
 
-  await writeRun({ ...run, updatedAt: new Date().toISOString() }, run.userId);
-  return NextResponse.json({ ok: true, runId });
+  return NextResponse.json({ ok: true, runId: run.id });
 }

@@ -1,0 +1,299 @@
+import type { CompanyRecord, Contact, ResearchRun } from "@mono/types";
+import {
+  companyToRow,
+  contactToRow,
+  rowToCompany,
+  rowToContact,
+  rowToRun,
+  runToRow,
+  type CompanyRow,
+  type ContactRow,
+  type RunRow,
+} from "../../../../packages/mono-core/src/rows";
+
+/**
+ * Mono's research, in Netlify Database.
+ *
+ * Netlify Database is Postgres, so this is the same job the Supabase store
+ * does (`lib/mono/db.ts`), written in plain SQL. The row shapes are the ones
+ * in `packages/mono-core/src/rows`, one for one, so nothing above this file
+ * knows that a database is involved.
+ *
+ * The client is loaded on demand: `@netlify/database` is only needed on a
+ * deployment that has a database attached, and a laptop running `npm run dev`
+ * never loads it at all.
+ */
+
+/** The bit of `pg.Pool` this file uses. */
+interface Pool {
+  query<T = Record<string, unknown>>(
+    text: string,
+    values?: unknown[],
+  ): Promise<{ rows: T[]; rowCount: number | null }>;
+}
+
+let poolPromise: Promise<Pool> | null = null;
+
+async function pool(): Promise<Pool> {
+  if (!poolPromise) {
+    poolPromise = import("@netlify/database").then(({ getDatabase }) => {
+      const database = getDatabase({ connectionString: process.env.NETLIFY_DB_URL });
+      return database.pool as unknown as Pool;
+    });
+  }
+  return poolPromise;
+}
+
+/** Runs a statement and returns its rows. */
+export async function dbQuery<T = Record<string, unknown>>(
+  text: string,
+  values: unknown[] = [],
+): Promise<T[]> {
+  const client = await pool();
+  const result = await client.query<T>(text, values);
+  return result.rows;
+}
+
+/* ── reads ──────────────────────────────────────────────────── */
+
+/**
+ * A live record replaces the sample record for the same company.
+ *
+ * The bundled sample calls Ghost `ghost` while a real run calls it
+ * `ghost.org`, but they agree on the domain — the company's actual identity
+ * — so the domain is what decides.
+ */
+function isShadowed(row: CompanyRow, live: CompanyRow[]): boolean {
+  const domain = row.domain?.trim().toLowerCase();
+  const id = row.id?.trim().toLowerCase();
+  return live.some((other) => {
+    if (id && other.id?.trim().toLowerCase() === id) return true;
+    return Boolean(domain) && other.domain?.trim().toLowerCase() === domain;
+  });
+}
+
+export async function dbListCompanies(userId: string): Promise<CompanyRecord[]> {
+  const companyRows = await dbQuery<CompanyRow>(
+    "select * from companies where user_id = $1",
+    [userId],
+  );
+  const contactRows = await dbQuery<ContactRow>(
+    "select * from contacts where user_id = $1",
+    [userId],
+  );
+
+  const live = companyRows.filter((row) => !row.sample);
+  const byCompany = new Map<string, Contact[]>();
+  for (const contact of contactRows) {
+    const list = byCompany.get(contact.company_id) ?? [];
+    list.push(rowToContact(contact));
+    byCompany.set(contact.company_id, list);
+  }
+
+  return companyRows
+    .filter((row) => !row.sample || !isShadowed(row, live))
+    .map((row) => ({
+      company: rowToCompany(row),
+      contacts: byCompany.get(row.id) ?? [],
+      sample: row.sample || undefined,
+    }))
+    .sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
+}
+
+export async function dbReadCompany(userId: string, id: string): Promise<CompanyRecord | null> {
+  const rows = await dbQuery<CompanyRow>(
+    "select * from companies where user_id = $1",
+    [userId],
+  );
+
+  const direct = rows.find((row) => row.id === id);
+  const domain = direct?.domain?.trim().toLowerCase();
+  const twin = domain
+    ? rows.find((row) => row.domain?.trim().toLowerCase() === domain && !row.sample)
+    : undefined;
+  const row = twin ?? direct;
+  if (!row) return null;
+
+  const contactRows = await dbQuery<ContactRow>(
+    "select * from contacts where user_id = $1 and company_id = $2",
+    [userId, row.id],
+  );
+
+  return {
+    company: rowToCompany(row),
+    contacts: contactRows.map(rowToContact),
+    sample: row.sample || undefined,
+  };
+}
+
+export async function dbListRuns(userId: string, limit = 20): Promise<ResearchRun[]> {
+  const rows = await dbQuery<RunRow>(
+    "select * from runs where user_id = $1 order by created_at desc limit $2",
+    [userId, limit],
+  );
+  return rows.map(rowToRun);
+}
+
+export async function dbReadRun(userId: string, id: string): Promise<ResearchRun | null> {
+  const rows = await dbQuery<RunRow>(
+    "select * from runs where user_id = $1 and id = $2 limit 1",
+    [userId, id],
+  );
+  return rows[0] ? rowToRun(rows[0]) : null;
+}
+
+/** Every run that is still going, across every account. Used by the watchdog. */
+export async function dbListActiveRuns(): Promise<ResearchRun[]> {
+  const rows = await dbQuery<RunRow>(
+    "select * from runs where status in ('running', 'queued') order by created_at desc limit 50",
+  );
+  return rows.map(rowToRun);
+}
+
+/* ── writes ─────────────────────────────────────────────────── */
+
+export async function dbWriteRun(userId: string, run: ResearchRun): Promise<void> {
+  const row = runToRow(run, userId);
+  await dbQuery(
+    `insert into runs (id, user_id, session_id, job_url, job_path, company_url, company_id,
+                       company_name, status, error, steps, sample, created_at, updated_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11::jsonb, $12, $13, $14)
+     on conflict (user_id, id) do update set
+       status = excluded.status,
+       error = excluded.error,
+       steps = excluded.steps,
+       company_id = excluded.company_id,
+       company_name = excluded.company_name,
+       updated_at = excluded.updated_at`,
+    [
+      row.id,
+      row.user_id,
+      row.session_id,
+      row.job_url,
+      row.job_path,
+      row.company_url,
+      row.company_id,
+      row.company_name,
+      row.status,
+      row.error,
+      JSON.stringify(row.steps ?? []),
+      row.sample,
+      row.created_at,
+      row.updated_at,
+    ],
+  );
+}
+
+export async function dbSaveCompany(userId: string, record: CompanyRecord): Promise<void> {
+  const sample = record.sample ?? false;
+  const row = companyToRow(record.company, userId, sample);
+
+  await dbQuery(
+    `insert into companies (user_id, id, name, website, domain, description, industry,
+                            employee_count, headquarters, founded, funding, products, tech_stack,
+                            hiring_team, news, job_profile, summary, notes, sources, sample,
+                            created_at, updated_at)
+     values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12::jsonb, $13::jsonb, $14::jsonb,
+             $15::jsonb, $16::jsonb, $17, $18, $19::jsonb, $20, $21, $22)
+     on conflict (user_id, id) do update set
+       name = excluded.name,
+       website = excluded.website,
+       domain = excluded.domain,
+       description = excluded.description,
+       industry = excluded.industry,
+       employee_count = excluded.employee_count,
+       headquarters = excluded.headquarters,
+       founded = excluded.founded,
+       funding = excluded.funding,
+       products = excluded.products,
+       tech_stack = excluded.tech_stack,
+       hiring_team = excluded.hiring_team,
+       news = excluded.news,
+       job_profile = excluded.job_profile,
+       summary = excluded.summary,
+       notes = excluded.notes,
+       sources = excluded.sources,
+       sample = excluded.sample,
+       updated_at = excluded.updated_at`,
+    [
+      row.user_id,
+      row.id,
+      row.name,
+      row.website,
+      row.domain,
+      row.description,
+      row.industry,
+      row.employee_count,
+      row.headquarters,
+      row.founded,
+      row.funding,
+      JSON.stringify(row.products ?? []),
+      JSON.stringify(row.tech_stack ?? []),
+      JSON.stringify(row.hiring_team ?? []),
+      JSON.stringify(row.news ?? []),
+      row.job_profile ? JSON.stringify(row.job_profile) : null,
+      row.summary,
+      row.notes,
+      JSON.stringify(row.sources ?? []),
+      row.sample,
+      row.created_at,
+      row.updated_at,
+    ],
+  );
+
+  // The pipeline merges before it saves, so replacing the company's contacts
+  // wholesale keeps the row set exactly what was researched.
+  await dbQuery("delete from contacts where user_id = $1 and company_id = $2", [
+    userId,
+    record.company.id,
+  ]);
+
+  for (const contact of record.contacts) {
+    const contactRow = contactToRow(contact, userId, sample);
+    await dbQuery(
+      `insert into contacts (user_id, id, company_id, name, title, email, department, location,
+                             linkedin, source_url, source_note, verification, confidence, signals,
+                             poc_relevant, relevance_score, relevance_reason, sample, discovered_at)
+       values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15, $16, $17,
+               $18, $19)
+       on conflict (user_id, id) do update set
+         name = excluded.name,
+         title = excluded.title,
+         email = excluded.email,
+         department = excluded.department,
+         location = excluded.location,
+         linkedin = excluded.linkedin,
+         source_url = excluded.source_url,
+         source_note = excluded.source_note,
+         verification = excluded.verification,
+         confidence = excluded.confidence,
+         signals = excluded.signals,
+         poc_relevant = excluded.poc_relevant,
+         relevance_score = excluded.relevance_score,
+         relevance_reason = excluded.relevance_reason,
+         sample = excluded.sample,
+         discovered_at = excluded.discovered_at`,
+      [
+        contactRow.user_id,
+        contactRow.id,
+        contactRow.company_id,
+        contactRow.name,
+        contactRow.title,
+        contactRow.email,
+        contactRow.department,
+        contactRow.location,
+        contactRow.linkedin,
+        contactRow.source_url,
+        contactRow.source_note,
+        contactRow.verification,
+        contactRow.confidence,
+        JSON.stringify(contactRow.signals ?? []),
+        contactRow.poc_relevant,
+        contactRow.relevance_score,
+        contactRow.relevance_reason,
+        contactRow.sample,
+        contactRow.discovered_at,
+      ],
+    );
+  }
+}

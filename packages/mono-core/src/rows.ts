@@ -11,8 +11,8 @@ import type {
  * The Postgres shape of Mono's research.
  *
  * Both sides of the database need to agree on it — the dashboard writes rows
- * and the eve agent writes rows — so the mapping lives here, next to the
- * domain types it mirrors, rather than in either application.
+ * and the research pipeline writes rows — so the mapping lives here, next to
+ * the domain types it mirrors, rather than in either application.
  */
 
 export interface CompanyRow {

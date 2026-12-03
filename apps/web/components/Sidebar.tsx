@@ -53,7 +53,7 @@ export async function Sidebar() {
 
       <div className="sidebar-foot">
         <span className="dot" />
-        <span>eve agent · research pipeline</span>
+        <span>research pipeline · Netlify AI Gateway</span>
       </div>
     </aside>
   );

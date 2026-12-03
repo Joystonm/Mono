@@ -1,8 +1,8 @@
 import { NextResponse } from "next/server";
 import type { ResearchRun } from "@mono/types";
 import { authorize } from "@/lib/auth/user";
-import { startAgentSession } from "@/lib/mono/agent";
 import { writeRun } from "@/lib/mono/repository";
+import { startResearch } from "@/lib/research/start";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
 import { signedUrl } from "@/lib/supabase/storage";
 
@@ -92,50 +92,60 @@ export async function POST(request: Request) {
     status: "running",
     createdAt: now,
     updatedAt: now,
-    steps: [{ label: "Run accepted", at: now, note: "Queued for the eve research pipeline" }],
+    steps: [{ label: "Run accepted", at: now, note: "Queued for the research pipeline" }],
     userId,
   };
   await writeRun(run, userId);
 
-  const message = [
-    "Mono research run.",
-    "",
-    `runId: ${runId}`,
-    `jobUrl: ${jobUrl}`,
-    `companyUrl: ${companyUrl}`,
-    ...(userId ? [`ownerUserId: ${userId}`] : []),
-    ...(jobPath ? [`jobPath: ${jobPath}`] : []),
-    "",
-    "Follow the mono-pipeline skill end to end: analyse the job listing, research the company,",
-    "discover and verify publicly available professional contacts, rank the points of contact for",
-    `this role, then call save_research with runId ${runId}.`,
-    "Call record_progress as each stage starts so the dashboard can show live progress.",
-  ].join("\n");
+  /*
+   * The research itself happens away from this request: on Netlify in a
+   * background function, locally in the server process. Either way the
+   * browser gets its run id now and watches the run page while the work
+   * happens.
+   */
+  const started = await startResearch({
+    runId,
+    jobUrl,
+    companyUrl,
+    userId,
+    origin: new URL(request.url).origin,
+  });
 
-  const result = await startAgentSession(message);
-
-  if (!result.ok) {
+  if (!started.ok) {
     await writeRun(
       {
         ...run,
         status: "failed",
-        error: result.error,
+        error: started.error,
         updatedAt: new Date().toISOString(),
-        steps: [...run.steps, { label: "Agent unreachable", at: new Date().toISOString(), note: result.error }],
+        steps: [
+          ...run.steps,
+          { label: "Research could not start", at: new Date().toISOString(), note: started.error },
+        ],
       },
       userId,
     );
-    return NextResponse.json({ error: result.error, runId }, { status: 502 });
+    return NextResponse.json({ error: started.error, runId }, { status: 502 });
   }
 
   await writeRun(
     {
       ...run,
-      sessionId: result.sessionId,
       updatedAt: new Date().toISOString(),
+      steps: [
+        ...run.steps,
+        {
+          label: "Research started",
+          at: new Date().toISOString(),
+          note:
+            started.where === "function"
+              ? "Running in a Netlify background function"
+              : "Running in the server process",
+        },
+      ],
     },
     userId,
   );
 
-  return NextResponse.json({ ok: true, runId, sessionId: result.sessionId });
+  return NextResponse.json({ ok: true, runId });
 }

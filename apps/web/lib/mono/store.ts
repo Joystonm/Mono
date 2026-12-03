@@ -3,10 +3,10 @@ import { join, resolve } from "node:path";
 import type { CompanyRecord, ResearchRun } from "@mono/types";
 
 /**
- * Read-side access to the store the eve agent writes to.
+ * Read-side access to the store the research pipeline writes to.
  *
- * The agent persists research as plain JSON under `data/`, so the dashboard
- * reads exactly what the agent found — no second source of truth, no cache.
+ * The pipeline persists research as plain JSON under `data/`, so the dashboard
+ * reads exactly what the research found — no second source of truth, no cache.
  *
  * There are two tiers:
  *
@@ -30,11 +30,24 @@ export function findRoot(): string {
   ].filter((value): value is string => Boolean(value));
 
   for (const candidate of candidates) {
-    if (existsSync(join(candidate, "agent")) && existsSync(join(candidate, "package.json"))) {
-      return candidate;
-    }
+    if (isProjectRoot(candidate)) return candidate;
   }
   return process.cwd();
+}
+
+/**
+ * The project root: the directory that holds the app and the data.
+ *
+ * The app itself lives in `apps/web`, so the root is the directory above it —
+ * the one with `package.json` and a `data/` or `seed/` folder next to it.
+ */
+function isProjectRoot(candidate: string): boolean {
+  if (!existsSync(join(candidate, "package.json"))) return false;
+  return (
+    existsSync(join(candidate, "apps", "web")) ||
+    existsSync(join(candidate, "data")) ||
+    existsSync(join(candidate, "seed"))
+  );
 }
 
 export function dataDir(): string {
@@ -81,18 +94,27 @@ function readJson<T>(file: string): T | null {
 
 function readCompanyDir(dir: string): CompanyRecord[] {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => readJson<CompanyRecord>(join(dir, file)))
-    .filter((record): record is CompanyRecord => Boolean(record?.company));
+  try {
+    return readdirSync(dir)
+      .filter((file) => file.endsWith(".json"))
+      .map((file) => readJson<CompanyRecord>(join(dir, file)))
+      .filter((record): record is CompanyRecord => Boolean(record?.company));
+  } catch {
+    // A directory that cannot be read is an empty directory, not a crash.
+    return [];
+  }
 }
 
 function readRunDir(dir: string): ResearchRun[] {
   if (!existsSync(dir)) return [];
-  return readdirSync(dir)
-    .filter((file) => file.endsWith(".json"))
-    .map((file) => readJson<ResearchRun>(join(dir, file)))
-    .filter((run): run is ResearchRun => Boolean(run));
+  try {
+    return readdirSync(dir)
+      .filter((file) => file.endsWith(".json"))
+      .map((file) => readJson<ResearchRun>(join(dir, file)))
+      .filter((run): run is ResearchRun => Boolean(run));
+  } catch {
+    return [];
+  }
 }
 
 /**
@@ -200,6 +222,21 @@ export function listAllRuns(limit = 50): ResearchRun[] {
     .flatMap(readRunDir)
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, limit);
+}
+
+/**
+ * Writes a company record.
+ *
+ * The research pipeline is the writer: it merges the contacts it found into
+ * the record that already exists and writes the result back.
+ */
+export function writeCompany(record: CompanyRecord, userId?: string | null): void {
+  const dir = companiesDir(userId);
+  mkdirSync(dir, { recursive: true });
+  const file = join(dir, `${record.company.id}.json`);
+  const temp = `${file}.${process.pid}.tmp`;
+  writeFileSync(temp, JSON.stringify(record, null, 2), "utf8");
+  renameSync(temp, file);
 }
 
 /** The dashboard creates the run record; the agent updates it as it works. */

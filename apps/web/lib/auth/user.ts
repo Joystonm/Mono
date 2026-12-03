@@ -1,4 +1,10 @@
 import { cookies } from "next/headers";
+import {
+  authenticate as databaseAuthenticate,
+  createAccount as databaseCreateAccount,
+  readAccount,
+} from "@/lib/netlify/accounts";
+import { isNetlifyDatabaseConfigured } from "@/lib/netlify/mode";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
 import { createClient as supabaseServerClient, getUser as supabaseUser } from "@/lib/supabase/server";
 import { authenticate, createAccount, readAccounts } from "./accounts";
@@ -7,10 +13,11 @@ import { SESSION_COOKIE, SESSION_TTL_SECONDS, createToken, readToken } from "./s
 /**
  * Who is signed in.
  *
- * Mono has two backends for the same question. With a Supabase project it
- * is Supabase's session; without one it is Mono's own — a signed cookie and
- * a small account book on disk. Everything above this module asks
- * `getCurrentUser()` and never has to know which is in play.
+ * Mono has three backends for the same question. With a Supabase project it
+ * is Supabase's session; with Netlify Database it is an account row in that
+ * database; without either it is Mono's own — a signed cookie and a small
+ * account book on disk. Everything above this module asks `getCurrentUser()`
+ * and never has to know which is in play.
  */
 
 export type AuthUser = {
@@ -43,25 +50,41 @@ export async function getCurrentUser(): Promise<AuthUser | null> {
     const user = await supabaseUser();
     return user ? { id: user.id, email: user.email ?? "" } : null;
   }
+  if (isNetlifyDatabaseConfigured()) {
+    return databaseUser();
+  }
   return localUser();
 }
 
-/** The account a local session cookie belongs to, or null. */
-async function localUser(): Promise<AuthUser | null> {
+/** The account a session cookie belongs to, or null. */
+async function cookieAccountId(): Promise<string | null> {
   try {
     const store = await cookies();
     const token = store.get(SESSION_COOKIE)?.value;
     if (!token) return null;
-
-    const id = await readToken(token);
-    if (!id) return null;
-
-    const account = readAccounts().find((entry) => entry.id === id);
-    return account ? { id: account.id, email: account.email } : null;
+    return await readToken(token);
   } catch {
     // No request scope — a background task, not a signed-in visitor.
     return null;
   }
+}
+
+/** The account a session cookie belongs to, when the account book is a file. */
+async function localUser(): Promise<AuthUser | null> {
+  const id = await cookieAccountId();
+  if (!id) return null;
+
+  const account = readAccounts().find((entry) => entry.id === id);
+  return account ? { id: account.id, email: account.email } : null;
+}
+
+/** The account a session cookie belongs to, when the account book is a table. */
+async function databaseUser(): Promise<AuthUser | null> {
+  const id = await cookieAccountId();
+  if (!id) return null;
+
+  const account = await readAccount(id);
+  return account ? { id: account.id, email: account.email } : null;
 }
 
 function cookieOptions() {
@@ -103,7 +126,9 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   }
 
   try {
-    const account = await createAccount(email, password);
+    const account = isNetlifyDatabaseConfigured()
+      ? await databaseCreateAccount(email, password)
+      : await createAccount(email, password);
     const store = await cookies();
     store.set(SESSION_COOKIE, await createToken(account.id), cookieOptions());
     return { ok: true, user: { id: account.id, email: account.email } };
@@ -127,7 +152,9 @@ export async function signIn(email: string, password: string): Promise<AuthResul
     return { ok: true, user: { id: data.user!.id, email: data.user!.email ?? email.trim() } };
   }
 
-  const account = await authenticate(email, password);
+  const account = isNetlifyDatabaseConfigured()
+    ? await databaseAuthenticate(email, password)
+    : await authenticate(email, password);
   if (!account) {
     return { ok: false, error: "That email and password do not match an account." };
   }

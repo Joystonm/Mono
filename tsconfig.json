@@ -11,11 +11,12 @@
     "resolveJsonModule": true,
     "isolatedModules": true,
     "verbatimModuleSyntax": true,
+    "allowImportingTsExtensions": true,
     "types": ["node"],
     "paths": {
       "@mono/*": ["./packages/mono-core/src/*"]
     }
   },
-  "include": ["agent/**/*.ts", "packages/**/*.ts"],
-  "exclude": ["node_modules", ".next", ".eve"]
+  "include": ["packages/**/*.ts", "netlify/**/*.ts", "scripts/**/*.ts"],
+  "exclude": ["node_modules", ".next", "apps", "data", "seed"]
 }

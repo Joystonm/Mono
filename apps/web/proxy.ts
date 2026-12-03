@@ -11,8 +11,7 @@ import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supaba
  *
  * 1. Refreshes the Supabase session cookie, so a signed-in user's access
  *    token is never stale.
- * 2. Keeps unauthenticated visitors out of the dashboard and out of the
- *    agent's own routes.
+ * 2. Keeps unauthenticated visitors out of the dashboard.
  *
  * Without a Supabase project Mono signs people in itself, and the session
  * cookie is signed with a secret kept on disk — which the Edge runtime
@@ -29,7 +28,7 @@ function isAsset(pathname: string): boolean {
   return (
     pathname.startsWith("/_next") ||
     pathname.startsWith("/api") ||
-    pathname.startsWith("/eve") ||
+    pathname.startsWith("/.netlify") ||
     pathname === "/favicon.ico" ||
     pathname === "/icon.svg"
   );

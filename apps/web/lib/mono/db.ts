@@ -12,8 +12,8 @@ import {
   type CompanyRow,
   type ContactRow,
   type RunRow,
-} from "@mono/rows";
-import { adminClient } from "@/lib/supabase/admin";
+} from "../../../../packages/mono-core/src/rows";
+import { adminClient } from "../supabase/admin";
 
 /**
  * Mono's Postgres store.

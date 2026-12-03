@@ -39,7 +39,7 @@ export default async function Home() {
           <div className="eyebrow">Company contact intelligence</div>
           <h1 className="hero-title">Find the people who hire for a role</h1>
           <p className="hero-sub">
-            Paste a job listing and the company&apos;s website. Four eve agents read the listing,
+            Paste a job listing and the company&apos;s website. Four research agents read the listing,
             research the company, discover publicly listed professional email addresses, verify every
             address against real signals, and rank the people most likely to hire for that specific
             role.

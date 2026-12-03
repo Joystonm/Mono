@@ -52,15 +52,15 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
     };
   }, [initial.id]);
 
-  async function nudge() {
+  async function restart() {
     setNudging(true);
     setError(null);
     try {
       const response = await fetch(`/api/runs/${initial.id}/continue`, { method: "POST" });
       const payload = await response.json().catch(() => ({}));
-      if (!response.ok) setError(payload.error ?? "The agent could not be nudged.");
+      if (!response.ok) setError(payload.error ?? "The research could not be started again.");
     } catch {
-      setError("The agent could not be nudged.");
+      setError("The research could not be started again.");
     } finally {
       setNudging(false);
     }
@@ -79,9 +79,9 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
             </span>
             <span className="hint mono">{run.id}</span>
           </div>
-          {run.status === "running" ? (
-            <button className="btn btn-sm" onClick={nudge} disabled={nudging}>
-              {nudging ? "Nudging…" : "Nudge the agent"}
+          {run.status !== "running" && run.status !== "queued" ? (
+            <button className="btn btn-sm" onClick={restart} disabled={nudging}>
+              {nudging ? "Starting…" : "Run the research again"}
             </button>
           ) : null}
         </div>
@@ -144,7 +144,7 @@ export function RunStatus({ initial }: { initial: ResearchRun }) {
                       Research in progress
                     </div>
                     <div className="hint">
-                      The eve agent is reading pages, verifying addresses and ranking contacts.
+                      The pipeline is reading pages, verifying addresses and ranking contacts.
                     </div>
                   </div>
                 </li>
