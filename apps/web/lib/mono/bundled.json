@@ -2852,7 +2852,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T14:23:08.966Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Run started",
@@ -2894,7 +2894,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T16:18:12.983Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Job analysis started",
@@ -2941,7 +2941,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T16:39:46.587Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Job analysis started",
@@ -2999,7 +2999,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T13:15:48.639Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Run started",
@@ -3061,7 +3061,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T12:43:05.954Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Research run started",
@@ -3133,7 +3133,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T19:40:14.775Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Run started",
@@ -3194,7 +3194,7 @@
         {
           "label": "Run accepted",
           "at": "2026-11-30T09:00:00.000Z",
-          "note": "Queued for the eve research pipeline"
+          "note": "Queued for the research pipeline"
         },
         {
           "label": "Job analysed",
