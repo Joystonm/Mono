@@ -1,25 +1,19 @@
 import { ContactsTable } from "@/components/ContactsTable";
 import { ImportButton } from "@/components/ImportButton";
-import { listCompanies } from "@/lib/mono/repository";
+import { listContacts } from "@/lib/mono/repository";
 import { storeMode } from "@/lib/mono/mode";
 
 export const dynamic = "force-dynamic";
 
 export default async function ContactsPage() {
-  const records = await listCompanies();
+  const contacts = await listContacts();
 
-  const contacts = records.flatMap((record) =>
-    record.contacts.map((contact) => ({
-      ...contact,
-      companyName: record.company.name,
-      sample: record.sample,
-    })),
-  );
+  const companies = new Map<string, string>();
+  for (const contact of contacts) {
+    if (!companies.has(contact.companyId)) companies.set(contact.companyId, contact.companyName);
+  }
 
-  const companyOptions = records.map((record) => ({
-    id: record.company.id,
-    name: record.company.name,
-  }));
+  const companyOptions = [...companies].map(([id, name]) => ({ id, name }));
 
   const pocs = contacts.filter((contact) => contact.pocRelevant).length;
   const verified = contacts.filter((contact) => contact.verification === "verified").length;
@@ -28,10 +22,10 @@ export default async function ContactsPage() {
     <div className="stack">
       <div className="page-head">
         <div className="eyebrow">Directory</div>
-        <h1 className="page-title">All contacts</h1>
+        <h1 className="page-title">Your contacts</h1>
         <p className="page-sub">
-          Every contact Mono has discovered across {records.length} saved compan
-          {records.length === 1 ? "y" : "ies"} · {contacts.length} people and team inboxes ·{" "}
+          Every contact your research has found across {companies.size} compan
+          {companies.size === 1 ? "y" : "ies"} · {contacts.length} people and team inboxes ·{" "}
           {verified} verified on public pages · {pocs} points of contact.
         </p>
       </div>
@@ -41,7 +35,8 @@ export default async function ContactsPage() {
           <div className="empty">
             <div className="empty-title">No contacts yet</div>
             <div className="hint">
-              Run a research scan and Mono&apos;s agents will build a contact directory here.
+              Run a research scan and Mono&apos;s agents will build a contact directory here. The
+              companies other accounts have researched are on file in the shared directory.
             </div>
           </div>
           {storeMode() === "supabase" ? (

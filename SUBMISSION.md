@@ -117,6 +117,8 @@ Both primitives need a **credit-based Netlify plan**. The free tier has neither.
    source link.
 5. The company list is **shared**: sign in with a second account and the company you just
    researched is already there, marked "Yours" for the account that ran it. Nobody searches twice.
+   The contacts and the run history stay with the account that found them — the second account
+   sees the company, and its own directory.
 6. Nothing in the directory shows a date. Research older than a month is deleted rather than
    shown, and the sweep runs after every research run and once a day on a schedule.
 
@@ -139,7 +141,7 @@ Both primitives need a **credit-based Netlify plan**. The free tier has neither.
 8. **The run history** — `/runs`, every run with its status and duration.
 9. *(Optional)* **The accounts** — `/signup`, sign in with a second account, and the shared
    directory: the first account's research is already there to start from, marked "Yours" for
-   whoever ran it.
+   whoever ran it, while the contacts and the runs stay with the account that owns them.
 
 **Start the run before you record.** A run takes a few minutes because the agents read real pages.
 Press **Run research** first, film steps 3–6 against the finished companies, and come back to the
@@ -160,8 +162,9 @@ in the video, in one sentence each:
 - **"The research runs, the companies and the contacts live in the Netlify Database —
   Postgres that Netlify provisions and migrates on deploy."**
 - **"The company directory is one row per company, shared across accounts — so the research one
-  person did is already on file for the next person. A scheduled function sweeps out anything
-  older than a month, so it never goes stale."**
+  person did is already on file for the next person. The contacts and the run history stay with
+  the account that owns them. A scheduled function sweeps out anything older than a month, so it
+  never goes stale."**
 
 ---
 
@@ -188,8 +191,9 @@ in the video, in one sentence each:
 >
 > The company directory is shared: a company one account researched is on file for every account,
 > so the second person to look starts from the first person's findings instead of paying for the
-> same search again. Run history stays private. Research older than a month is deleted rather than
-> shown — a daily scheduled sweep and a sweep after every run keep the directory current.
+> same search again. The contacts found for it and the run history stay with the account that
+> owns them. Research older than a month is deleted rather than shown — a daily scheduled sweep
+> and a sweep after every run keep the directory current.
 
 ## 6. X post
 

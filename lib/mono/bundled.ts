@@ -1,4 +1,5 @@
-import type { CompanyRecord, ResearchRun } from "@mono/types";
+import type { CompanyRecord } from "@mono/types";
+import { mergeContacts } from "../../packages/mono-core/src/merge";
 import bundled from "./bundled.json";
 
 /**
@@ -11,16 +12,15 @@ import bundled from "./bundled.json";
  *
  * The distinction between the two is kept: a record from `seed/` is a
  * sample and says so, a record from `data/` is research that really ran.
+ *
+ * Only the companies are read. The runs that ship with the repository are a
+ * private work log — a run belongs to the account that started it — so they
+ * are not published to every visitor.
  */
 
 /** The companies that ship with the repository. */
 export function bundledCompanies(): CompanyRecord[] {
   return (bundled.companies ?? []) as CompanyRecord[];
-}
-
-/** The runs that ship with the repository. */
-export function bundledRuns(): ResearchRun[] {
-  return (bundled.runs ?? []) as ResearchRun[];
 }
 
 /** Two records are about the same company when their ids or domains agree. */
@@ -38,13 +38,23 @@ function sameCompany(left: CompanyRecord, right: CompanyRecord): boolean {
  * The companies of a deployment: what the account has researched, plus the
  * research that ships with the repository.
  *
- * A record the account owns always wins over the bundled one for the same
- * company, and a live record hides the sample for that company — the same
- * precedence the file store uses.
+ * The shipped research is published: its companies, and the people found with
+ * them, are on file for every account — that is the directory nobody has to
+ * research twice. A live record supersedes the shipped *profile* for the same
+ * company, because the facts are fresher, but the published contacts stay:
+ * they were found, they carry their sources, and they belong to the company
+ * rather than to whoever ran the scan.
  */
 export function mergeCompanies(own: CompanyRecord[]): CompanyRecord[] {
   const shipped = bundledCompanies();
   const live = [...own, ...shipped].filter((record) => !record.sample);
+
+  const records = own.map((record) => {
+    const published = shipped.find((other) => sameCompany(other, record));
+    if (!published) return record;
+    // Where the two describe the same person, the live contact wins.
+    return { ...record, contacts: mergeContacts(published.contacts, record.contacts) };
+  });
 
   const visible = shipped.filter((record) => {
     if (own.some((other) => sameCompany(other, record))) return false;
@@ -52,19 +62,8 @@ export function mergeCompanies(own: CompanyRecord[]): CompanyRecord[] {
     return true;
   });
 
-  return [...own, ...visible].sort((a, b) =>
+  return [...records, ...visible].sort((a, b) =>
     (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""),
-  );
-}
-
-/** The runs of a deployment: the account's own, plus the shipped ones. */
-export function mergeRuns(own: ResearchRun[]): ResearchRun[] {
-  const shipped = bundledRuns().filter(
-    (run) => !own.some((other) => other.id === run.id),
-  );
-
-  return [...own, ...shipped].sort((a, b) =>
-    (b.createdAt ?? "").localeCompare(a.createdAt ?? ""),
   );
 }
 
@@ -90,9 +89,4 @@ export function findBundledCompany(id: string): CompanyRecord | null {
 
   const record = twin ?? direct;
   return record.sample ? { ...record, sample: true } : record;
-}
-
-/** A run from the shipped research. */
-export function findBundledRun(id: string): ResearchRun | null {
-  return bundledRuns().find((run) => run.id === id) ?? null;
 }

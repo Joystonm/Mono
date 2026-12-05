@@ -58,12 +58,17 @@ export function contactId(companyId: string, email: string): string {
  *
  * Both tiers are read and merged: the file workspace may hold research from
  * an earlier run that the database does not know about, and vice versa.
+ *
+ * The profile is shared — the company is on file for every account — but the
+ * people are not: a run merges with the contacts its own account already has
+ * for the company, never with another account's.
  */
 export async function readCompanyRecord(
   userId: string | null,
   id: string,
 ): Promise<CompanyRecord | null> {
   const onDisk = files.readCompany(id, userId);
+  const ownOnDisk = files.readOwnCompany(id, userId);
 
   // The directory is shared, so the database is read whoever researched the
   // company: a run merges its findings with what is already on file. The
@@ -71,15 +76,15 @@ export async function readCompanyRecord(
   // is the store when there is no Netlify database.
   let inDatabase: CompanyRecord | null = null;
   if (isNetlifyDatabaseConfigured()) {
-    inDatabase = await netlifyDb.dbReadCompany(id);
+    inDatabase = await netlifyDb.dbReadCompany(id, userId);
   } else if (isServiceRoleConfigured()) {
-    inDatabase = await db.dbReadCompany(id);
+    inDatabase = await db.dbReadCompany(id, userId);
   }
 
   if (!onDisk && !inDatabase) return null;
 
   const contacts = mergeContacts(
-    [...(inDatabase?.contacts ?? []), ...(onDisk?.contacts ?? [])],
+    [...(inDatabase?.contacts ?? []), ...(ownOnDisk?.contacts ?? [])],
     [],
   );
 

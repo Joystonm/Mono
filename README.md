@@ -104,15 +104,16 @@ address never scores as `verified` unless the domain is live **and** a pattern w
 - **Filter & search** — free-text search across every field, verification filter, department filter,
   points-of-contact-only toggle, company filter, sortable columns.
 - **A shared directory** — the company list is public to every signed-in account: a company one
-  person researched is on file for the next, so nobody pays for the same search twice. Your own
-  research is marked "Yours"; everyone else's is just there to start from.
+  person researched is on file for the next, so nobody pays for the same search twice. The people
+  found for it stay with the account that found them: the Contacts and Runs sections are yours
+  alone.
 - **Fresh by construction** — research older than the freshness window (a month by default) is
   deleted rather than shown, and the directory only ever holds contacts worth emailing.
 - **Saved companies** — every researched company persists; revisit and compare their directories.
-- **Run history** — every run with its status, pipeline stage count, start time and duration.
+- **Run history** — your own runs, each with its status, pipeline stage count, start time and duration.
 - **CSV export** — 18 columns including verification, confidence, signals, POC flag, relevance score,
   source URL and a `Data source` column that separates live research from sample rows. Exports per
-  company or for the whole directory.
+  company or for your own directory.
 
 ---
 
@@ -303,8 +304,9 @@ site has to be deployed at least once before the gateway will answer.
 
 Netlify provisions a Postgres for the site when `@netlify/database` is a dependency — it is — and
 injects `NETLIFY_DB_URL` into the runtime. The migrations in `netlify/database/migrations` create
-the `accounts`, `runs`, `companies` and `contacts` tables and then make the company directory
-shared (one row per company, `user_id` kept only as attribution). Both are applied on deploy.
+the `accounts`, `runs`, `companies` and `contacts` tables and then set the ownership: the company
+directory is shared (one row per company, `user_id` kept only as attribution), while a contact and
+a run belong to the account that found or started them. All of them are applied on deploy.
 
 To work on it locally:
 
@@ -344,9 +346,12 @@ The research that ships with the repository is bundled at build time into
 `lib/mono/bundled.json`, so a fresh deployment opens with a populated dashboard rather
 than empty states. A live run for the same company supersedes the bundled one.
 
-The directory is shared: the company list every signed-in account sees includes research run by
-other accounts, so the second person to look for a company starts from the first person's findings.
-Run history stays private — a run belongs to the account that started it.
+The directory of companies is shared: the company list every signed-in account sees includes
+research run by other accounts, so the second person to look for a company starts from the first
+person's findings. The people found for a company are not shared — they belong to the account
+whose research found them, so the Contacts and Runs sections list only your own work. The research
+that ships with the repository is published with its companies, and its run history is not shown to
+anyone.
 
 Two things keep the directory fresh. The pipeline runs a sweep after every research run, and a
 scheduled Netlify function (`mono-purge`, once a day) runs the same sweep: research older than
@@ -372,7 +377,7 @@ which is in play.
 | --- | --- | --- | --- |
 | When | no database configured | `NETLIFY_DB_URL` is set | the service-role key is set as well, and there is no Netlify database |
 | Research | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
-| Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | per account — each account's own rows, `auth.uid() = user_id` |
+| Row ownership | the shared tier plus the account's own tier | companies **shared** — one row per company, `user_id` is attribution; contacts and runs per account | companies **shared**; contacts and runs per account |
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
 | Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
 

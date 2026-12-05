@@ -20,10 +20,13 @@ import {
  * in `packages/mono-core/src/rows`, one for one, so nothing above this file
  * knows that a database is involved.
  *
- * The directory is shared. A company researched by one account is on file for
- * every account — there is one row per company, and `user_id` says whose
- * research is on file rather than who may see it. The runs are different: a
- * run belongs to the account that started it.
+ * The directory of companies is shared. A company researched by one account is
+ * on file for every account — there is one row per company, and `user_id` says
+ * whose research is on file rather than who may see it.
+ *
+ * The contacts and the runs are not shared. A contact is one row per account:
+ * the people found for a company belong to the account whose research found
+ * them. A run belongs to the account that started it.
  *
  * The client is loaded on demand: `@netlify/database` is only needed on a
  * deployment that has a database attached, and a laptop running `npm run dev`
@@ -62,14 +65,22 @@ export async function dbQuery<T = Record<string, unknown>>(
 
 /* ── reads ──────────────────────────────────────────────────── */
 
-/** The contacts of a set of companies, keyed by the company they belong to. */
-async function contactsByCompany(companyIds: string[]): Promise<Map<string, Contact[]>> {
+/**
+ * The contacts of a set of companies, keyed by the company they belong to.
+ *
+ * Only the account's own contacts come back: the directory is shared, the
+ * people found for a company are the output of one account's research.
+ */
+async function contactsByCompany(
+  companyIds: string[],
+  userId: string | null,
+): Promise<Map<string, Contact[]>> {
   const byCompany = new Map<string, Contact[]>();
-  if (companyIds.length === 0) return byCompany;
+  if (companyIds.length === 0 || !userId) return byCompany;
 
   const contactRows = await dbQuery<ContactRow>(
-    "select * from contacts where company_id = any($1)",
-    [companyIds],
+    "select * from contacts where company_id = any($1) and user_id = $2",
+    [companyIds, userId],
   );
 
   for (const contact of contactRows) {
@@ -84,11 +95,15 @@ async function contactsByCompany(companyIds: string[]): Promise<Map<string, Cont
  * Every company on file, whoever researched it.
  *
  * One row per company, so the list is the directory: a company that one
- * account researched is here for all of them.
+ * account researched is here for all of them. The contacts that come with it
+ * are the ones the reader found themselves.
  */
-export async function dbListCompanies(): Promise<CompanyRecord[]> {
+export async function dbListCompanies(userId: string | null): Promise<CompanyRecord[]> {
   const companyRows = await dbQuery<CompanyRow>("select * from companies");
-  const byCompany = await contactsByCompany(companyRows.map((row) => row.id));
+  const byCompany = await contactsByCompany(
+    companyRows.map((row) => row.id),
+    userId,
+  );
 
   return mergeCompanyRecords(
     companyRows.map((row) => ({
@@ -107,7 +122,10 @@ export async function dbListCompanies(): Promise<CompanyRecord[]> {
  * under a different id — the sample calls Ghost `ghost`, a real run calls it
  * `ghost.org` — so the copies for the same domain are folded together.
  */
-export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
+export async function dbReadCompany(
+  id: string,
+  userId: string | null,
+): Promise<CompanyRecord | null> {
   const direct = await dbQuery<CompanyRow>("select * from companies where id = $1", [id]);
   if (direct.length === 0) return null;
 
@@ -121,7 +139,10 @@ export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
     ...twins.filter((row) => !direct.some((other) => other.id === row.id)),
   ];
 
-  const byCompany = await contactsByCompany(rows.map((row) => row.id));
+  const byCompany = await contactsByCompany(
+    rows.map((row) => row.id),
+    userId,
+  );
 
   const merged = mergeCompanyRecords(
     rows.map((row) => ({
@@ -133,6 +154,33 @@ export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
   );
 
   return merged[0] ?? null;
+}
+
+/**
+ * The contacts the account found, with the company they belong to.
+ *
+ * This is the account's own directory: what it researched, what it can filter
+ * and what it can export.
+ */
+export async function dbListContacts(
+  userId: string | null,
+): Promise<{ contact: Contact; companyName: string; companyId: string }[]> {
+  if (!userId) return [];
+
+  const rows = await dbQuery<ContactRow & { company_name: string | null }>(
+    `select c.*, co.name as company_name
+       from contacts c
+       left join companies co on co.id = c.company_id
+      where c.user_id = $1
+      order by c.relevance_score desc nulls last, c.name`,
+    [userId],
+  );
+
+  return rows.map((row) => ({
+    contact: rowToContact(row),
+    companyName: row.company_name ?? "",
+    companyId: row.company_id,
+  }));
 }
 
 export async function dbListRuns(userId: string, limit = 20): Promise<ResearchRun[]> {
@@ -199,6 +247,10 @@ export async function dbWriteRun(userId: string, run: ResearchRun): Promise<void
  * There is one row per company, so a second account researching the same
  * company refreshes it rather than adding a copy — which is what keeps the
  * shared directory fresh rather than full of near-duplicates.
+ *
+ * The contacts are the exception: they belong to the account that found them,
+ * so each account keeps its own set for the company and nobody else's set is
+ * touched.
  */
 export async function dbSaveCompany(userId: string | null, record: CompanyRecord): Promise<void> {
   const sample = record.sample ?? false;
@@ -258,9 +310,16 @@ export async function dbSaveCompany(userId: string | null, record: CompanyRecord
     ],
   );
 
-  // The pipeline merges before it saves, so replacing the company's contacts
-  // wholesale keeps the row set exactly what was researched.
-  await dbQuery("delete from contacts where company_id = $1", [record.company.id]);
+  // A contact belongs to the account that found it, so without an owner there
+  // is nowhere to put it.
+  if (!userId) return;
+
+  // The pipeline merges before it saves, so replacing this account's contacts
+  // for the company keeps the row set exactly what was researched.
+  await dbQuery("delete from contacts where company_id = $1 and user_id = $2", [
+    record.company.id,
+    userId,
+  ]);
 
   for (const contact of record.contacts) {
     const contactRow = contactToRow(contact, userId, sample);
@@ -270,8 +329,8 @@ export async function dbSaveCompany(userId: string | null, record: CompanyRecord
                              poc_relevant, relevance_score, relevance_reason, sample, discovered_at)
        values ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14::jsonb, $15, $16, $17,
                $18, $19)
-       on conflict (id) do update set
-         user_id = excluded.user_id,
+       on conflict (user_id, id) do update set
+         company_id = excluded.company_id,
          name = excluded.name,
          title = excluded.title,
          email = excluded.email,

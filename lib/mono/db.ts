@@ -43,20 +43,21 @@ import { adminClient } from "../supabase/admin";
  * are folded into one record here: the freshest profile wins and the
  * contacts of every copy are merged into one directory.
  */
-export async function dbListCompanies(): Promise<CompanyRecord[]> {
+export async function dbListCompanies(userId: string | null): Promise<CompanyRecord[]> {
   const supabase = adminClient();
   if (!supabase) return [];
 
-  const [{ data: companyRows }, { data: contactRows }] = await Promise.all([
-    supabase.from("companies").select("*"),
-    supabase.from("contacts").select("*"),
-  ]);
-
+  const { data: companyRows } = await supabase.from("companies").select("*");
   const rows = (companyRows ?? []) as CompanyRow[];
-  const contacts = (contactRows ?? []) as ContactRow[];
+
+  // The directory is shared; the contacts in it are not. Only the reader's
+  // own contacts come back.
+  const { data: contactRows } = userId
+    ? await supabase.from("contacts").select("*").eq("user_id", userId)
+    : { data: [] };
 
   const byCompany = new Map<string, Contact[]>();
-  for (const contact of contacts) {
+  for (const contact of (contactRows ?? []) as ContactRow[]) {
     const list = byCompany.get(contact.company_id) ?? [];
     list.push(rowToContact(contact));
     byCompany.set(contact.company_id, list);
@@ -73,7 +74,10 @@ export async function dbListCompanies(): Promise<CompanyRecord[]> {
 }
 
 /** One company, whoever researched it. */
-export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
+export async function dbReadCompany(
+  id: string,
+  userId: string | null,
+): Promise<CompanyRecord | null> {
   const supabase = adminClient();
   if (!supabase) return null;
 
@@ -89,10 +93,13 @@ export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
     : [];
   const group = [direct, ...twins.filter((row) => row.id !== direct.id)];
 
-  const { data: contactRows } = await supabase
-    .from("contacts")
-    .select("*")
-    .in("company_id", group.map((row) => row.id));
+  const { data: contactRows } = userId
+    ? await supabase
+        .from("contacts")
+        .select("*")
+        .eq("user_id", userId)
+        .in("company_id", group.map((row) => row.id))
+    : { data: [] };
 
   const byCompany = new Map<string, Contact[]>();
   for (const contact of (contactRows ?? []) as ContactRow[]) {
@@ -111,6 +118,25 @@ export async function dbReadCompany(id: string): Promise<CompanyRecord | null> {
   );
 
   return merged[0] ?? null;
+}
+
+/** The contacts the account found, with the company they belong to. */
+export async function dbListContacts(
+  userId: string | null,
+): Promise<{ contact: Contact; companyName: string; companyId: string }[]> {
+  const supabase = adminClient();
+  if (!supabase || !userId) return [];
+
+  const { data } = await supabase
+    .from("contacts")
+    .select("*, companies(name)")
+    .eq("user_id", userId);
+
+  return ((data ?? []) as (ContactRow & { companies?: { name?: string } | null })[]).map((row) => ({
+    contact: rowToContact(row),
+    companyName: row.companies?.name ?? "",
+    companyId: row.company_id,
+  }));
 }
 
 export async function dbListRuns(userId: string, limit = 20): Promise<ResearchRun[]> {

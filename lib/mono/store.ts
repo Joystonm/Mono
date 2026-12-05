@@ -8,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { join, resolve } from "node:path";
-import type { CompanyRecord, ResearchRun } from "@mono/types";
+import type { CompanyRecord, Contact, ResearchRun } from "@mono/types";
 import { mergeCompanyRecords } from "../../packages/mono-core/src/merge";
 
 /**
@@ -162,25 +162,43 @@ function accountIds(): string[] {
 /**
  * Every company on file, whoever researched it.
  *
- * The directory is shared: an account's research is on file for every
- * account, so all the tiers are read and the copies of the same company are
- * folded into one record.
+ * The directory is shared: a company one account researched is on file for
+ * every account, so all the tiers are read and the copies of the same company
+ * are folded into one record.
+ *
+ * The contacts are not shared. The shared tier — the research that ships
+ * with the repository — is published, so its contacts are on file with the
+ * company for everybody. The contacts an account found are its own: another
+ * account's tier contributes the profile, and nothing else.
  */
-function liveCompanies(): CompanyRecord[] {
+function liveCompanies(viewerId?: string | null): CompanyRecord[] {
   const shared = readCompanyDir(join(dataDir(), "companies"));
-  const own = accountIds().flatMap((account) =>
-    readCompanyDir(join(dataDir(), "accounts", account, "companies")).map((record) => ({
-      ...record,
-      // The directory is shared, so the account a record came from is
-      // attribution: whose research this is, not who may see it.
-      researchedBy: record.researchedBy ?? account,
-    })),
-  );
-  return mergeCompanyRecords([...shared, ...own]);
+
+  const own = viewerId
+    ? readCompanyDir(join(dataDir(), "accounts", viewerId, "companies")).map((record) => ({
+        ...record,
+        researchedBy: record.researchedBy ?? viewerId,
+      }))
+    : [];
+
+  const others = accountIds()
+    .filter((account) => account !== viewerId)
+    .flatMap((account) =>
+      readCompanyDir(join(dataDir(), "accounts", account, "companies")).map((record) => ({
+        ...record,
+        // The profile is shared; the people found for it are not.
+        contacts: [],
+        // The account a record came from is attribution: whose research this
+        // is, not who may see it.
+        researchedBy: record.researchedBy ?? account,
+      })),
+    );
+
+  return mergeCompanyRecords([...shared, ...own, ...others]);
 }
 
 export function listCompanies(userId?: string | null): CompanyRecord[] {
-  const live = liveCompanies();
+  const live = liveCompanies(userId);
   const samples = readCompanyDir(join(seedDir(), "companies"))
     .filter((record) => !isShadowed(record, live))
     .map((record) => ({ ...record, sample: true }));
@@ -189,7 +207,7 @@ export function listCompanies(userId?: string | null): CompanyRecord[] {
 }
 
 export function readCompany(id: string, userId?: string | null): CompanyRecord | null {
-  const live = liveCompanies();
+  const live = liveCompanies(userId);
   const direct = live.find((record) => record.company.id === id);
   if (direct) return direct;
 
@@ -204,20 +222,67 @@ export function readCompany(id: string, userId?: string | null): CompanyRecord |
   return { ...sample, sample: true };
 }
 
-export function listRuns(limit = 20, userId?: string | null): ResearchRun[] {
-  const own = readRunDir(runsDir(userId));
-  const shared = userId ? readRunDir(join(dataDir(), "runs")) : [];
-  const live = [...own, ...shared];
-  const liveIds = new Set(live.map((run) => run.id));
-  const samples = readRunDir(join(seedDir(), "runs"))
-    .filter((run) => !liveIds.has(run.id))
-    .map((run) => ({ ...run, sample: true }));
+/**
+ * The account's own record for a company.
+ *
+ * The shared directory is not read here: the profile is shared, but the
+ * people found for a company belong to the account that found them, and a
+ * research run merges only with the account's own contacts.
+ */
+export function readOwnCompany(
+  id: string,
+  userId?: string | null,
+): CompanyRecord | null {
+  const dir = userId ? companiesDir(userId) : join(dataDir(), "companies");
+  return readJson<CompanyRecord>(join(dir, `${id}.json`));
+}
 
-  return [...live, ...samples]
+/**
+ * The contacts the account found, with the company they belong to.
+ *
+ * The account's own tier only: the published contacts are on the company
+ * pages, and this is the list the account is going to email.
+ */
+export function listContacts(
+  userId?: string | null,
+): { contact: Contact; companyName: string; companyId: string }[] {
+  if (!userId) return [];
+
+  return readCompanyDir(companiesDir(userId)).flatMap((record) =>
+    record.contacts.map((contact) => ({
+      contact,
+      companyName: record.company.name,
+      companyId: record.company.id,
+    })),
+  );
+}
+
+/**
+ * The account's own runs.
+ *
+ * A run is a private work log: it belongs to the account that started it.
+ * The runs that ship with the repository are not shown to anybody.
+ */
+export function listRuns(limit = 20, userId?: string | null): ResearchRun[] {
+  if (!userId) return [];
+
+  return readRunDir(runsDir(userId))
     .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
     .slice(0, limit);
 }
 
+/** One of the account's own runs, for the dashboard. */
+export function readOwnRun(id: string, userId?: string | null): ResearchRun | null {
+  if (!userId) return null;
+  return readJson<ResearchRun>(join(runsDir(userId), `${id}.json`));
+}
+
+/**
+ * A run from anywhere on this machine.
+ *
+ * The research pipeline reads its own run this way, so it also finds the runs
+ * in the shared workspace tier — the ones made before there were accounts.
+ */
 export function readRun(id: string, userId?: string | null): ResearchRun | null {
   if (userId) {
     const own = readJson<ResearchRun>(join(runsDir(userId), `${id}.json`));
