@@ -20,16 +20,18 @@ using contacts b
 where a.id = b.id
   and (a.discovered_at, coalesce(a.user_id, '')) < (b.discovered_at, coalesce(b.user_id, ''));
 
+-- One row per company, one row per contact. The primary key goes first:
+-- Postgres refuses to drop the NOT NULL on a column that is part of a
+-- primary key, because the key implies it.
+alter table companies drop constraint if exists companies_pkey;
+alter table contacts drop constraint if exists contacts_pkey;
+
 -- The attribution is allowed to be unknown: research that was imported, or
 -- that was run before accounts existed, has no owner.
 alter table companies alter column user_id drop not null;
 alter table contacts alter column user_id drop not null;
 
--- One row per company, one row per contact.
-alter table companies drop constraint if exists companies_pkey;
 alter table companies add primary key (id);
-
-alter table contacts drop constraint if exists contacts_pkey;
 alter table contacts add primary key (id);
 
 -- The indexes follow the new shape: the directory is read by company and by

@@ -372,7 +372,7 @@ which is in play.
 | --- | --- | --- | --- |
 | When | no database configured | `NETLIFY_DB_URL` is set | `SUPABASE_URL` is set and no Netlify database |
 | Research | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
-| Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | **shared** — copies are folded on read, `auth.uid() = user_id` still applies to runs |
+| Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | per account — each account's own rows, `auth.uid() = user_id` |
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
 | Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
 

@@ -21,8 +21,12 @@ export function loadEnv(): void {
 
   for (const relative of candidates) {
     const file = resolve(root, relative);
-    if (!existsSync(file)) continue;
-    const raw = readFileSync(file, "utf8");
+    // The path is dynamic on purpose — the loader looks for the env file
+    // wherever the project root turns out to be — so the bundler is told not
+    // to trace it. Tracing it would copy the whole project, and any env file
+    // in it, into the deployed output.
+    if (!existsSync(/*turbopackIgnore: true*/ file)) continue;
+    const raw = readFileSync(/*turbopackIgnore: true*/ file, "utf8");
     for (const line of raw.split(/\r?\n/)) {
       const trimmed = line.trim();
       if (!trimmed || trimmed.startsWith("#")) continue;
@@ -66,7 +70,7 @@ export function findRepoRoot(): string {
 function isProjectRoot(dir: string): boolean {
   if (!existsSync(join(dir, "package.json"))) return false;
   return (
-    existsSync(join(dir, "apps", "web")) ||
+    existsSync(join(dir, "app")) ||
     existsSync(join(dir, "data")) ||
     existsSync(join(dir, "seed"))
   );
