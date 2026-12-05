@@ -51,6 +51,52 @@ export default async function CompaniesPage() {
         </p>
       </div>
 
+      <div className="card">
+        <div className="card-body stack" style={{ gap: 14 }}>
+          <div>
+            <div
+              style={{
+                fontFamily: "var(--serif)",
+                fontSize: 20,
+                fontWeight: 500,
+                letterSpacing: "-0.012em",
+                color: "var(--ink)",
+              }}
+            >
+              A shared company directory. Better for everyone.
+            </div>
+            <p className="deck">
+              Every company researched by a user gets added to the <strong>Companies</strong>{" "}
+              section, making its discovered contacts and research available to other users too.
+            </p>
+            <p className="deck">
+              You search for a company today. Someone else benefits from that research tomorrow.
+            </p>
+          </div>
+          <ul className="plain-list">
+            <li>
+              <strong>Shared research:</strong> Previously researched companies and their available
+              contacts can be explored by everyone.
+            </li>
+            <li>
+              <strong>Fresh data:</strong> Each record stays available for 30 days from the date it
+              was fetched.
+            </li>
+            <li>
+              <strong>Automatic freshness:</strong> Once the 30-day period expires, the data is marked
+              stale and can be refreshed through a new research run.
+            </li>
+            <li>
+              <strong>Less duplicated work:</strong> No need for every user to research the same
+              company from scratch.
+            </li>
+          </ul>
+          <p className="hint" style={{ margin: 0 }}>
+            The more people use it, the more useful the company directory becomes.
+          </p>
+        </div>
+      </div>
+
       {hasSamples ? (
         <div className="banner banner-info">
           <span>
