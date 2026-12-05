@@ -9,36 +9,16 @@
 -- that started it.
 
 -- Keep the freshest copy of a company that was researched more than once.
--- One row per id, whatever the timestamps say: the primary key below will
--- refuse to be added while two rows still share an id.
-delete from companies
-where id in (
-  select id
-  from (
-    select id,
-      row_number() over (
-        partition by id
-        order by updated_at desc nulls last, coalesce(user_id, '') desc
-      ) as row_no
-    from companies
-  ) ranked
-  where ranked.row_no > 1
-);
+delete from companies a
+using companies b
+where a.id = b.id
+  and (a.updated_at, coalesce(a.user_id, '')) < (b.updated_at, coalesce(b.user_id, ''));
 
 -- Keep the freshest copy of a contact that was found more than once.
-delete from contacts
-where id in (
-  select id
-  from (
-    select id,
-      row_number() over (
-        partition by id
-        order by discovered_at desc nulls last, coalesce(user_id, '') desc
-      ) as row_no
-    from contacts
-  ) ranked
-  where ranked.row_no > 1
-);
+delete from contacts a
+using contacts b
+where a.id = b.id
+  and (a.discovered_at, coalesce(a.user_id, '')) < (b.discovered_at, coalesce(b.user_id, ''));
 
 -- One row per company, one row per contact. The primary key goes first:
 -- Postgres refuses to drop the NOT NULL on a column that is part of a
