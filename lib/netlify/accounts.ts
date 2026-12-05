@@ -1,4 +1,5 @@
 import { hashPassword, verifyPassword } from "../auth/password";
+import { asTimestamp } from "../../packages/mono-core/src/time";
 import { dbQuery } from "./db";
 
 /**
@@ -24,7 +25,7 @@ type AccountRow = {
   id: string;
   email: string;
   password_hash: string;
-  created_at: string;
+  created_at: string | Date;
 };
 
 function rowToAccount(row: AccountRow): Account {
@@ -32,7 +33,7 @@ function rowToAccount(row: AccountRow): Account {
     id: row.id,
     email: row.email,
     passwordHash: row.password_hash,
-    createdAt: row.created_at,
+    createdAt: asTimestamp(row.created_at),
   };
 }
 

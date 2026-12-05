@@ -6,6 +6,7 @@ import type {
   RunStep,
   SourceLink,
 } from "./types";
+import { asTimestamp } from "./time";
 
 /**
  * The Postgres shape of Mono's research.
@@ -43,8 +44,8 @@ export interface CompanyRow {
   notes: string | null;
   sources: unknown;
   sample: boolean;
-  created_at: string;
-  updated_at: string;
+  created_at: string | Date;
+  updated_at: string | Date;
 }
 
 export interface ContactRow {
@@ -67,7 +68,7 @@ export interface ContactRow {
   relevance_score: number | null;
   relevance_reason: string | null;
   sample: boolean;
-  discovered_at: string;
+  discovered_at: string | Date;
 }
 
 export interface RunRow {
@@ -83,8 +84,8 @@ export interface RunRow {
   error: string | null;
   steps: unknown;
   sample: boolean;
-  created_at: string;
-  updated_at: string;
+  created_at: string | Date;
+  updated_at: string | Date;
 }
 
 /* ── coercion ───────────────────────────────────────────────── */
@@ -129,8 +130,8 @@ export function companyToRow(
     notes: company.notes ?? null,
     sources: company.sources ?? [],
     sample,
-    created_at: company.createdAt,
-    updated_at: company.updatedAt,
+    created_at: asTimestamp(company.createdAt),
+    updated_at: asTimestamp(company.updatedAt),
   };
 }
 
@@ -154,8 +155,8 @@ export function rowToCompany(row: CompanyRow): CompanyProfile {
     summary: row.summary ?? undefined,
     notes: row.notes ?? undefined,
     sources: asArray<SourceLink>(row.sources),
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: asTimestamp(row.created_at),
+    updatedAt: asTimestamp(row.updated_at),
   };
 }
 
@@ -183,7 +184,7 @@ export function contactToRow(
     relevance_score: contact.relevanceScore ?? null,
     relevance_reason: contact.relevanceReason ?? null,
     sample,
-    discovered_at: contact.discoveredAt,
+    discovered_at: asTimestamp(contact.discoveredAt),
   };
 }
 
@@ -205,7 +206,7 @@ export function rowToContact(row: ContactRow): Contact {
     pocRelevant: row.poc_relevant ?? false,
     relevanceScore: row.relevance_score ?? undefined,
     relevanceReason: row.relevance_reason ?? undefined,
-    discoveredAt: row.discovered_at,
+    discoveredAt: asTimestamp(row.discovered_at),
   };
 }
 
@@ -223,8 +224,8 @@ export function runToRow(run: ResearchRun, userId: string): RunRow {
     error: run.error ?? null,
     steps: run.steps ?? [],
     sample: run.sample ?? false,
-    created_at: run.createdAt,
-    updated_at: run.updatedAt,
+    created_at: asTimestamp(run.createdAt),
+    updated_at: asTimestamp(run.updatedAt),
   };
 }
 
@@ -239,8 +240,8 @@ export function rowToRun(row: RunRow): ResearchRun {
     companyName: row.company_name ?? undefined,
     status: row.status,
     error: row.error ?? undefined,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
+    createdAt: asTimestamp(row.created_at),
+    updatedAt: asTimestamp(row.updated_at),
     steps: asArray<RunStep>(row.steps),
     sample: row.sample || undefined,
     userId: row.user_id,

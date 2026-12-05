@@ -1,4 +1,5 @@
 import type { CompanyProfile, Contact } from "@mono/types";
+import { asTimestamp } from "../../packages/mono-core/src/time";
 
 const COLUMNS = [
   "Company",
@@ -53,7 +54,7 @@ export function contactsToCsv(
       company.jobProfile?.title ?? "",
       contact.sourceUrl ?? "",
       contact.sourceNote ?? "",
-      contact.discoveredAt ?? "",
+      asTimestamp(contact.discoveredAt),
       sample ? "sample" : "research",
     ]
       .map(escapeCell)
@@ -86,7 +87,7 @@ export function directoryToCsv(
         company.jobProfile?.title ?? "",
         contact.sourceUrl ?? "",
         contact.sourceNote ?? "",
-        contact.discoveredAt ?? "",
+        asTimestamp(contact.discoveredAt),
         sample ? "sample" : "research",
       ]
         .map(escapeCell)

@@ -1,4 +1,4 @@
-import { listCompanies, listRuns } from "@/lib/mono/repository";
+import { listCompanies, listRuns, readFailureReason } from "@/lib/mono/repository";
 import { getCurrentUser } from "@/lib/auth/user";
 import { Nav } from "./Nav";
 import { SignOutButton } from "./SignOutButton";
@@ -8,6 +8,7 @@ export async function Sidebar() {
   const contacts = companies.reduce((total, record) => total + record.contacts.length, 0);
   const runs = await listRuns(100);
   const user = await getCurrentUser();
+  const failure = readFailureReason();
 
   return (
     <aside className="sidebar">
@@ -41,6 +42,12 @@ export async function Sidebar() {
           </div>
         </div>
       </div>
+
+      {failure ? (
+        <div className="sidebar-warn" title={failure}>
+          The live directory could not be reached. Showing the research that ships with the app.
+        </div>
+      ) : null}
 
       {user ? (
         <div className="sidebar-account" style={{ justifyContent: "flex-end" }}>

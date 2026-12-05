@@ -1,4 +1,5 @@
 import type { CompanyRecord, Contact } from "./types";
+import { byNewest } from "./time";
 
 /**
  * Folding research together.
@@ -130,7 +131,7 @@ export function mergeCompanyRecords(records: CompanyRecord[]): CompanyRecord[] {
       // A live record beats a sample, whatever their timestamps say.
       const live = Number(Boolean(b.sample)) - Number(Boolean(a.sample));
       if (live !== 0) return live;
-      return (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? "");
+      return byNewest(a.company.updatedAt, b.company.updatedAt);
     });
     const winner = sorted[0]!;
 
@@ -143,5 +144,5 @@ export function mergeCompanyRecords(records: CompanyRecord[]): CompanyRecord[] {
     });
   }
 
-  return merged.sort((a, b) => (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""));
+  return merged.sort((a, b) => byNewest(a.company.updatedAt, b.company.updatedAt));
 }

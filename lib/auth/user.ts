@@ -83,8 +83,15 @@ async function databaseUser(): Promise<AuthUser | null> {
   const id = await cookieAccountId();
   if (!id) return null;
 
-  const account = await readAccount(id);
-  return account ? { id: account.id, email: account.email } : null;
+  try {
+    const account = await readAccount(id);
+    return account ? { id: account.id, email: account.email } : null;
+  } catch (error) {
+    // An account book that cannot be read means nobody is signed in — it does
+    // not mean the server should fall over.
+    console.error("[mono] the account book could not be read:", error);
+    return null;
+  }
 }
 
 function cookieOptions() {
@@ -140,7 +147,7 @@ export async function signUp(email: string, password: string): Promise<AuthResul
   }
 }
 
-/** Checks an email and a password, and starts a session. */
+/** The sign-in, with a database that cannot be reached turned into a message. */
 export async function signIn(email: string, password: string): Promise<AuthResult> {
   if (isSupabaseConfigured()) {
     const supabase = await supabaseServerClient();
@@ -152,16 +159,25 @@ export async function signIn(email: string, password: string): Promise<AuthResul
     return { ok: true, user: { id: data.user!.id, email: data.user!.email ?? email.trim() } };
   }
 
-  const account = isNetlifyDatabaseConfigured()
-    ? await databaseAuthenticate(email, password)
-    : await authenticate(email, password);
-  if (!account) {
-    return { ok: false, error: "That email and password do not match an account." };
-  }
+  try {
+    const account = isNetlifyDatabaseConfigured()
+      ? await databaseAuthenticate(email, password)
+      : await authenticate(email, password);
+    if (!account) {
+      return { ok: false, error: "That email and password do not match an account." };
+    }
 
-  const store = await cookies();
-  store.set(SESSION_COOKIE, await createToken(account.id), cookieOptions());
-  return { ok: true, user: { id: account.id, email: account.email } };
+    const store = await cookies();
+    store.set(SESSION_COOKIE, await createToken(account.id), cookieOptions());
+    return { ok: true, user: { id: account.id, email: account.email } };
+  } catch (error) {
+    // A sign-in that cannot reach the account book is a message, not a crash.
+    console.error("[mono] the sign-in could not be completed:", error);
+    return {
+      ok: false,
+      error: "The sign-in could not be completed. Please try again in a moment.",
+    };
+  }
 }
 
 /** Ends the session, whichever backend it belongs to. */

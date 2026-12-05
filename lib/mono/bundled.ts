@@ -1,5 +1,6 @@
 import type { CompanyRecord } from "@mono/types";
 import { mergeContacts } from "../../packages/mono-core/src/merge";
+import { byNewest } from "../../packages/mono-core/src/time";
 import bundled from "./bundled.json";
 
 /**
@@ -63,7 +64,7 @@ export function mergeCompanies(own: CompanyRecord[]): CompanyRecord[] {
   });
 
   return [...records, ...visible].sort((a, b) =>
-    (b.company.updatedAt ?? "").localeCompare(a.company.updatedAt ?? ""),
+    byNewest(a.company.updatedAt, b.company.updatedAt),
   );
 }
 

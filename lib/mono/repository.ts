@@ -54,6 +54,34 @@ async function ownerId(explicit?: string): Promise<string | null> {
 }
 
 /**
+ * Why the last read failed, if it did.
+ *
+ * A deployment whose database cannot be reached should still show the
+ * research that ships with the app rather than a blank page. The reason is
+ * kept so the dashboard can say what went wrong instead of quietly showing
+ * an empty directory.
+ */
+let readFailure: string | null = null;
+
+/** The reason the last read failed, or null when the last read worked. */
+export function readFailureReason(): string | null {
+  return readFailure;
+}
+
+/**
+ * A read that failed.
+ *
+ * The reason is logged and kept, and the fallback stands in for the data: the
+ * research that ships with the app is a better answer than a blank page, and
+ * the dashboard says what it could not reach.
+ */
+function failed<T>(error: unknown, fallback: () => T): T {
+  readFailure = error instanceof Error ? error.message : String(error);
+  console.error("[mono] the research store could not be read:", error);
+  return fallback();
+}
+
+/**
  * Every company on file, whoever researched it.
  *
  * The directory is shared: a company one account researched is on file for
@@ -65,11 +93,24 @@ export async function listCompanies(userId?: string): Promise<CompanyRecord[]> {
   const id = await ownerId(userId);
 
   if (mode === "supabase") {
-    return db.dbListCompanies(id);
+    try {
+      const records = await db.dbListCompanies(id);
+      readFailure = null;
+      return records;
+    } catch (error) {
+      return failed(error, () => []);
+    }
   }
 
   if (mode === "netlify") {
-    return mergeCompanies(await netlifyDb.dbListCompanies(id));
+    try {
+      const records = mergeCompanies(await netlifyDb.dbListCompanies(id));
+      readFailure = null;
+      return records;
+    } catch (error) {
+      // The research that ships with the app is still on file.
+      return failed(error, () => mergeCompanies([]));
+    }
   }
 
   return files.listCompanies(id);
@@ -81,18 +122,29 @@ export async function readCompany(id: string, userId?: string): Promise<CompanyR
   const owner = await ownerId(userId);
 
   if (mode === "supabase") {
-    return db.dbReadCompany(id, owner);
+    try {
+      const record = await db.dbReadCompany(id, owner);
+      readFailure = null;
+      return record;
+    } catch (error) {
+      return failed(error, () => null);
+    }
   }
 
   if (mode === "netlify") {
-    const own = await netlifyDb.dbReadCompany(id, owner);
-    const published = findBundledCompany(id);
-    if (!own) return published;
-    if (!published) return own;
-    // The live record has the fresher facts; the published contacts stay on
-    // file for the company, and the live ones win where both describe the
-    // same person.
-    return { ...own, contacts: mergeContacts(published.contacts, own.contacts) };
+    try {
+      const own = await netlifyDb.dbReadCompany(id, owner);
+      const published = findBundledCompany(id);
+      if (!own) return published;
+      if (!published) return own;
+      // The live record has the fresher facts; the published contacts stay on
+      // file for the company, and the live ones win where both describe the
+      // same person.
+      readFailure = null;
+      return { ...own, contacts: mergeContacts(published.contacts, own.contacts) };
+    } catch (error) {
+      return failed(error, () => findBundledCompany(id));
+    }
   }
 
   return files.readCompany(id, owner);
@@ -113,7 +165,7 @@ export async function listContacts(userId?: string): Promise<DirectoryContact[]>
     mode === "supabase"
       ? await db.dbListContacts(id)
       : mode === "netlify"
-        ? await netlifyDb.dbListContacts(id)
+        ? await netlifyDb.dbListContacts(id).catch((error) => failed(error, () => []))
         : await files.listContacts(id);
 
   return rows.map(({ contact, companyName, companyId }) => ({
@@ -134,7 +186,13 @@ export async function listRuns(limit = 20, userId?: string): Promise<ResearchRun
 
   if (mode === "netlify") {
     if (!id) return [];
-    return netlifyDb.dbListRuns(id, limit);
+    try {
+      const runs = await netlifyDb.dbListRuns(id, limit);
+      readFailure = null;
+      return runs;
+    } catch (error) {
+      return failed(error, () => []);
+    }
   }
 
   return files.listRuns(limit, id);
@@ -151,7 +209,13 @@ export async function readRun(id: string, userId?: string): Promise<ResearchRun 
 
   if (mode === "netlify") {
     if (!owner) return null;
-    return netlifyDb.dbReadRun(owner, id);
+    try {
+      const run = await netlifyDb.dbReadRun(owner, id);
+      readFailure = null;
+      return run;
+    } catch (error) {
+      return failed(error, () => null);
+    }
   }
 
   return files.readOwnRun(id, owner);

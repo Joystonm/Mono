@@ -10,6 +10,7 @@ import {
 import { join, resolve } from "node:path";
 import type { CompanyRecord, Contact, ResearchRun } from "@mono/types";
 import { mergeCompanyRecords } from "../../packages/mono-core/src/merge";
+import { byNewest } from "../../packages/mono-core/src/time";
 
 /**
  * Read-side access to the store the research pipeline writes to.
@@ -267,7 +268,7 @@ export function listRuns(limit = 20, userId?: string | null): ResearchRun[] {
   if (!userId) return [];
 
   return readRunDir(runsDir(userId))
-    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .sort((a, b) => byNewest(a.createdAt, b.createdAt))
     .slice(0, limit);
 }
 
@@ -317,7 +318,7 @@ export function listAllRuns(limit = 50): ResearchRun[] {
 
   return dirs
     .flatMap(readRunDir)
-    .sort((a, b) => (b.createdAt ?? "").localeCompare(a.createdAt ?? ""))
+    .sort((a, b) => byNewest(a.createdAt, b.createdAt))
     .slice(0, limit);
 }
 

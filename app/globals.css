@@ -299,6 +299,19 @@ h3 {
   border-top: 1px solid var(--rule);
 }
 
+/* Shown when the research store could not be reached: the page still works,
+   but it is showing the research that ships with the app rather than the
+   live directory. */
+.sidebar-warn {
+  margin-top: 12px;
+  padding: 9px 10px;
+  border: 1px solid var(--accent);
+  border-radius: 3px;
+  font-size: 10.5px;
+  line-height: 1.45;
+  color: var(--accent);
+}
+
 /* ── layout ────────────────────────────────────────────────── */
 
 .stack {
