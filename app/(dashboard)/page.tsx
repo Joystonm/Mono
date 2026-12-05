@@ -2,30 +2,15 @@ import Link from "next/link";
 import { ResearchForm } from "@/components/ResearchForm";
 import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
-import { VerificationBadge } from "@/components/VerificationBadge";
-import type { CompanyRecord } from "@mono/types";
 import { listCompanies, listRuns } from "@/lib/mono/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
 import { formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
 
-/** The points of contact with the highest fit, across every company. */
-function topContacts(companies: CompanyRecord[], limit = 6) {
-  return companies
-    .flatMap((record) =>
-      record.contacts
-        .filter((contact) => contact.pocRelevant && typeof contact.relevanceScore === "number")
-        .map((contact) => ({ contact, company: record.company })),
-    )
-    .sort((a, b) => (b.contact.relevanceScore ?? 0) - (a.contact.relevanceScore ?? 0))
-    .slice(0, limit);
-}
-
 export default async function Home() {
   const companies = await listCompanies();
   const runs = await listRuns(6);
-  const leaders = topContacts(companies);
 
   const contacts = companies.flatMap((record) => record.contacts);
   const verified = contacts.filter((contact) => contact.verification === "verified").length;
@@ -89,88 +74,44 @@ export default async function Home() {
         </div>
       </div>
 
-      <div className="grid-2">
-        <div className="card">
-          <div className="card-head">
-            <div className="section-title" style={{ margin: 0 }}>
-              Top points of contact
-            </div>
-            <Link className="btn btn-ghost btn-sm" href="/contacts">
-              All contacts
-              <ArrowIcon size={13} />
-            </Link>
+      <div className="card">
+        <div className="card-head">
+          <div className="section-title" style={{ margin: 0 }}>
+            Recent runs
           </div>
-          <div className="card-body">
-            {leaders.length === 0 ? (
-              <div className="empty" style={{ padding: "28px 8px" }}>
-                <div className="empty-title">No contacts ranked yet</div>
-                <div className="hint">Run a research scan to fill this in.</div>
-              </div>
-            ) : (
-              leaders.map(({ contact, company }, index) => (
-                <div className="poc-line" key={contact.id}>
-                  <span className="rank">{String(index + 1).padStart(2, "0")}</span>
-                  <div className="poc-line-body">
-                    <div className="poc-line-name">
-                      <Link className="link" href={`/companies/${company.id}`}>
-                        {contact.name}
-                      </Link>
-                    </div>
-                    <div className="poc-line-meta">
-                      {contact.title ?? "—"} · {company.name}
-                    </div>
-                  </div>
-                  <div className="poc-line-score">
-                    <VerificationBadge status={contact.verification} />
-                    <span className="num" style={{ fontWeight: 600, minWidth: 22 }}>
-                      {contact.relevanceScore}
-                    </span>
-                  </div>
-                </div>
-              ))
-            )}
-          </div>
+          <Link className="btn btn-ghost btn-sm" href="/runs">
+            All runs
+            <ArrowIcon size={13} />
+          </Link>
         </div>
-
-        <div className="card">
-          <div className="card-head">
-            <div className="section-title" style={{ margin: 0 }}>
-              Recent runs
+        <div className="card-body">
+          {runs.length === 0 ? (
+            <div className="empty" style={{ padding: "28px 8px" }}>
+              <div className="empty-title">No runs yet</div>
+              <div className="hint">Start one above and it will show up here.</div>
             </div>
-            <Link className="btn btn-ghost btn-sm" href="/runs">
-              All runs
-              <ArrowIcon size={13} />
-            </Link>
-          </div>
-          <div className="card-body">
-            {runs.length === 0 ? (
-              <div className="empty" style={{ padding: "28px 8px" }}>
-                <div className="empty-title">No runs yet</div>
-                <div className="hint">Start one above and it will show up here.</div>
-              </div>
-            ) : (
-              runs.map((run) => (
-                <div className="run-item" key={run.id}>
-                  <span className={`run-item-dot run-dot-${run.status}`} />
-                  <div className="run-item-body">
-                    <div className="run-item-title">
-                      <Link className="link" href={`/runs/${run.id}`}>
-                        {run.jobUrl.replace(/^https?:\/\//, "")}
-                      </Link>
-                    </div>
-                    <div className="run-item-meta">
-                      {run.companyName ?? run.companyUrl.replace(/^https?:\/\//, "")} ·{" "}
-                      {formatDateTime(run.createdAt)}
-                    </div>
+          ) : (
+            runs.map((run) => (
+              <div className="run-item" key={run.id}>
+                <span className={`run-item-dot run-dot-${run.status}`} />
+                <div className="run-item-body">
+                  <div className="run-item-title">
+                    <Link className="link" href={`/runs/${run.id}`}>
+                      {run.jobUrl.replace(/^https?:\/\//, "")}
+                    </Link>
                   </div>
-                  {run.sample ? <SampleBadge /> : null}
-                  <span className="hint num" title="How long the run took">
-                    {formatDuration(run.createdAt, run.steps.at(-1)?.at ?? run.updatedAt)}
-                  </span>
+                  <div className="run-item-meta">
+                    {run.companyName ?? run.companyUrl.replace(/^https?:\/\//, "")} ·{" "}
+                    {formatDateTime(run.createdAt)}
+                  </div>
                 </div>
-              ))
-            )}
-          </div>
+                {run.sample ? <SampleBadge /> : null}
+                <span className="hint num" title="How long the run took">
+                  {formatDuration(run.createdAt, run.steps.at(-1)?.at ?? run.updatedAt)}
+                </span>
+              </div>
+            ))
+          )}
         </div>
       </div>
 

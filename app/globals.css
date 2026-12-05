@@ -1238,54 +1238,6 @@ input[type="file"].input::file-selector-button {
   padding-bottom: 0;
 }
 
-.poc-line {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 0;
-  border-bottom: 1px solid var(--rule);
-}
-
-.poc-line:last-child {
-  border-bottom: 0;
-}
-
-.poc-line-body {
-  min-width: 0;
-  flex: 1;
-}
-
-.poc-line-name {
-  font-weight: 500;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.poc-line-meta {
-  font-size: 12px;
-  color: var(--ink-3);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.poc-line-score {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 0 0 auto;
-}
-
-/** The rank of a ranked contact — a figure in the margin, not a badge. */
-.rank {
-  width: 18px;
-  flex: none;
-  font-family: var(--mono);
-  font-size: 11px;
-  color: var(--ink-4);
-}
-
 /* ── run list ──────────────────────────────────────────────── */
 
 .run-item {
