@@ -75,7 +75,7 @@ npx netlify database init
 
 | Variable | Value |
 | --- | --- |
-| `MONO_SESSION_SECRET` | a long random string — signs the session cookie |
+| `MONO_SESSION_SECRET` | a long random string — signs the session cookie. **Required**: the deployment has no writable filesystem, so without it the key is kept in memory per instance and a session does not travel between them. |
 | `MONO_FUNCTION_SECRET` | a long random string — authenticates the call to the background function |
 | `MONO_MODEL` | the gateway model, e.g. `claude-sonnet-5-5` or `minimax/minimax-m3.1-flash` |
 | `SUPABASE_URL` | optional — your Supabase project URL, for the sign-in |

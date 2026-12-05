@@ -272,7 +272,7 @@ BRAVE_API_KEY=…
 | --- | --- |
 | `MONO_MODEL` | The model id to use. On Netlify this is a gateway id: `claude-sonnet-5-5`, `gpt-4.1-mini`, or `minimax/minimax-m3.1-flash`. |
 | `MONO_PROVIDER` | Force a route: `gateway`, `minimax` or `byo`. Detected automatically when unset. |
-| `MONO_SESSION_SECRET` | Signs the session cookie. Set it on a deployment so sessions survive a restart. |
+| `MONO_SESSION_SECRET` | Signs the session cookie. **Required on a deployment**: with no writable filesystem the key is otherwise kept in memory per instance, so a session neither survives a restart nor travels between instances. |
 | `MONO_FUNCTION_SECRET` | Authenticates the call from the dashboard to the background function. |
 | `MONO_DATA_DIR` | Where research JSON is written in files mode (default `<root>/data`). |
 | `MONO_CONTACT_EMAIL` | Address identifying Mono to APIs and reference sites (used in the user agent). |
