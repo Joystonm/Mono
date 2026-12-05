@@ -11,11 +11,19 @@ export default function SignupPage() {
   return (
     <>
       <div className="eyebrow">Create an account</div>
-      <h1 className="auth-title">Start with a job listing.</h1>
-      <p className="auth-deck">
-        Paste a listing and a company site, and Mono researches the company, finds the people who
-        work there and ranks the ones most likely to hire for the role.
-      </p>
+      <h1 className="auth-title">Stop applying blindly. Start reaching out.</h1>
+      <div className="auth-deck auth-copy">
+        <p>Find the people behind the job listings you&apos;re interested in.</p>
+        <p>
+          Add a job listing and company website. Mono researches the company, discovers relevant
+          hiring contacts, verifies available information, and ranks the people worth reaching out
+          to.
+        </p>
+        <p>
+          Your research also helps build a shared company directory, so others don&apos;t have to
+          start from scratch.
+        </p>
+      </div>
 
       <AuthForm mode="signup" />
 
@@ -28,7 +36,7 @@ export default function SignupPage() {
 
       {!isSupabaseConfigured() ? (
         <p className="hint" style={{ marginTop: 18 }}>
-          The research that ships with Mono is waiting on the other side — six companies, real
+          The research that ships with Mono is waiting on the other side — seven companies, real
           contacts, real sources.
         </p>
       ) : null}

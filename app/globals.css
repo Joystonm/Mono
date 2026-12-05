@@ -1379,6 +1379,25 @@ input[type="file"].input::file-selector-button {
   margin: 11px 0 22px;
 }
 
+/** Copy that runs to more than one paragraph — set close, not loose. */
+.auth-copy p {
+  margin: 0;
+}
+
+.auth-copy p + p {
+  margin-top: 9px;
+}
+
+/** The sign-up call to action — a sentence, so it is allowed to wrap. */
+.btn-cta {
+  height: auto;
+  min-height: 36px;
+  padding: 10px 16px;
+  white-space: normal;
+  text-align: center;
+  line-height: 1.35;
+}
+
 .auth-form {
   display: flex;
   flex-direction: column;

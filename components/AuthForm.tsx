@@ -105,8 +105,16 @@ export function AuthForm({ mode }: { mode: "signin" | "signup" }) {
         </div>
       ) : null}
 
-      <button type="submit" className="btn btn-primary" disabled={busy}>
-        {busy ? "Working…" : mode === "signup" ? "Create account" : "Sign in"}
+      <button
+        type="submit"
+        className={mode === "signup" ? "btn btn-primary btn-cta" : "btn btn-primary"}
+        disabled={busy}
+      >
+        {busy
+          ? "Working…"
+          : mode === "signup"
+            ? "Create your account and find your next connection."
+            : "Sign in"}
       </button>
     </form>
   );
