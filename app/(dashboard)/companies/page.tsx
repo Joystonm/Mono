@@ -44,11 +44,6 @@ export default async function CompaniesPage() {
       <div className="page-head">
         <div className="eyebrow">Saved companies</div>
         <h1 className="page-title">Companies</h1>
-        <p className="page-sub">
-          The shared directory: every company Mono has researched, whoever ran the scan. Start from
-          what is already on file instead of running the same search again — open one to see the
-          profile, the analysed role and the ranked points of contact.
-        </p>
       </div>
 
       <div className="card">
