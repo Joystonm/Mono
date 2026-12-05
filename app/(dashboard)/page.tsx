@@ -162,7 +162,6 @@ export default async function Home() {
               <thead>
                 <tr>
                   <th>Company</th>
-                  <th>Role</th>
                   <th className="num">Contacts</th>
                   <th className="num">POCs</th>
                   <th className="num">Verified</th>
@@ -187,9 +186,6 @@ export default async function Home() {
                           {record.sample ? <SampleBadge /> : null}
                         </div>
                         <div className="hint mono">{company.domain}</div>
-                      </td>
-                      <td className="hint">
-                        <span className="clamp-2">{company.jobProfile?.title ?? "—"}</span>
                       </td>
                       <td className="num">{record.contacts.length}</td>
                       <td className="num">{pocCount}</td>
