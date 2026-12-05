@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { SESSION_COOKIE } from "@/lib/auth/cookie";
+import { verifyToken } from "@/lib/auth/token";
 import { isSupabaseConfigured, supabaseAnonKey, supabaseUrl } from "@/lib/supabase/mode";
 
 /**
@@ -41,7 +42,14 @@ export default async function proxy(request: NextRequest) {
   const isPublic = PUBLIC_PATHS.some((path) => pathname === path || pathname.startsWith(`${path}/`));
 
   if (!isSupabaseConfigured()) {
-    const signedIn = Boolean(request.cookies.get(SESSION_COOKIE)?.value);
+    // The cookie only counts when it can be checked. A stale one — expired,
+    // or signed with a secret the deployment no longer has — would otherwise
+    // send the browser between the sign-in page and the dashboard for ever,
+    // because the dashboard rejects it and the gate sends it back.
+    const token = request.cookies.get(SESSION_COOKIE)?.value;
+    const signedIn = token
+      ? Boolean(await verifyToken(token, process.env.MONO_SESSION_SECRET?.trim() || null))
+      : false;
     if (signedIn && isPublic) {
       const url = request.nextUrl.clone();
       url.pathname = "/";
