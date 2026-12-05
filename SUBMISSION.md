@@ -88,7 +88,9 @@ gateway by OpenRouter — but setting it explicitly makes the model obvious in t
 **The store and the identity are separate.** The research lives in the Netlify Database whichever
 way you sign in. If you set the two `SUPABASE_*` values above, Mono creates and signs in accounts
 with Supabase Auth and keeps the research in Netlify's Postgres; leave them unset and Mono keeps
-its own accounts in the `accounts` table. Either way the Netlify Database is the store.
+its own accounts in the `accounts` table. Either way the Netlify Database is the store — the two
+`SUPABASE_*` values never move the research, because only the service-role key can put it in
+Supabase's own tables, and a deployment does not set that key.
 
 Two notes if you do use Supabase for sign-in:
 

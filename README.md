@@ -370,7 +370,7 @@ which is in play.
 
 | | Files mode | Netlify mode | Supabase mode |
 | --- | --- | --- | --- |
-| When | no database configured | `NETLIFY_DB_URL` is set | `SUPABASE_URL` is set and no Netlify database |
+| When | no database configured | `NETLIFY_DB_URL` is set | the service-role key is set as well, and there is no Netlify database |
 | Research | JSON under `data/` | Postgres — one row per company / contact / run | Postgres, one row per company / contact / run |
 | Row ownership | the account's own directory | **shared** — one row per company, `user_id` is attribution | per account — each account's own rows, `auth.uid() = user_id` |
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
@@ -384,8 +384,10 @@ sign everybody out.
 a deployment has no writable filesystem — so the session key is kept in memory unless
 `MONO_SESSION_SECRET` is set.
 
-**Supabase mode** is the research store only when there is no Netlify database to use. It also
-brings a private Storage bucket for uploaded job listings.
+**Supabase mode** is the research store only when there is no Netlify database to use *and* the
+project has been given the service-role key — the key Mono reads and writes those rows with. The two
+auth keys alone never move the research: they make Supabase the sign-in and leave the research where
+it is. It also brings a private Storage bucket for uploaded job listings.
 
 ### The identity
 
@@ -401,7 +403,8 @@ the research stays in the Netlify Database. The two never have to agree: the Net
 `user_id` as text, so a Supabase uuid is stored as-is, with no foreign key to reconcile.
 
 The service-role key, where Supabase is used, is a secret: it belongs in `.env.local` and on the
-server, never in a client component and never in the repository.
+server, never in a client component and never in the repository. A deployment does not need it — the
+research is not written to Supabase there.
 
 ---
 

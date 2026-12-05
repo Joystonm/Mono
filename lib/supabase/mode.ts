@@ -1,13 +1,11 @@
 /**
  * Which mode Mono is running in.
  *
- * Mono has two modes, and the difference is only about where the
- * research lives:
- *
- * - **Local** (no Supabase keys): the research is JSON on disk, there is
- *   no sign-in, and a fresh clone runs with `npm install && npm run dev`.
- * - **Supabase** (keys present): accounts, a Postgres database and a
- *   private storage bucket. Each user sees only their own research.
+ * A Supabase project is, by default, only the sign-in: the research lives in
+ * the Netlify Database, or in files when there is no database at all. Supabase's
+ * own Postgres becomes the research store only when the project is handed the
+ * service-role key — the key that lets Mono read and write those rows — so
+ * setting the two auth keys never moves the research by accident.
  *
  * Everything that branches on the mode asks here, so the rest of the app
  * never has to think about it.
@@ -42,6 +40,20 @@ export function isSupabaseConfigured(): boolean {
  */
 export function isServiceRoleConfigured(): boolean {
   return Boolean(supabaseUrl() && supabaseServiceRoleKey());
+}
+
+/**
+ * True when Supabase's Postgres is the research store.
+ *
+ * Not the same question as "is Supabase configured": a project with the two
+ * auth keys is the sign-in, and the research belongs to the Netlify Database.
+ * Supabase's own tables hold the research only when the service-role key is
+ * there as well, because that key is what Mono reads and writes those rows
+ * with — the store bypasses the row-level security policies, and the service
+ * role is what bypasses them.
+ */
+export function isSupabaseStoreConfigured(): boolean {
+  return Boolean(supabaseUrl() && supabaseAnonKey() && supabaseServiceRoleKey());
 }
 
 /** The private bucket that holds uploaded listings and saved snapshots. */

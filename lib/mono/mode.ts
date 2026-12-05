@@ -1,5 +1,5 @@
 import { isNetlifyDatabaseConfigured } from "../netlify/mode";
-import { isSupabaseConfigured } from "../supabase/mode";
+import { isSupabaseStoreConfigured } from "../supabase/mode";
 
 /**
  * Where Mono keeps its research.
@@ -11,7 +11,7 @@ import { isSupabaseConfigured } from "../supabase/mode";
  * - **netlify** — Netlify Database, the Postgres Netlify provisions for a
  *   deployment. This is what a deployed site uses.
  * - **supabase** — Supabase's Postgres, for a site that would rather keep
- *   its research there.
+ *   its research there. Only when the project is given the service-role key.
  *
  * Identity is a separate question. Supabase Auth can be the sign-in while
  * the research lives in the Netlify Database: a deployment can have both
@@ -30,7 +30,9 @@ export function storeMode(): StoreMode {
   // deployment is built on, and a Supabase project configured for sign-in
   // should not quietly take the research with it.
   if (isNetlifyDatabaseConfigured()) return "netlify";
-  if (isSupabaseConfigured()) return "supabase";
+  // A Supabase project with the two auth keys is the sign-in, not the store.
+  // Its own tables hold the research only when the service-role key says so.
+  if (isSupabaseStoreConfigured()) return "supabase";
   return "files";
 }
 
