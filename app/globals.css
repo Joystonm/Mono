@@ -468,6 +468,17 @@ h3 {
   max-width: 17ch;
 }
 
+.hero-lead {
+  font-family: var(--serif);
+  font-weight: 500;
+  font-size: 21px;
+  line-height: 1.25;
+  letter-spacing: -0.012em;
+  color: var(--ink-2);
+  margin: 12px 0 0;
+  max-width: 30ch;
+}
+
 .hero-sub {
   color: var(--ink-2);
   margin: 16px 0 0;

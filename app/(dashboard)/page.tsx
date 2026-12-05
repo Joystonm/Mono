@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { ResearchForm } from "@/components/ResearchForm";
-import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon } from "@/components/Icons";
+import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon, UsersIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
 import { listCompanies, listRuns } from "@/lib/mono/repository";
 import { isSupabaseConfigured } from "@/lib/supabase/mode";
@@ -22,25 +22,46 @@ export default async function Home() {
       <section className="hero">
         <div className="hero-copy">
           <div className="eyebrow">Company contact intelligence</div>
-          <h1 className="hero-title">Find the people who hire for a role</h1>
+          <h1 className="hero-title">Don&apos;t give up just because the job market is cooked.</h1>
+          <p className="hero-lead">Reach out to the right people.</p>
           <p className="hero-sub">
-            Paste a job listing and the company&apos;s website. Four research agents read the listing,
-            research the company, discover publicly listed professional email addresses, verify every
-            address against real signals, and rank the people most likely to hire for that specific
-            role.
+            Tired of applying to hundreds of jobs and hearing nothing back? Stop wasting hours
+            searching LinkedIn, digging through company websites and guessing who might be hiring.
+          </p>
+          <p className="hero-sub">
+            Paste a job listing and the company&apos;s website. Four research agents work together to
+            find the people behind that opportunity, uncover their publicly available professional
+            contact details, verify them using real signals, and rank them by how relevant they are
+            to the role.
           </p>
           <ul className="hero-points">
             <li>
+              <UsersIcon size={15} />
+              <span>
+                <strong>The right contacts:</strong> hiring managers, recruiters and relevant
+                decision-makers
+              </span>
+            </li>
+            <li>
               <ShieldIcon size={15} />
-              Addresses verified against MX, Gravatar and GitHub — not guessed
+              <span>
+                <strong>Verified information:</strong> backed by public sources and real signals,
+                not guesses
+              </span>
             </li>
             <li>
               <GlobeIcon size={15} />
-              Every contact carries the public page it was read from
+              <span>
+                <strong>Source-backed results:</strong> every contact carries the public page it was
+                read from
+              </span>
             </li>
             <li>
               <TargetIcon size={15} />
-              Ranked by hiring fit for the role you pasted
+              <span>
+                <strong>Role-specific ranking:</strong> know who matters most for the role you
+                pasted
+              </span>
             </li>
           </ul>
         </div>
