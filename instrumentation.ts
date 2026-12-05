@@ -7,6 +7,12 @@
 export async function register(): Promise<void> {
   if (process.env.NEXT_RUNTIME !== "nodejs") return;
 
-  const { startWatchdog } = await import("./lib/mono/watchdog");
-  startWatchdog();
+  try {
+    const { startWatchdog } = await import("./lib/mono/watchdog");
+    startWatchdog();
+  } catch (error) {
+    // A watchdog that cannot start is not a reason to refuse to serve the
+    // dashboard.
+    console.error("[mono] the research-run watchdog did not start:", error);
+  }
 }

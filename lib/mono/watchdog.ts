@@ -68,9 +68,16 @@ let inFlight: Promise<void> | null = null;
 
 export function checkStaleRuns(): Promise<void> {
   if (!inFlight) {
-    inFlight = tick().finally(() => {
-      inFlight = null;
-    });
+    inFlight = tick()
+      .catch((error) => {
+        // The watchdog watches the runs; it must never be the reason the site
+        // stops answering. A database that is briefly unreachable is a
+        // problem for the next check, not for the server.
+        console.error("[mono] watchdog check failed:", error);
+      })
+      .finally(() => {
+        inFlight = null;
+      });
   }
   return inFlight;
 }
