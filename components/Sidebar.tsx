@@ -47,11 +47,6 @@ export async function Sidebar() {
           <SignOutButton />
         </div>
       ) : null}
-
-      <div className="sidebar-foot">
-        <span className="dot" />
-        <span>research pipeline · Netlify AI Gateway</span>
-      </div>
     </aside>
   );
 }
