@@ -43,10 +43,7 @@ export async function Sidebar() {
       </div>
 
       {user ? (
-        <div className="sidebar-account">
-          <div className="sidebar-account-mail" title={user.email}>
-            {user.email}
-          </div>
+        <div className="sidebar-account" style={{ justifyContent: "flex-end" }}>
           <SignOutButton />
         </div>
       ) : null}

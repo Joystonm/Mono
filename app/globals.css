@@ -309,14 +309,6 @@ h3 {
   border-top: 1px solid var(--rule);
 }
 
-.sidebar-account-mail {
-  font-size: 11px;
-  color: var(--ink-3);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
 .dot {
   width: 6px;
   height: 6px;
