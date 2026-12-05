@@ -82,7 +82,6 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
               <tr>
                 <th>Company</th>
                 <th>Industry</th>
-                <th>Role analysed</th>
                 <th className="num">Contacts</th>
                 <th className="num">POCs</th>
                 <th className="num">Verified</th>
@@ -127,15 +126,6 @@ export function CompaniesTable({ rows }: { rows: CompanyRow[] }) {
                     {row.industry ? (
                       <span className="clamp-2" title={row.industry}>
                         {row.industry}
-                      </span>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td className="hint">
-                    {row.role ? (
-                      <span className="clamp-2" title={row.role}>
-                        {row.role}
                       </span>
                     ) : (
                       "—"
