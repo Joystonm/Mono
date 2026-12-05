@@ -674,45 +674,6 @@ select.input {
   gap: 14px;
 }
 
-/* An uploaded listing replaces the URL field, so the two sit apart. */
-.form-or {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  color: var(--ink-4);
-  font-size: 11px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-.form-or::before,
-.form-or::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background: var(--rule);
-}
-
-input[type="file"].input {
-  height: auto;
-  padding: 6px 8px;
-  font-size: 12.5px;
-  color: var(--ink-3);
-  cursor: pointer;
-}
-
-input[type="file"].input::file-selector-button {
-  margin-right: 10px;
-  padding: 4px 10px;
-  border: 1px solid var(--rule-2);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--ink-2);
-  font-family: inherit;
-  font-size: 11.5px;
-  cursor: pointer;
-}
-
 /* ── buttons ───────────────────────────────────────────────── */
 
 .btn {

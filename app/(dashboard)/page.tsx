@@ -3,7 +3,6 @@ import { ResearchForm } from "@/components/ResearchForm";
 import { ArrowIcon, GlobeIcon, ShieldIcon, TargetIcon, UsersIcon } from "@/components/Icons";
 import { SampleBadge } from "@/components/SampleBadge";
 import { listCompanies, listRuns } from "@/lib/mono/repository";
-import { isSupabaseConfigured } from "@/lib/supabase/mode";
 import { formatDateTime, formatDuration } from "@/lib/mono/format";
 
 export const dynamic = "force-dynamic";
@@ -66,7 +65,7 @@ export default async function Home() {
           </ul>
         </div>
 
-        <ResearchForm stacked allowUpload={isSupabaseConfigured()} />
+        <ResearchForm stacked />
       </section>
 
       <div className="stat-grid">

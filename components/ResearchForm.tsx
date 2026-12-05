@@ -1,23 +1,15 @@
 "use client";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { SparkIcon } from "./Icons";
 
-export function ResearchForm({
-  stacked = false,
-  allowUpload = false,
-}: {
-  stacked?: boolean;
-  allowUpload?: boolean;
-}) {
+export function ResearchForm({ stacked = false }: { stacked?: boolean }) {
   const router = useRouter();
   const [jobUrl, setJobUrl] = useState("");
   const [companyUrl, setCompanyUrl] = useState("");
-  const [file, setFile] = useState<File | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const fileInput = useRef<HTMLInputElement>(null);
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
@@ -25,25 +17,10 @@ export function ResearchForm({
     setError(null);
 
     try {
-      let jobPath: string | undefined;
-
-      if (file) {
-        const body = new FormData();
-        body.append("file", file);
-        const uploaded = await fetch("/api/job-listings", { method: "POST", body });
-        const payload = await uploaded.json().catch(() => ({}));
-        if (!uploaded.ok) {
-          setError(payload.error ?? "The listing could not be uploaded.");
-          setBusy(false);
-          return;
-        }
-        jobPath = payload.path;
-      }
-
       const response = await fetch("/api/research", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ jobUrl: jobPath ? undefined : jobUrl, jobPath, companyUrl }),
+        body: JSON.stringify({ jobUrl, companyUrl }),
       });
       const payload = await response.json().catch(() => ({}));
 
@@ -83,7 +60,7 @@ export function ResearchForm({
               id="jobUrl"
               className="input"
               type="url"
-              required={!file}
+              required
               placeholder="https://boards.greenhouse.io/acme/jobs/1234"
               value={jobUrl}
               onChange={(event) => setJobUrl(event.target.value)}
@@ -104,30 +81,6 @@ export function ResearchForm({
             />
           </div>
         </div>
-
-        {allowUpload ? (
-          <>
-            <div className="form-or">or</div>
-            <div className="field">
-              <label className="label" htmlFor="jobFile">
-                Upload the listing
-              </label>
-              <input
-                id="jobFile"
-                ref={fileInput}
-                className="input"
-                type="file"
-                accept=".txt,.md,.html,.htm,text/plain,text/markdown,text/html"
-                onChange={(event) => setFile(event.target.files?.[0] ?? null)}
-              />
-              <div className="hint">
-                {file
-                  ? `Mono will read ${file.name} instead of the URL.`
-                  : "A .txt, .md or .html listing. It is stored privately and read through a link that expires."}
-              </div>
-            </div>
-          </>
-        ) : null}
 
         {error ? (
           <div className="banner banner-error">
