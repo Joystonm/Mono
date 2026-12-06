@@ -2,7 +2,7 @@
 
 **Source:** the Netlify Unwrapped brief (December 1–14, 2026)
 **Project:** Mono — AI-powered company contact intelligence platform
-**Entry:** Week 2 (December 8–14) · theme **“Work tools”**
+**Entry:** Week 1 (December 1–7) · declared primitive **Netlify Server**
 
 ## The brief
 
@@ -27,12 +27,26 @@ Three rules, and all three have to be true:
 | 1 (Dec 1–7) | Gifting or games | Netlify Server, Netlify Agent Runners | Dec 7, 11:59pm PT |
 | 2 (Dec 8–14) | Work tools or year in review | **Netlify AI Gateway, Netlify Database** | Dec 14, 11:59pm PT |
 
-## Why Mono enters in week 2
+## Why Mono enters in week 1
 
-Mono is a **work tool** — a research desk for outbound recruiting — and both
-of week 2’s primitives do real work in it:
+Mono is a **work tool** — a research desk for outbound recruiting — and it is
+filed in week 1 on **Netlify Server**, the primitive that week features. It
+also uses the other two primitives on the platform, and they do real work in
+it:
 
-- **Netlify AI Gateway** powers the core feature. The research pipeline is
+- **Netlify Server** powers the core feature, because of what the core
+  feature *is*. A research run reads the job listing, crawls the company
+  site, searches the public web, checks mail exchangers and pulls facts from
+  Wikipedia and the SEC archive — five to fifteen minutes of real network
+  work. A Netlify function answering the browser has ten seconds; a
+  **background function** has fifteen minutes. So the pipeline runs as a
+  background function, the API routes are serverless functions on the same
+  runtime, the daily freshness sweep is a **scheduled function**, and the
+  request gate runs at the **Edge**. One repository, one build, one
+  deployable — no servers to provision, no containers to keep alive, no cron
+  to set up, which is what lets the app be free to use with nothing
+  configured.
+- **Netlify AI Gateway** is the reasoning layer. The research pipeline is
   four specialists that read a job listing, crawl a company site, search the
   public web, verify addresses and rank the people who hire for the role.
   Every one of those model calls goes through the gateway, which fronts
@@ -44,18 +58,19 @@ of week 2’s primitives do real work in it:
   platform and reachable through `NETLIFY_DB_URL`, so a deployment needs no
   third-party database and no setup step of its own.
 
-A week-1 entry would have to be a gifting or games app built on Netlify
-Server or Agent Runners, which is not what Mono is. The week-2 theme is the
-one that fits, and the primitives of that week are the ones the product
-actually needs.
+The theme slots for the two weeks are *gifting or games* and *work tools*,
+and Mono is a work tool. The entry is filed in week 1 on the strength of the
+primitive: Netlify Server is what makes the research run possible at all.
 
 ## Requirements Mono satisfies
 
-- **New.** The Netlify version of Mono — the AI Gateway pipeline, the
-  background function, the database — is built on December 2, 2026.
-- **A Netlify primitive powers a core feature.** Both of them do (above).
+- **New.** The Netlify version of Mono — the server runtime, the AI Gateway
+  pipeline, the background function, the database — is built on December 2,
+  2026.
+- **A Netlify primitive powers a core feature.** Netlify Server does (above),
+  and so do the AI Gateway and Netlify Database.
 - **Shipped as a live Netlify site**, free to use, with the final production
-  deployment made before December 14.
+  deployment made before December 7.
 - **One app per theme.** One app: Mono.
 
 ## The project
@@ -81,7 +96,7 @@ companies with their own directories, and a CSV export.
   a functional end-to-end experience.
 - The app must be **free to use** and stay live.
 
-## What still has to happen before December 14
+## What still has to happen before December 7
 
 1. Connect the repository to Netlify and deploy it.
 2. Attach a Netlify Database (the platform provisions it) and let the

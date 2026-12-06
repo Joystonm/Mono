@@ -32,3 +32,6 @@ chrome-profile/
 
 # scratch space for end-to-end research runs
 .tmp-e2e/
+
+# the submission checklist: written for the form, kept out of the public repo
+SUBMISSION.md

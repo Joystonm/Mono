@@ -8,13 +8,17 @@ public web, extract email addresses, verify them against independent signals, an
 to the database. The product replays no fixtures — the only records that are not research output
 are the clearly-labelled sample companies, and a live run replaces them.
 
-Mono is a **Netlify Unwrapped 2026** entry (week 2, theme *work tools*), built on two Netlify
-primitives:
+Mono is a **Netlify Unwrapped 2026** entry, and it runs entirely on Netlify — entered with
+**Netlify Server** as the primitive, with the rest of the platform doing the rest of the work:
 
+- **Netlify Server** — the Next.js app and its fourteen API routes, the research pipeline as a
+  **background function**, the daily freshness sweep as a **scheduled function**, and the request
+  gate at the **Edge**. One build, one deployable: no servers to provision, no containers to keep
+  alive, no cron to set up.
 - **Netlify AI Gateway** — every model call in the research pipeline goes through the gateway, so
   the reasoning layer can be Anthropic, OpenAI, Gemini or MiniMax without a line of code changing.
 - **Netlify Database** — the research runs, the companies and the contacts live in the Postgres
-  that Netlify provisions for the site.
+  that Netlify provisions for the site, with the schema applied on deploy.
 
 ```
 job listing URL ─┐
@@ -146,16 +150,38 @@ source of every claim one click away.
 
 ## Tech
 
-- **Next.js 16 + React 19** — the dashboard, at the root of the repository.
+- **Next.js 16 + React 19** — the dashboard, at the root of the repository, on Netlify's server
+  runtime (`output: "standalone"` when it deploys). Every page is server-rendered and reads the
+  store on the request, so the directory is never a stale snapshot.
 - **Netlify AI Gateway** — the reasoning layer for every specialist (Anthropic, OpenAI, Gemini,
   MiniMax via OpenRouter), with MiniMax as the local fallback.
-- **Netlify Database** — Postgres for the research: the companies, the contacts and the runs.
-- **Netlify Functions** — a background function runs the research pipeline (up to 15 minutes) and a
-  scheduled one sweeps stale research out of the shared directory.
+- **Netlify Database** — Postgres for the research: the companies, the contacts and the runs, with
+  the migrations in `netlify/database/migrations` applied on deploy.
+- **Netlify Functions** — a background function runs the research pipeline (up to 15 minutes), a
+  scheduled one sweeps stale research out of the shared directory, and the handlers behind `/api`
+  are serverless functions on the same runtime.
+- **Netlify Edge Functions** — `proxy.ts` runs at the Edge: it refreshes the session and turns
+  signed-out visitors away before a request reaches a function.
 - **AI SDK v7** with an OpenAI-compatible provider, and **Zod v4** for tool argument schemas.
 - **Supabase** (optional) — the sign-in. Set its keys next to the Netlify Database and the
   research stays in Netlify's Postgres while the accounts are Supabase's.
 - **TypeScript 5.9**, shared types and the Postgres row mapping in `packages/mono-core`.
+
+### The Netlify surface
+
+One repository, one build, one deployable. Everything below runs on Netlify:
+
+| Feature | Where | What it does here |
+| --- | --- | --- |
+| **Server — Next.js runtime** | `next.config.ts`, `netlify.toml` | `output: "standalone"` when `process.env.NETLIFY` is set, so the app and its API routes are serverless functions. Framework detection finds the app at the repository root, so there is no plugin block to get wrong. |
+| **Background Functions** | `netlify/functions/mono-research.ts` | The research pipeline, with the fifteen-minute limit a run that reads real pages needs. `/api/research` dispatches to `/.netlify/functions/mono-research` and hands the browser its run id at once. |
+| **Scheduled Functions** | `netlify/functions/mono-purge.ts` | The freshness sweep, at 04:17 every day. |
+| **Edge Functions** | `proxy.ts` | The request gate: session refresh, and the redirect to `/login` for a signed-out visitor. `/api` and `/.netlify` are exempt, so the background function's own path is not gated. |
+| **AI Gateway** | `lib/research/model.ts` | Every model call, through one endpoint fronting Anthropic, OpenAI, Gemini and MiniMax. The model id is a deployment setting (`MONO_MODEL`), not a hard-coded choice. |
+| **Database** | `lib/netlify/db.ts` | Postgres through `@netlify/database` and `NETLIFY_DB_URL`: accounts, runs, companies, contacts. `NETLIFY_DB_URL` being present is the switch between the database and the local file store. |
+| **Database migrations** | `netlify/database/migrations/` | Three migrations, applied by the platform on deploy. |
+| **Build environment** | `netlify.toml` | Node 22, `NEXT_TELEMETRY_DISABLED`, `npm run build`, publish `.next`. The functions are bundled with esbuild, with the Postgres client and its driver kept external because they load optional pieces at runtime that a bundler cannot follow. |
+| **Injected environment** | the deployment | The platform injects `NETLIFY`, `NETLIFY_DB_URL`, `NETLIFY_AI_GATEWAY_URL` and `NETLIFY_AI_GATEWAY_KEY`; `MONO_SESSION_SECRET`, `MONO_FUNCTION_SECRET`, `MONO_MODEL` and `MONO_RESEARCH_TTL_DAYS` are the site's own. |
 
 ### Layout
 
@@ -324,8 +350,8 @@ In **Site configuration → Environment variables**:
 | `MONO_FUNCTION_SECRET` | any long random string — it authenticates the background function call |
 | `MONO_MODEL` | optional — the gateway model, e.g. `claude-sonnet-5-5` or `minimax/minimax-m3.1-flash` |
 
-Both primitives need a **credit-based Netlify plan**; the AI Gateway and the database are not
-available on the free tier.
+The AI Gateway and the database both need a **credit-based Netlify plan**; neither is available on the
+free tier.
 
 Do **not** set `OPENAI_BASE_URL` or `OPENAI_API_KEY`: Netlify injects its own gateway pair, and a
 key you set yourself would take priority over the gateway.
@@ -334,7 +360,7 @@ key you set yourself would take priority over the gateway.
 and Mono signs accounts in with Supabase Auth while the research still lives in the Netlify
 Database — the store and the identity are decided separately. Leave them unset and Mono keeps its
 own accounts in the `accounts` table instead. Either way the Netlify Database is what holds the
-research, which is the primitive this entry is about.
+research — the store, inside a product that runs on Netlify Server.
 
 ### 4. Deploy and use it
 
@@ -381,9 +407,11 @@ which is in play.
 | Shipped research | read from `data/` and `seed/` | bundled into `bundled.json` at build time | imported on request — **Import the bundled research** |
 | Share | — | — | **Share snapshot** stores the CSV and returns a 7-day link |
 
-**Files mode** is the zero-configuration default: `npm install && npm run dev` gives a working
-product with no keys at all. The session key lives in `data/.session-secret`, so a restart does not
-sign everybody out.
+**Files mode** is the zero-configuration default: `npm install && npm run dev` gives the whole
+dashboard with no keys at all — the store, the account book, the pages, the run history. A research
+*run* needs one model route, which locally is `MINIMAX_API_KEY` and on Netlify is the gateway, which
+the platform provides. The session key lives in `data/.session-secret`, so a restart does not sign
+everybody out.
 
 **Netlify mode** is the deployed one. The research is rows in the Postgres Netlify provisions, and
 a deployment has no writable filesystem — so the session key is kept in memory unless
@@ -461,7 +489,7 @@ gets `401`.
 | `POST` | `/api/auth/signup` | Create an account and start a session. Body: `{ email, password }`. |
 | `POST` | `/api/auth/signin` | Start a session. Body: `{ email, password }`. |
 | `POST` | `/api/auth/signout` | Sign out. |
-| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ runId }`. |
+| `POST` | `/api/research` | Start a run. Body: `{ jobUrl, companyUrl }` or `{ jobPath, companyUrl }`. Returns `{ ok, runId }` — the research itself carries on in the background function. |
 | `POST` | `/api/job-listings` | Upload a listing. Multipart `file`; returns `{ path }`. |
 | `GET` | `/api/runs/:runId` | Run status and pipeline timeline. |
 | `POST` | `/api/runs/:runId/continue` | Run the research again for a finished run. |
@@ -492,10 +520,12 @@ Mono is built to be *checkable*, not impressive:
 
 ## Built for Netlify Unwrapped 2026
 
-Mono enters week 2 (theme: *work tools*) with both of that week's primitives doing real work: the
-**AI Gateway** is the reasoning layer of the research pipeline, and the **Netlify Database** holds
-the research runs, the companies and the contacts. See `CHALLENGE.md` for the full analysis
-and `SUBMISSION.md` for the submission checklist.
+Mono enters with **Netlify Server**: the Next.js app and its API routes, the background function the
+research runs in, the scheduled function that sweeps stale research, and the Edge gate in front of
+them — so the whole thing is one repository, one build and one deployable, with no servers to
+provision and no cron to set up. The **AI Gateway** is the reasoning layer of the research pipeline
+and the **Netlify Database** holds the research runs, the companies and the contacts. See
+`CHALLENGE.md` for the full analysis and `SUBMISSION.md` for the submission checklist.
 
 ## License
 
